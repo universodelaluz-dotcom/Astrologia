@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tu Carta BaZi</string>
+    <string name="title_activity_main">Tu Carta BaZi</string>
+    <string name="package_name">com.bazi.astro</string>
+    <string name="custom_url_scheme">com.bazi.astro</string>
+</resources>

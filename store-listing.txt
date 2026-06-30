@@ -1,0 +1,75 @@
+══════════════════════════════════════════
+  TU CARTA BAZI — TEXTOS PARA PLAY STORE
+══════════════════════════════════════════
+
+NOMBRE DE LA APP (máx 50 chars)
+────────────────────────────────
+Tu Carta BaZi — Astrología China
+
+DESCRIPCIÓN CORTA (máx 80 chars)
+─────────────────────────────────
+Descubre tu carta BaZi: destino, talentos y ciclos de vida en 8 caracteres.
+
+DESCRIPCIÓN LARGA (máx 4000 chars)
+────────────────────────────────────
+El BaZi (八字, "ocho caracteres") es el sistema de astrología china más preciso y completo. A partir de tu fecha, hora y lugar de nacimiento, construye una carta única que describe tu naturaleza, tus talentos, tus ciclos de vida y tus relaciones.
+
+✦ TU CARTA NATAL COMPLETA
+Calcula los Cuatro Pilares del Destino: Año, Mes, Día y Hora. Cada pilar revela un aspecto distinto de tu energía: tu herencia, tu entorno, tu esencia y tu potencial oculto.
+
+✦ LOS CINCO ELEMENTOS
+Descubre el equilibrio de Madera, Fuego, Tierra, Metal y Agua en tu carta. Entiende qué elementos te fortalecen, cuáles te drenan y cómo equilibrar tu energía en el día a día.
+
+✦ MAPA DE TALENTOS
+Los Diez Dioses de tu carta se traducen en capacidades concretas: ¿eres mejor creando o ejecutando? ¿Liderando o analizando? Un radar visual muestra dónde fluye tu energía con más naturalidad.
+
+✦ CICLOS DE FORTUNA Y PANORAMA ANUAL
+Cada 10 años tu carta entra en un ciclo distinto. La app calcula tus Da Yun (grandes ciclos) y te muestra mes a mes cómo la energía del año interactúa con tu carta — sin predicciones vacías, con cálculos reales.
+
+✦ COMPATIBILIDAD
+Compara tu carta con la de tu pareja, familia o amigos. Analiza la dinámica entre los elementos y los Diez Dioses para entender cómo se complementan o tensionan sus energías.
+
+✦ ENERGÍA DEL DÍA
+Cada día tiene su propia energía según el calendario chino. La app calcula qué tan alineado está ese día con tu carta y te da una guía práctica para aprovecharlo.
+
+✦ ESTRELLAS Y SEÑALES (神煞)
+Las estrellas chinas tradicionales revelan patrones especiales en tu carta: el Noble del Cielo, la Estrella Académica, el Caballo Mensajero, el Palio del Cielo y más.
+
+✦ MÚLTIPLES PERFILES
+Guarda las cartas de toda tu familia y amigos. Consulta cualquier carta con un toque, sin volver a introducir los datos.
+
+✦ HORA SOLAR VERDADERA
+Activa la corrección de hora solar: la app localiza tu ciudad de nacimiento, obtiene las coordenadas reales y corrige la hora al tiempo solar verdadero (真太阳时) — tal como lo hacen los astrólogos profesionales.
+
+✦ 100% PRIVADO
+Todos tus datos se guardan únicamente en tu dispositivo. Sin cuentas. Sin servidores. Sin publicidad.
+
+──────────────────────────────────
+CATEGORÍA SUGERIDA
+──────────────────────────────────
+Estilo de vida (Lifestyle)
+
+ETIQUETAS / KEYWORDS SUGERIDAS
+───────────────────────────────
+bazi, carta natal china, astrología china, cuatro pilares, ocho caracteres, horóscopo chino, destino, talentos, compatibilidad, feng shui, diez dioses, cinco elementos
+
+CLASIFICACIÓN DE CONTENIDO
+───────────────────────────
+Everyone (Todos) — sin violencia, sin contenido adulto, sin compras
+
+URL POLÍTICA DE PRIVACIDAD
+───────────────────────────
+https://universodelaluz-dotcom.github.io/Astrologia/privacy.html
+(activar GitHub Pages en Settings → Pages → rama main → carpeta /docs)
+
+══════════════════════════════════════════
+  LO QUE AÚN NECESITAS HACER MANUALMENTE
+══════════════════════════════════════════
+1. Abrir Play Console → crear nueva app → pegar estos textos
+2. Subir screenshots (mínimo 2 de teléfono)
+3. Subir feature graphic 1024×500 px
+4. Llenar formulario Data Safety (lo que recopila la app: nada que se comparta)
+5. Completar el cuestionario de Content Rating
+6. Activar GitHub Pages en el repo para que la URL de privacidad funcione
+7. Diseñar ícono final 512×512 px para Play Store (el XML vectorial que hice
+   es para el launcher de Android, el Store pide un PNG plano de 512×512)

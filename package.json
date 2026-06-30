@@ -1,0 +1,19 @@
+{
+  "name": "bazi-astro",
+  "version": "1.1.0",
+  "description": "Calculadora Astrológica China - BaZi 八字命理",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve -p 3000 www",
+    "build:android": "npx cap sync android && npx cap build android --keystorepath android/app/release-key.jks --keystorepassword bazi2024 --keystorealias bazi --keypassword bazi2024 --androidreleasetype APK"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.4.1",
+    "@capacitor/app": "^8.1.0",
+    "@capacitor/cli": "^8.4.1",
+    "@capacitor/core": "^8.4.1",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@capawesome/capacitor-app-update": "^8.0.3"
+  }
+}

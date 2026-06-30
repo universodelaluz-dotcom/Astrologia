@@ -1,0 +1,11 @@
+{
+  "appId": "com.bazi.astro",
+  "appName": "Bazi App",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#080305"
+  }
+}
