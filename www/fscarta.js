@@ -410,6 +410,7 @@
     }
     var h = '';
     h += secHero(ctx);
+    h += secPdf();
     h += secMap(ctx);
     h += secAreas(ctx);
     h += secElements(ctx);
@@ -561,7 +562,7 @@
   }
 
   // — Estrellas personales: del BaZi al espacio
-  function secStars(x) {
+  function starRows(x) {
     var s = x.stars;
     function dirs(a) { return a.map(dirN).join(' · '); }
     var rows = [
@@ -574,6 +575,10 @@
       ['🪙', T('Lu 禄', 'Lu 禄'), 'fsc-lu', dirN(s.lu),
         T('Tu "sueldo natural": la dirección de donde te llega el ingreso. Pon tu caja, tu cartera o tu escritorio con la vista hacia ella.', 'Your "natural salary": the direction your income arrives from. Put your till, wallet or desk looking toward it.')]
     ];
+    return rows;
+  }
+  function secStars(x) {
+    var rows = starRows(x);
     var h = '<div class="card"><div class="sec-title">' + T('Tus estrellas personales', 'Your personal stars') + ' ' + IB('fsc-estrellas') + '</div>' +
       '<div class="fc-sub">' + T('Salen del tallo y la rama de tu día de nacimiento (' + ST[x.c.dp.si] + BR[x.c.dp.bi] + '). Son BaZi puro, convertido en direcciones.', 'They come from the stem and branch of your birth day (' + ST[x.c.dp.si] + BR[x.c.dp.bi] + '). Pure BaZi, turned into directions.') + '</div>';
     rows.forEach(function (r) {
@@ -584,7 +589,7 @@
   }
 
   // — Cuartos
-  function secRooms(x) {
+  function roomRows(x) {
     var b = x.b, prim = x.ys.primary, c2 = cols(prim, 2);
     function dn(k) { return '<strong>' + dirN(b[k]) + '</strong>'; }
     var rows = [
@@ -607,6 +612,10 @@
         'Despejada, luminosa y sin zapatos amontonados. Ideal que la puerta abra hacia ' + dn('sq') + ' o ' + dn('yn') + '. Un felpudo en ' + cols(prim, 1) + ' da la bienvenida a tu elemento.',
         'Clear, bright and free of piled shoes. Ideal if the door opens toward ' + dn('sq') + ' or ' + dn('yn') + '. A doormat in ' + cols(prim, 1) + ' welcomes your element.')]
     ];
+    return rows;
+  }
+  function secRooms(x) {
+    var rows = roomRows(x);
     var h = '<div class="card"><div class="sec-title">' + T('Tus cuartos, uno por uno', 'Your rooms, one by one') + ' ' + IB('fsc-cuartos') + '</div>' +
       '<div class="fc-sub">' + T('Con tu Kua ' + x.kua.k + '. Si tu casa dice otra cosa, manda el sitio: la casa decide en qué cuarto, tu Kua decide hacia dónde miras dentro de él.', 'With your Kua ' + x.kua.k + '. If your house says otherwise, the spot wins: the house decides which room, your Kua decides which way you face inside it.') + '</div>';
     rows.forEach(function (r) {
@@ -616,8 +625,8 @@
   }
 
   // — El año
-  function secYear(x) {
-    var y = x.year, g = x.grid, now = fsYearNow();
+  function yearRows(x) {
+    var g = x.grid;
     function where(n) { var o = []; GRID_ORDER.forEach(function (d) { if (g[d] === n) o.push(d); }); return o[0]; }
     var d5 = where(5), d2 = where(2), d8 = where(8), d9 = where(9), d3 = where(3), d7 = where(7);
     function pt(d) { return d ? '<strong>' + dirN(d) + '</strong> (' + T('tuyo: ', 'yours: ') + x.sec[d].score + ')' : '—'; }
@@ -629,6 +638,10 @@
       ['🐲', T('Tai Sui 太岁', 'Tai Sui 太岁'), '<strong>' + dirN(x.taiSui) + '</strong>', T('Sin obra ni ruido sostenido en esa dirección todo el año.', 'No building work or sustained noise in that direction all year.')],
       ['🗡️', T('San Sha 三煞', 'San Sha 三煞'), '<strong>' + dirN(x.sanSha) + '</strong>', T('No remodelar ni mover tierra de ese lado; un año de precaución.', 'Do not renovate or move earth on that side; a year of caution.')]
     ];
+    return rows;
+  }
+  function secYear(x) {
+    var y = x.year, now = fsYearNow(), rows = yearRows(x);
     var h = '<div class="card"><div class="sec-title">' + T('Tu año', 'Your year') + ' ' + y + ' ' + IB('fsc-ano') + '</div>' +
       '<div class="fc-ynav"><button class="fc-arrow" onclick="baziFSYear(-1)">‹</button>' +
       '<div class="fc-ynum">' + y + (y === now ? ' · ' + T('en curso', 'current') : '') + '</div>' +
@@ -647,7 +660,7 @@
   };
 
   // — Plan de acción
-  function secPlan(x) {
+  function planSteps(x) {
     var low = GRID_ORDER.filter(function (d) { return d !== 'centro'; })
       .sort(function (a, b) { return x.sec[a].score - x.sec[b].score; });
     var weak = low[0], weak2 = low[1], prim = x.ys.primary;
@@ -662,6 +675,10 @@
         'Antes de cualquier obra, revisa el Tai Sui (' + dirN(x.taiSui) + ') y el San Sha (' + dirN(x.sanSha) + '). Reajusta la casa cada Li Chun, porque las estrellas cambian de lugar.',
         'Before any building work, check the Tai Sui (' + dirN(x.taiSui) + ') and the San Sha (' + dirN(x.sanSha) + '). Re-tune the home every Li Chun, because the stars change places.')]
     ];
+    return steps;
+  }
+  function secPlan(x) {
+    var steps = planSteps(x);
     var h = '<div class="card"><div class="sec-title">' + T('Tu plan de acción', 'Your action plan') + ' ' + IB('fsc-plan') + '</div>' +
       '<div class="fc-sub">' + T('Ordenado por lo que más rinde: primero tus sectores más débiles.', 'Ordered by what pays off most: your weakest sectors first.') + '</div>';
     steps.forEach(function (s, i) {
@@ -694,6 +711,265 @@
       '<div class="fc-method-t">' + T(
         'Esta carta <strong>combina escuelas</strong>: el Bagua por brújula, el Ba Zhai (Kua), las Estrellas Voladoras del año y los elementos de tu BaZi. Un maestro de feng shui las pesaría con la forma del terreno y la fecha de construcción, que una app no ve. Úsala como un termómetro que ordena prioridades, no como una sentencia. La escuela occidental orienta el Bagua desde la puerta; aquí se usa la brújula, como en las demás pantallas.',
         'This chart <strong>combines schools</strong>: the compass Bagua, Ba Zhai (Kua), the year\'s Flying Stars and the elements of your BaZi. A feng shui master would weigh them against the terrain and the build date, which an app cannot see. Use it as a thermometer that sets priorities, not as a verdict. The Western school orients the Bagua from the front door; here the compass is used, as in the other screens.') + '</div></div>';
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  PDF — la misma carta, para guardar o compartir
+  // ═══════════════════════════════════════════════════════════════════
+  //  Reusa el motor de documentos de index.html (_PdfDoc: páginas en canvas
+  //  convertidas a JPEG dentro de un PDF) y las MISMAS filas de datos que la
+  //  pantalla, así el papel y la app no pueden contradecirse.
+
+  var BAND_INK = { '#5bcc8a': '#2f9e63', '#5aaaf0': '#2e7fc4', '#d4b24a': '#a8841f', '#e0894a': '#c0652a', '#f05f6d': '#c43a48' };
+  function inkOf(score) { var c = band(score).c; return BAND_INK[c] || c; }
+  var EL_INK = { Madera: '#2f7a45', Fuego: '#c43a48', Tierra: '#a8841f', Metal: '#6c747c', Agua: '#2e7fc4' };
+  function plain(h) { return (typeof _pdfStripHtml === 'function') ? _pdfStripHtml(String(h)) : String(h).replace(/<[^>]*>/g, ''); }
+  function signed(d) { return (d > 0 ? '+' + d : (d < 0 ? String(d) : '·')); }
+
+  function pdfCover(x) {
+    var cv = _pdfPageCanvas(), g = cv.getContext('2d'), w = PDFW, b = band(x.total), ink = inkOf(x.total);
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, PDFH);
+    g.strokeStyle = P_RULE; g.lineWidth = 2.5; g.strokeRect(46, 46, w - 92, PDFH - 92);
+    g.strokeStyle = _pdfHexA(P_RULE, .4); g.lineWidth = 1.2; g.strokeRect(58, 58, w - 116, PDFH - 116);
+    g.textAlign = 'center';
+    g.fillStyle = P_GOLD2; g.font = '600 30px Cinzel,Georgia,serif'; g.fillText('风水命盘 · FENG SHUI', w / 2, 180);
+    g.fillStyle = P_FAINT; g.font = '600 24px Cinzel,Georgia,serif'; g.fillText(T('TU CARTA FENG SHUI', 'YOUR FENG SHUI CHART'), w / 2, 224);
+    g.fillStyle = P_INK; g.font = '700 76px Cinzel,Georgia,serif'; g.fillText(x.c.name || '', w / 2, 322);
+    g.fillStyle = P_SUB; g.font = '28px Georgia,serif';
+    g.fillText(typeof _pdfDateLabel === 'function' ? _pdfDateLabel(x.c) : '', w / 2, 372);
+    g.fillStyle = P_RULE; g.fillRect(w / 2 - 90, 402, 180, 2);
+
+    // Anillo con el puntaje
+    var cx = w / 2, cy = 640, r = 190;
+    g.lineCap = 'round';
+    g.strokeStyle = _pdfHexA(P_RULE, .25); g.lineWidth = 26; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = ink; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * x.total / 100); g.stroke();
+    g.lineCap = 'butt';
+    g.fillStyle = ink; g.font = '700 150px Cinzel,Georgia,serif'; g.fillText(String(x.total), cx, cy + 40);
+    g.fillStyle = P_SUB; g.font = '600 30px Cinzel,Georgia,serif'; g.fillText(T(b.es, b.en).toUpperCase(), cx, cy + 100);
+    g.fillStyle = P_FAINT; g.font = '24px Georgia,serif';
+    g.fillText(T('Armonía de tu espacio con tu carta', 'How well your space fits your chart'), cx, cy + 270);
+
+    // Datos clave
+    var rows = [
+      ['KUA', x.kua.k + ' · ' + (x.b.group === 'E' ? T('Grupo Este', 'East group') : T('Grupo Oeste', 'West group'))],
+      [T('MAESTRO DEL DÍA', 'DAY MASTER'), ST[x.c.dp.si] + ' ' + elN(x.dm) + ' · ' + (x.ys.strong ? T('fuerte', 'strong') : T('débil', 'weak'))],
+      [T('TE NUTRE', 'FEEDS YOU'), EL_CN[x.ys.primary] + ' ' + elN(x.ys.primary)],
+      [T('TE DRENA', 'DRAINS YOU'), EL_CN[x.ys.worst] + ' ' + elN(x.ys.worst)]
+    ];
+    rows.forEach(function (r, i) {
+      var yy = 1060 + i * 96;
+      g.fillStyle = P_FAINT; g.font = '600 20px Cinzel,Georgia,serif'; g.fillText(r[0], w / 2, yy);
+      g.fillStyle = P_INK; g.font = '700 34px Georgia,serif'; g.fillText(r[1], w / 2, yy + 40);
+    });
+    g.fillStyle = P_FAINT; g.font = 'italic 22px Georgia,serif';
+    _pdfWrap(g, T('Una lectura de tu espacio medida con tus elementos, tu Kua, las estrellas del año y tus estrellas personales. Es un termómetro para ordenar prioridades, no una profecía.',
+      'A reading of your space measured with your elements, your Kua, the year\'s stars and your personal stars. A thermometer to set priorities, not a prophecy.'), 820)
+      .slice(0, 3).forEach(function (l, i) { g.fillText(l, w / 2, 1480 + i * 34); });
+    var now = new Date();
+    g.fillStyle = P_FAINT; g.font = '20px Georgia,serif';
+    g.fillText(T('Documento generado el ', 'Document generated on ') + now.toLocaleDateString(EN() ? 'en-US' : 'es-MX', { day: 'numeric', month: 'long', year: 'numeric' }), w / 2, PDFH - 110);
+    _pdfWatermark(g, .065);
+    g.textAlign = 'left';
+    return cv;
+  }
+
+  // Mapa 3×3 dibujado a mano
+  function pdfDrawMap(g, px, py, pw, x) {
+    var gap = 14, cw = (pw - 2 * gap) / 3, ch = 188;
+    GRID_ORDER.forEach(function (d, i) {
+      var col = i % 3, row = Math.floor(i / 3), cx0 = px + col * (cw + gap), cy0 = py + row * (ch + gap);
+      var s = x.sec[d], ink = inkOf(s.score), meta = SECT[d];
+      g.fillStyle = _pdfHexA(ink, .10); _rr(g, cx0, cy0, cw, ch, 16); g.fill();
+      g.strokeStyle = ink; g.lineWidth = 2; _rr(g, cx0, cy0, cw, ch, 16); g.stroke();
+      g.fillStyle = ink; g.fillRect(cx0 + 16, cy0, cw - 32, 6);
+      g.textAlign = 'center';
+      g.fillStyle = P_FAINT; g.font = '600 18px Cinzel,Georgia,serif'; g.fillText(d === 'centro' ? '☯' : d, cx0 + cw / 2, cy0 + 36);
+      g.fillStyle = ink; g.font = '700 62px Cinzel,Georgia,serif'; g.fillText(String(s.score), cx0 + cw / 2, cy0 + 108);
+      g.fillStyle = P_INK; g.font = '600 19px Georgia,serif';
+      _pdfWrap(g, T(meta.es, meta.en), cw - 16).slice(0, 2).forEach(function (l, k) { g.fillText(l, cx0 + cw / 2, cy0 + 140 + k * 23); });
+      g.fillStyle = EL_INK[meta.el]; g.font = '700 22px "Noto Serif SC",serif'; g.fillText(EL_CN[meta.el], cx0 + cw - 26, cy0 + 36);
+    });
+    g.textAlign = 'left';
+  }
+
+  function pdfBar(doc, score) {
+    doc.custom(30, function (g, x0, y0, w) {
+      g.fillStyle = _pdfHexA(P_RULE, .25); _rr(g, x0, y0 + 6, w, 14, 7); g.fill();
+      g.fillStyle = inkOf(score); _rr(g, x0, y0 + 6, Math.max(14, w * score / 100), 14, 7); g.fill();
+    });
+  }
+
+  function partBullets(doc, parts) {
+    parts.forEach(function (p) {
+      doc.bullet('[' + signed(p.d) + ']  ' + T(p.es, p.en), p.d > 0 ? '#2f9e63' : (p.d < 0 ? '#c43a48' : P_FAINT));
+    });
+  }
+
+  function pdfChapters(doc, x) {
+    var prim = x.ys.primary;
+
+    // 1 · Mapa
+    doc.startChapter(T('Tu mapa de energía', 'Your energy map'), '八卦');
+    doc.para(T('Los nueve sectores de tu casa (o de un cuarto), con el norte arriba. Cada puntaje parte de 50 y suma o resta por tu elemento, tu Kua, las estrellas del año y tus estrellas personales. 72+ fuerte · 58+ favorable · 42+ neutro · 28+ a reforzar · menos, vulnerable.',
+      'The nine sectors of your home (or of a room), north at the top. Each score starts at 50 and adds or subtracts for your element, your Kua, the year\'s stars and your personal stars. 72+ strong · 58+ favourable · 42+ neutral · 28+ needs work · below, vulnerable.'), { color: P_INK });
+    doc.gap(4);
+    doc.custom(3 * 188 + 2 * 14 + 6, function (g, x0, y0, w) { pdfDrawMap(g, x0, y0, w, x); });
+    doc.gap(14);
+    GRID_ORDER.slice().sort(function (a, b) { return x.sec[b].score - x.sec[a].score; }).forEach(function (d) {
+      var s = x.sec[d], meta = SECT[d];
+      doc.ensure(150);
+      doc.h2(T(meta.es, meta.en) + ' · ' + dirN(d) + ' · ' + s.score + ' (' + T(band(s.score).es, band(s.score).en) + ')', inkOf(s.score));
+      partBullets(doc, s.parts);
+      var o = objFor(prim, d), line = T('Qué poner: ', 'What to place: ') + elN(prim) + ' (' + cols(prim, 3) + ')' + (o ? ' · ' + (EN() ? o.en : o.es) : '') + '.';
+      doc.para(line, { color: P_INK, size: 22, lh: 32 });
+      var n = s.star;
+      if (STAR_CURE[n]) doc.para(T('Cuidado: la estrella ' + n + ' (' + STAR_NAME[n][0] + ') se calma con ' + cols(STAR_CURE[n], 2) + '. Sin obra ni ruido ahí.', 'Careful: star ' + n + ' (' + STAR_NAME[n][1] + ') is calmed with ' + cols(STAR_CURE[n], 2) + '. No building work or noise there.'), { color: '#c0652a', size: 22, lh: 32 });
+    });
+
+    // 2 · Áreas
+    doc.startChapter(T('Tus ocho áreas de vida', 'Your eight life areas'), '八事');
+    doc.para(T('Cada área mezcla el sector que le toca con lo que dice tu BaZi. Debajo de cada una: por qué sacó ese puntaje, qué hacer y qué evitar.', 'Each area blends the sector it belongs to with what your BaZi says. Under each: why it scored that way, what to do and what to avoid.'), { color: P_INK });
+    x.areas.slice().sort(function (p, q) { return q.score - p.score; }).forEach(function (r) {
+      var a = r.a, dir = r.main, bd = band(r.score);
+      doc.ensure(260);
+      doc.h2(T(a.es, a.en) + ' ' + a.cn + ' · ' + r.score + ' · ' + T(bd.es, bd.en), inkOf(r.score));
+      pdfBar(doc, r.score);
+      x.sec[dir].parts.slice(0, 4).forEach(function (p) { doc.bullet('[' + signed(p.d) + ']  ' + T(p.es, p.en), p.d > 0 ? '#2f9e63' : (p.d < 0 ? '#c43a48' : P_FAINT)); });
+      doc.bullet('[' + signed(r.adj.d) + ']  ' + T(r.adj.es, r.adj.en), r.adj.d > 0 ? '#2f9e63' : '#c43a48');
+      doc.para(T('HAZ', 'DO'), { size: 20, lh: 28, color: '#2f9e63', font: '700 20px Cinzel,Georgia,serif', after: 4 });
+      (EN() ? a.hazEn : a.haz).forEach(function (t) { doc.bullet(fill(t, x, dir), '#2f9e63'); });
+      doc.para(T('EVITA', 'AVOID'), { size: 20, lh: 28, color: '#c43a48', font: '700 20px Cinzel,Georgia,serif', after: 4 });
+      (EN() ? a.noEn : a.no).forEach(function (t) { doc.bullet(fill(t, x, dir), '#c43a48'); });
+      doc.gap(8);
+    });
+
+    // 3 · Elementos
+    doc.startChapter(T('Tus cinco elementos en la casa', 'Your five elements at home'), '五行');
+    doc.para(T('Lo que tu carta tiene de más o de menos se corrige con colores, materiales y formas. No hace falta pintar la casa: basta con un objeto bien puesto.', 'What your chart has too much or too little of is corrected with colours, materials and shapes. You do not need to repaint: one well-placed object is enough.'), { color: P_INK });
+    ELS.forEach(function (el) {
+      var p = x.pct[el] || 0, d = ELD[el], fav = x.ys.favorable.indexOf(el) > -1, st = p < 8 ? 'low' : (p > 30 ? 'high' : 'mid'), txt;
+      if (st === 'low') txt = T('Te falta. ' + (fav ? 'Y te conviene. ' : '') + 'Suma ' + d.col.join(', ') + ' y ' + d.mat + '.', 'You lack it. ' + (fav ? 'And it suits you. ' : '') + 'Add ' + d.colEn.join(', ') + ' and ' + d.matEn + '.');
+      else if (st === 'high') txt = T('Te sobra. No sumes más. Drénalo con ' + elN(GEN[el]) + ' (' + cols(GEN[el], 2) + ') o contenlo con ' + elN(inv(CTL, el)) + ' (' + cols(inv(CTL, el), 2) + ').', 'You have plenty. Add no more. Drain it with ' + elN(GEN[el]) + ' (' + cols(GEN[el], 2) + ') or contain it with ' + elN(inv(CTL, el)) + ' (' + cols(inv(CTL, el), 2) + ').');
+      else txt = fav ? T('En equilibrio y de tu lado: úsalo con confianza.', 'Balanced and on your side: use it freely.') : T('En equilibrio. Mantenlo en dosis moderadas.', 'Balanced. Keep it in moderate doses.');
+      doc.ensure(150);
+      doc.h2(EL_CN[el] + ' ' + elN(el) + ' · ' + p + '%', EL_INK[el]);
+      doc.para(txt, { color: P_INK, size: 23, lh: 34, after: 4 });
+      doc.para(T('Formas: ', 'Shapes: ') + (EN() ? d.shapeEn : d.shape) + '.', { size: 21, lh: 30 });
+    });
+
+    // 4 · Estrellas personales y cuartos
+    doc.startChapter(T('Estrellas y cuartos', 'Stars and rooms'), '星宅');
+    doc.h2(T('Tus estrellas personales', 'Your personal stars'));
+    doc.para(T('Salen del tallo y la rama de tu día de nacimiento (' + ST[x.c.dp.si] + BR[x.c.dp.bi] + '): BaZi puro, convertido en direcciones.', 'They come from the stem and branch of your birth day (' + ST[x.c.dp.si] + BR[x.c.dp.bi] + '): pure BaZi, turned into directions.'), { color: P_INK });
+    starRows(x).forEach(function (r) {
+      doc.ensure(130);
+      doc.para(r[1] + ' · ' + r[3], { size: 25, lh: 34, color: P_GOLD, font: '700 25px Cinzel,Georgia,serif', after: 2 });
+      doc.para(r[4], { size: 22, lh: 32, color: P_SUB, after: 12 });
+    });
+    doc.h2(T('Tus cuartos, uno por uno', 'Your rooms, one by one'));
+    doc.para(T('Con tu Kua ' + x.kua.k + '. La casa decide en qué cuarto; tu Kua decide hacia dónde miras dentro de él.', 'With your Kua ' + x.kua.k + '. The house decides which room; your Kua decides which way you face inside it.'), { color: P_INK });
+    roomRows(x).forEach(function (r) {
+      doc.ensure(130);
+      doc.para(r[1], { size: 25, lh: 34, color: P_GOLD, font: '700 25px Cinzel,Georgia,serif', after: 2 });
+      doc.para(plain(r[2]), { size: 22, lh: 32, color: P_SUB, after: 12 });
+    });
+
+    // 5 · Año
+    doc.startChapter(T('Tu año ', 'Your year ') + x.year, '流年');
+    doc.para(T('El año de feng shui empieza en Li Chun (4 de febrero). Los puntajes de este documento ya cuentan los sectores del año.', 'The feng shui year starts at Li Chun (4 February). The scores in this document already include the year\'s sectors.'), { color: P_INK });
+    yearRows(x).forEach(function (r) {
+      doc.ensure(130);
+      doc.para(r[1] + ' · ' + plain(r[2]), { size: 24, lh: 34, color: P_GOLD, font: '700 24px Cinzel,Georgia,serif', after: 2 });
+      doc.para(r[3], { size: 22, lh: 32, color: P_SUB, after: 12 });
+    });
+
+    // 6 · Plan
+    doc.startChapter(T('Tu plan de acción', 'Your action plan'), '行动');
+    doc.para(T('Ordenado por lo que más rinde: primero tus sectores más débiles.', 'Ordered by what pays off most: your weakest sectors first.'), { color: P_INK });
+    planSteps(x).forEach(function (s, i) {
+      doc.ensure(130);
+      doc.h2((i + 1) + '. ' + s[0]);
+      doc.para(plain(s[1]), { size: 23, lh: 34, color: P_SUB });
+    });
+    doc.gap(10);
+    doc.para(T('Esta carta combina escuelas (Bagua por brújula, Ba Zhai, Estrellas Voladoras y los elementos de tu BaZi). Un maestro la pesaría con la forma del terreno y la fecha de construcción, que una app no ve. Úsala como un termómetro, no como una sentencia.',
+      'This chart combines schools (compass Bagua, Ba Zhai, Flying Stars and the elements of your BaZi). A master would weigh it against the terrain and build date, which an app cannot see. Use it as a thermometer, not a verdict.'), { size: 21, lh: 31, color: P_FAINT, font: 'italic 21px Georgia,serif' });
+
+    // 7 · Glosario
+    doc.startChapter(T('Glosario', 'Glossary'), '词汇表');
+    doc.para(T('Los términos que aparecen en esta carta, explicados en palabras simples.', 'The terms that appear in this chart, explained in plain words.'), { color: P_INK });
+    var dict = null;
+    try { dict = (EN() && typeof INFO_DICT_EN !== 'undefined') ? INFO_DICT_EN : INFO_DICT; } catch (e) { }
+    GLOS.forEach(function (k) {
+      var e = dict && (dict[k] || (typeof INFO_DICT !== 'undefined' ? INFO_DICT[k] : null));
+      if (!e || !e.title) return;
+      doc.ensure(88);
+      doc.para(plain(e.title), { size: 25, lh: 34, color: P_GOLD, font: '700 25px Cinzel,Georgia,serif', after: 2 });
+      doc.para(plain(e.body), { size: 21, lh: 31, color: P_SUB, after: 12 });
+    });
+  }
+
+  // Capítulos para quien quiera meterlos en otro documento (p. ej. el PDF grande)
+  window.baziFSPdfChapters = function (doc) { var x = context(); if (x) pdfChapters(doc, x); };
+
+  async function buildPdfPages() {
+    var x = context(); if (!x) return null;
+    if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) { } }
+    if (typeof _pdfPreloadImages === 'function') await _pdfPreloadImages();
+    var doc = new _PdfDoc(x.c.name);
+    pdfChapters(doc, x);
+    _pdfFinalize(doc);
+    return [pdfCover(x)].concat(doc.pages);
+  }
+
+  window.baziFSPdf = async function (action) {
+    var en = EN();
+    if (!chart()) return;
+    var btns = [].slice.call(document.querySelectorAll('.fc-pdf-btn'));
+    btns.forEach(function (b) { b.classList.add('busy'); b.disabled = true; });
+    var toast = function (m) { if (typeof showToast === 'function') showToast(m); };
+    toast(en ? 'Building your Feng Shui PDF…' : 'Generando tu PDF de Feng Shui…');
+    try {
+      var canvases = await buildPdfPages();
+      if (!canvases) return;
+      var pages = canvases.map(function (cv) { return { bytes: _pdfDataURLToBytes(cv.toDataURL('image/jpeg', .93)), w: cv.width, h: cv.height }; });
+      var blob = _buildPdfBlob(pages);
+      var safe = (chart().name || 'BaZi').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-') || 'BaZi';
+      var filename = 'Carta-Feng-Shui-' + safe + '.pdf';
+      var isNative = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+      var plugins = window.Capacitor && window.Capacitor.Plugins;
+      var title = en ? 'My Feng Shui Chart' : 'Mi Carta Feng Shui';
+      if (isNative && plugins && plugins.Filesystem) {
+        var b64 = await _blobToBase64(blob);
+        if (action === 'share' && plugins.Share) {
+          var saved = await plugins.Filesystem.writeFile({ path: filename, data: b64, directory: 'CACHE' });
+          await plugins.Share.share({ title: title, text: title + ' · 风水命盘', files: [saved.uri], dialogTitle: title });
+        } else {
+          await plugins.Filesystem.writeFile({ path: filename, data: b64, directory: 'DOCUMENTS', recursive: true });
+          toast(en ? 'PDF saved in Documents.' : 'PDF guardado en Documentos.');
+        }
+      } else {
+        var file = new File([blob], filename, { type: 'application/pdf' });
+        if (action === 'share' && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: title, text: title + ' · 风水命盘', files: [file] });
+        } else {
+          _downloadPdfInBrowser(blob, filename);
+          toast(en ? 'PDF downloaded.' : 'PDF descargado.');
+        }
+      }
+    } catch (e) {
+      if (!(e && e.name === 'AbortError')) { console.error('PDF Feng Shui', e); toast(en ? 'Could not build the PDF.' : 'No se pudo generar el PDF.'); }
+    } finally {
+      btns.forEach(function (b) { b.classList.remove('busy'); b.disabled = false; });
+    }
+  };
+
+  function secPdf() {
+    return '<div class="card fc-pdf"><div class="sec-title">' + T('Llévatela en PDF', 'Take it as a PDF') + '</div>' +
+      '<div class="fc-sub">' + T('Tu carta completa —mapa, ocho áreas, elementos, estrellas, cuartos, año, plan y glosario— en un documento para guardar o compartir.', 'Your full chart — map, eight areas, elements, stars, rooms, year, plan and glossary — as a document to keep or share.') + '</div>' +
+      '<div class="fc-pdf-row"><button class="fc-btn fc-pdf-btn" onclick="baziFSPdf(\'download\')">📄 ' + T('Descargar PDF', 'Download PDF') + '</button>' +
+      '<button class="fc-btn fc-pdf-btn ghost" onclick="baziFSPdf(\'share\')">↗ ' + T('Compartir', 'Share') + '</button></div></div>';
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -867,6 +1143,9 @@
     '.fc-term{font-size:13px;border:1px solid var(--border);border-radius:20px;padding:4px 11px;color:var(--cream);cursor:pointer;}',
     '.fc-term:active{border-color:var(--gold);color:var(--gold);}',
     '.fc-btn{margin-top:12px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--gold);background:var(--soft-bg);color:var(--gold);font-size:14.5px;cursor:pointer;}',
+    '.fc-pdf-row{display:flex;gap:8px;}.fc-pdf-row .fc-btn{margin-top:0;flex:1;}',
+    '.fc-btn.ghost{background:transparent;}',
+    '.fc-btn.busy{opacity:.55;pointer-events:none;}',
     '.fc-method-t{font-size:13.8px;line-height:1.65;color:var(--dim);}'
   ].join('');
 
