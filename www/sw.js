@@ -1,0 +1,90 @@
+// Service Worker para cachear assets y permitir uso offline (PWA iOS/Android)
+const CACHE = 'bazi-v3';   // v3: iconos nuevos — invalida la caché de los viejos
+const ASSETS = [
+  '/Sonidos/Boton%201.wav',
+  '/Sonidos/Boton%202.wav',
+  '/Sonidos/Boton%203.wav'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys => Promise.all(
+      keys.filter(k => k !== CACHE).map(k => caches.delete(k))
+    ))
+  );
+  self.clients.claim();
+});
+
+// Recordatorio diario en segundo plano (Android/Chrome con la PWA instalada).
+// El texto exacto lo deja la app en IndexedDB/caché; aquí solo se dispara.
+self.addEventListener('periodicsync', e => {
+  if (e.tag !== 'bazi-daily') return;
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.match('bazi-daily-text'))
+      .then(r => (r ? r.json() : null))
+      .then(data => self.registration.showNotification(
+        (data && data.title) || 'Tu Carta BaZi',
+        {
+          body: (data && data.body) || 'Abre para ver tu energía de hoy.',
+          icon: '/iconos/icon-192.png',
+          badge: '/iconos/icon-192.png',
+          tag: 'bazi-daily'
+        }
+      ))
+      .catch(() => {})
+  );
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const c of list) { if ('focus' in c) return c.focus(); }
+      return clients.openWindow('/');
+    })
+  );
+});
+
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+
+  // El documento HTML va SIEMPRE primero a la red para que cada nuevo deploy
+  // sea visible de inmediato; solo se usa la copia en caché si no hay conexión.
+  // El HTML y los scripts propios van SIEMPRE primero a la red para que cada
+  // deploy sea visible de inmediato; la caché solo entra si no hay conexión.
+  const url = new URL(e.request.url);
+  const isOwnScript = url.origin === self.location.origin && url.pathname.endsWith('.js');
+  const isDocument = e.request.mode === 'navigate' || e.request.url.endsWith('/index.html');
+  if (isDocument || isOwnScript) {
+    e.respondWith(
+      fetch(e.request)
+        .then(resp => {
+          const clone = resp.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
+          return resp;
+        })
+        .catch(() => caches.match(e.request).then(cached => cached || (isDocument ? caches.match('/index.html') : undefined)))
+    );
+    return;
+  }
+
+  // Resto de assets: cache-first con relleno de red.
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      if (cached) return cached;
+      return fetch(e.request).then(resp => {
+        if (resp.status === 200 && !e.request.url.includes('fonts.googleapis')) {
+          const clone = resp.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
+        }
+        return resp;
+      }).catch(() => caches.match('/index.html'));
+    })
+  );
+});
