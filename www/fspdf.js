@@ -281,6 +281,26 @@
     9: 'Alegría, éxito y celebración. Luz brillante, rojo o morado la activan; ideal para reunirse.'
   };
 
+
+  // Alimentos que nutren a cada elemento (dietética tradicional china, en palabras simples)
+  var FOODS = {
+    Madera: { sabor: 'ácido y fresco', hora: 'las mañanas',
+      lista: 'verduras de hoja verde, brotes, pepino, brócoli, chícharos, kiwi, limón y cítricos, vinagre suave, té verde',
+      ideas: ['Desayuno: jugo de limón con agua tibia y fruta verde.', 'Comida: ensalada de hojas verdes con brotes y limón.', 'Cena: verduras salteadas al vapor.'] },
+    Fuego: { sabor: 'amargo y templado', hora: 'el mediodía',
+      lista: 'jitomate, fresas, sandía, cerezas, pimientos rojos, betabel, cacao puro, alimentos cocidos y calientes, especias suaves',
+      ideas: ['Desayuno: fruta roja con yogurt.', 'Comida: sopa caliente de jitomate o caldo con especias suaves.', 'Cena: verduras rojas asadas y un chocolate amargo.'] },
+    Tierra: { sabor: 'dulce natural', hora: 'después de comer y a media tarde',
+      lista: 'calabaza, camote, zanahoria, maíz, avena, arroz integral, garbanzo, plátano, papaya, miel',
+      ideas: ['Desayuno: avena con plátano y miel.', 'Comida: crema de calabaza o camote al horno.', 'Cena: garbanzos con zanahoria y arroz integral.'] },
+    Metal: { sabor: 'picante suave', hora: 'las tardes',
+      lista: 'cebolla, ajo, jengibre, rábano, pera, manzana, coliflor, arroz blanco, nabo, almendras',
+      ideas: ['Desayuno: pera o manzana con almendras.', 'Comida: arroz blanco con cebolla, ajo y jengibre.', 'Cena: sopa clara de coliflor y rábano.'] },
+    Agua: { sabor: 'salado suave y profundo', hora: 'la noche',
+      lista: 'frijol negro, lentejas, algas, pescado, arándanos, uvas moradas, ajonjolí negro, nueces, caldos y sopas',
+      ideas: ['Desayuno: arándanos con nueces y semillas.', 'Comida: lentejas o frijoles negros.', 'Cena: caldo ligero o pescado al vapor con algas.'] }
+  };
+
   var FAQ = [
     ['¿Tengo que mover todos mis muebles?', 'No. Casi siempre basta con girar la cama o el escritorio, despejar un rincón y sumar tu color amigo. Empieza por lo más fácil y sigue solo si quieres.'],
     ['Rento y no puedo hacer obras. ¿Sirve?', 'Sí. Todo lo de esta guía se hace con limpieza, orden, orientación de muebles, colores en textiles y objetos. Nada requiere pintar ni romper paredes.'],
@@ -484,6 +504,17 @@
     doc.bullet('Formas: ' + E2.formas + '.', TB.EL_INK[pr]);
     doc.bullet('Luz: ' + E2.luz + '.', TB.EL_INK[pr]);
     doc.bullet('Telas: ' + E2.tela + '.', TB.EL_INK[pr]);
+    title(doc, 'Alimentos que te nutren');
+    Sub(doc, 'Según la dietética tradicional china, cada elemento tiene sus alimentos. Estos son los de tus elementos favorables: inclúyelos con frecuencia y en comidas sencillas.');
+    x.ys.favorable.forEach(function (el, i) {
+      var fd = FOODS[el]; if (!fd) return;
+      doc.ensure(260);
+      doc.para(el + (el === pr ? ' · tu elemento amigo' : ''), { size: 24, lh: 33, color: TB.EL_INK[el], font: '700 24px Cinzel,Georgia,serif', after: 2 });
+      doc.para('Sabor: ' + fd.sabor + '. Mejor momento: ' + fd.hora + '.', { size: 21, lh: 30, color: P_SUB, after: 3 });
+      doc.para(fd.lista.charAt(0).toUpperCase() + fd.lista.slice(1) + '.', { size: 22, lh: 32, color: P_INK, after: 4 });
+      fd.ideas.forEach(function (t) { doc.bullet(t, TB.EL_INK[el]); });
+      doc.gap(6);
+    });
 
     // ── 4 · BRÚJULA ──
     doc.startChapter('Tu brújula personal', '八宅');
@@ -748,8 +779,6 @@
       doc.para(gl[0][0], { size: 25, lh: 34, color: P_GOLD, font: '700 25px Cinzel,Georgia,serif', after: 2 });
       doc.para(gl[1][0], { size: 22, lh: 32, color: P_SUB, after: 12 });
     });
-    doc.gap(10);
-    callout(doc, { title: 'Una nota honesta', color: P_RULE, size: 21, text: 'Esta guía junta varias escuelas de feng shui con tu BaZi. Un maestro la afinaría viendo el terreno y cuándo se construyó la casa, cosa que una app no puede ver. Úsala para empezar y sentirte mejor en tu espacio; no sustituye a un profesional de salud, legal ni financiero. El timón siempre eres tú.' });
   }
 
   // ═══════════════════════════════════════════════════════════════════
