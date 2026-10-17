@@ -315,76 +315,230 @@
   ];
 
   // ═══════════════════════════════════════════════════════════════════
-  //  PORTADA
+  //  PORTADAS (la principal y una por año)
   // ═══════════════════════════════════════════════════════════════════
 
+  var GOLD_L = '#e6c870', GOLD_D = '#b8902f';
+  var ANIMALS = ['Rata', 'Buey', 'Tigre', 'Conejo', 'Dragón', 'Serpiente', 'Caballo', 'Cabra', 'Mono', 'Gallo', 'Perro', 'Cerdo'];
+  var BR_CH = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  var ST_CH = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  var ST_EL = ['Madera', 'Madera', 'Fuego', 'Fuego', 'Tierra', 'Tierra', 'Metal', 'Metal', 'Agua', 'Agua'];
+
+  // Franja superior oscura con degradado y filete dorado
+  function hero(g, h, c1, c2) {
+    var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+    g.fillStyle = gr; g.fillRect(0, 0, PDFW, h);
+    var rg = g.createRadialGradient(PDFW / 2, h * 0.5, 40, PDFW / 2, h * 0.5, 620);
+    rg.addColorStop(0, 'rgba(230,200,112,.20)'); rg.addColorStop(1, 'rgba(230,200,112,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, PDFW, h);
+    g.fillStyle = GOLD_L; g.fillRect(0, h, PDFW, 6);
+    g.fillStyle = GOLD_D; g.fillRect(0, h + 6, PDFW, 2);
+  }
+  function frame(g) {
+    g.strokeStyle = GOLD_L; g.lineWidth = 3; g.strokeRect(34, 34, PDFW - 68, PDFH - 68);
+    g.strokeStyle = _pdfHexA(GOLD_L, .5); g.lineWidth = 1.2; g.strokeRect(48, 48, PDFW - 96, PDFH - 96);
+  }
+
+  // Trigramas dibujados a mano (líneas llenas y partidas)
+  var TRI = [[1, 1, 1], [0, 1, 1], [1, 0, 1], [0, 0, 1], [0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]];
+  function trigram(g, cx, cy, ang, bits, col) {
+    g.save(); g.translate(cx, cy); g.rotate(ang + Math.PI / 2);
+    g.lineCap = 'round'; g.strokeStyle = col; g.lineWidth = 11;
+    bits.forEach(function (b, i) {
+      var y = -22 + i * 22;
+      g.beginPath();
+      if (b) { g.moveTo(-44, y); g.lineTo(44, y); }
+      else { g.moveTo(-44, y); g.lineTo(-9, y); g.moveTo(9, y); g.lineTo(44, y); }
+      g.stroke();
+    });
+    g.restore();
+  }
+  function taiji(g, cx, cy, r) {
+    g.fillStyle = '#f3e3b0'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#241a4a'; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2); g.fill();
+    g.beginPath(); g.arc(cx, cy - r / 2, r / 2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f3e3b0'; g.beginPath(); g.arc(cx, cy + r / 2, r / 2, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(cx, cy - r / 2, r / 7, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#241a4a'; g.beginPath(); g.arc(cx, cy + r / 2, r / 7, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = GOLD_L; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  }
+  function baguaRing(g, cx, cy) {
+    g.strokeStyle = GOLD_L; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, 218, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = _pdfHexA(GOLD_L, .45); g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 150, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(cx, cy, 236, 0, Math.PI * 2); g.stroke();
+    for (var i = 0; i < 8; i++) {
+      var a = (-90 + i * 45) * Math.PI / 180;
+      trigram(g, cx + 184 * Math.cos(a), cy + 184 * Math.sin(a), a, TRI[i], GOLD_L);
+    }
+    taiji(g, cx, cy, 84);
+  }
+  // Cinco puntos de elementos alrededor
+  function elementDots(g, cx, cy, R, r) {
+    var els = ['Fuego', 'Tierra', 'Metal', 'Agua', 'Madera'], chs = { Madera: '木', Fuego: '火', Tierra: '土', Metal: '金', Agua: '水' };
+    els.forEach(function (el, i) {
+      var a = (-90 + i * 72) * Math.PI / 180, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+      g.fillStyle = TB.EL_HEX[el]; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = (el === 'Metal' || el === 'Tierra') ? '#2b2438' : '#ffffff';
+      g.font = '700 ' + Math.round(r * 0.95) + 'px "Noto Serif SC",serif'; g.textAlign = 'center'; g.fillText(chs[el], x, y + r * 0.33);
+    });
+  }
+
+  function fitText(g, text, font, maxW, startSize, minSize) {
+    var sz = startSize; g.font = font.replace('%s', sz);
+    while (g.measureText(text).width > maxW && sz > minSize) { sz -= 3; g.font = font.replace('%s', sz); }
+    return sz;
+  }
+
+  // ── Portada principal ──
   function cover(x, areasSorted) {
     var cv = _pdfPageCanvas(), g = cv.getContext('2d'), w = PDFW, b = x.b, pr = x.ys.primary, wr = x.ys.worst;
     var worst = areasSorted[0];
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, PDFH);
-    g.strokeStyle = P_RULE; g.lineWidth = 2.5; g.strokeRect(46, 46, w - 92, PDFH - 92);
-    g.strokeStyle = _pdfHexA(P_RULE, .4); g.lineWidth = 1.2; g.strokeRect(58, 58, w - 116, PDFH - 116);
+    g.fillStyle = '#fbf7ec'; g.fillRect(0, 0, w, PDFH);
+    hero(g, 880, '#1c1540', '#3b2a72');
+    frame(g);
     g.textAlign = 'center';
-    g.fillStyle = P_GOLD2; g.font = '600 30px Cinzel,Georgia,serif'; g.fillText('风水 · FENG SHUI', w / 2, 168);
-    g.fillStyle = P_FAINT; g.font = '600 24px Cinzel,Georgia,serif'; g.fillText('TU GUÍA PERSONAL PARA ACOMODAR TU ESPACIO', w / 2, 210);
-    var nm = x.c.name || '', fs = 76; g.font = '700 ' + fs + 'px Cinzel,Georgia,serif';
-    while (g.measureText(nm).width > 980 && fs > 40) { fs -= 4; g.font = '700 ' + fs + 'px Cinzel,Georgia,serif'; }
-    g.fillStyle = P_INK; g.fillText(nm, w / 2, 304);
+    g.fillStyle = GOLD_L; g.font = '700 62px "Noto Serif SC",serif'; g.fillText('风水', w / 2, 150);
+    g.fillStyle = '#ffffff'; g.font = '700 88px Cinzel,Georgia,serif'; g.fillText('FENG SHUI', w / 2, 238);
+    g.fillStyle = GOLD_L; g.font = '600 24px Cinzel,Georgia,serif'; g.fillText('TU GUÍA PERSONAL PARA ACOMODAR TU ESPACIO', w / 2, 284);
+    var cx = w / 2, cy = 612;
+    baguaRing(g, cx, cy);
+    elementDots(g, cx, cy, 262, 34);
+
+    // Nombre y datos
+    g.textAlign = 'center';
+    var nm = x.c.name || '';
+    fitText(g, nm, '700 %spx Cinzel,Georgia,serif', 1000, 84, 40);
+    g.fillStyle = '#2b2438'; g.fillText(nm, w / 2, 980);
     g.fillStyle = P_SUB; g.font = '28px Georgia,serif';
-    g.fillText(typeof _pdfDateLabel === 'function' ? _pdfDateLabel(x.c) : '', w / 2, 354);
-    g.fillStyle = P_RULE; g.fillRect(w / 2 - 90, 384, 180, 2);
+    g.fillText(typeof _pdfDateLabel === 'function' ? _pdfDateLabel(x.c) : '', w / 2, 1030);
+    g.fillStyle = GOLD_D; g.fillRect(w / 2 - 90, 1058, 180, 3);
 
-    g.fillStyle = P_GOLD; g.font = '700 22px Cinzel,Georgia,serif'; g.fillText('TU PERFIL DE UN VISTAZO', w / 2, 440);
+    // Perfil de un vistazo
     var cards = [
-      ['TU ELEMENTO AMIGO', pr, 'El que más te nutre. Úsalo en colores y objetos de tu casa.', TB.EL_INK[pr]],
-      ['TU NÚMERO PERSONAL', 'Kua ' + x.kua.k, 'Grupo ' + (b.group === 'E' ? 'Este' : 'Oeste') + ': cuatro direcciones te sientan bien y cuatro conviene evitarlas.', P_GOLD],
-      ['TU MEJOR DIRECCIÓN', F.dirN(b.sq), 'Para trabajar, decidir y atraer dinero. Mírala al sentarte a trabajar.', GOOD],
-      ['EMPIEZA POR', worst.a.es, 'Es donde un cambio sencillo se nota más. Su plan está en esta guía.', WARN]
+      ['TU ELEMENTO AMIGO', pr, 'El que más te nutre: úsalo en colores y objetos.', TB.EL_INK[pr]],
+      ['TU NÚMERO PERSONAL', 'Kua ' + x.kua.k, 'Grupo ' + (b.group === 'E' ? 'Este' : 'Oeste') + ': cuatro direcciones buenas y cuatro por evitar.', GOLD_D],
+      ['TU MEJOR DIRECCIÓN', F.dirN(b.sq), 'Para trabajar, decidir y atraer dinero.', GOOD],
+      ['EMPIEZA POR', worst.a.es, 'Donde un cambio sencillo se nota más.', WARN]
     ];
-    var cw = 520, chh = 214, gx = 40, x0 = (w - 2 * cw - gx) / 2;
+    var cw = 520, chh = 200, gx = 36, x0 = (w - 2 * cw - gx) / 2;
     cards.forEach(function (c, i) {
-      var cx = x0 + (i % 2) * (cw + gx), cy = 470 + Math.floor(i / 2) * (chh + 28);
-      g.fillStyle = P_PANEL; _rr(g, cx, cy, cw, chh, 18); g.fill();
-      g.strokeStyle = _pdfHexA(c[3], .6); g.lineWidth = 2; _rr(g, cx, cy, cw, chh, 18); g.stroke();
-      g.fillStyle = c[3]; _rr(g, cx, cy + 16, 7, chh - 32, 3); g.fill();
+      var qx = x0 + (i % 2) * (cw + gx), qy = 1100 + Math.floor(i / 2) * (chh + 24);
+      g.fillStyle = '#ffffff'; _rr(g, qx, qy, cw, chh, 18); g.fill();
+      g.strokeStyle = _pdfHexA(c[3], .6); g.lineWidth = 2; _rr(g, qx, qy, cw, chh, 18); g.stroke();
+      g.fillStyle = c[3]; _rr(g, qx, qy + 16, 8, chh - 32, 4); g.fill();
       g.textAlign = 'left';
-      g.fillStyle = P_FAINT; g.font = '600 18px Cinzel,Georgia,serif'; g.fillText(c[0], cx + 32, cy + 40);
-      var vf = 50; g.font = '700 ' + vf + 'px Cinzel,Georgia,serif';
-      while (g.measureText(c[1]).width > cw - 64 && vf > 26) { vf -= 3; g.font = '700 ' + vf + 'px Cinzel,Georgia,serif'; }
-      g.fillStyle = c[3]; g.fillText(c[1], cx + 32, cy + 104);
+      g.fillStyle = P_FAINT; g.font = '600 18px Cinzel,Georgia,serif'; g.fillText(c[0], qx + 34, qy + 40);
+      var sz = fitText(g, c[1], '700 %spx Cinzel,Georgia,serif', cw - 70, 50, 26);
+      g.fillStyle = c[3]; g.fillText(c[1], qx + 34, qy + 100);
       g.fillStyle = P_SUB; g.font = '21px Georgia,serif';
-      _pdfWrap(g, c[2], cw - 64).slice(0, 3).forEach(function (l, k) { g.fillText(l, cx + 32, cy + 144 + k * 28); });
+      _pdfWrap(g, c[2], cw - 70).slice(0, 3).forEach(function (l, k) { g.fillText(l, qx + 34, qy + 140 + k * 28); });
     });
 
-    // Paleta
-    var py = 1010;
-    g.textAlign = 'center'; g.fillStyle = P_GOLD; g.font = '700 22px Cinzel,Georgia,serif'; g.fillText('TU PALETA DE COLORES AMIGOS', w / 2, py);
+    // Paleta + dos años
+    var py = 1560;
+    g.textAlign = 'center';
     TB.ELD[pr].hex.forEach(function (hx, i) {
-      var cx = w / 2 + (i - 1) * 190;
-      g.fillStyle = hx; g.beginPath(); g.arc(cx, py + 72, 48, 0, Math.PI * 2); g.fill();
+      var qx = w / 2 - 480 + i * 66;
+      g.fillStyle = hx; g.beginPath(); g.arc(qx, py, 24, 0, Math.PI * 2); g.fill();
       g.strokeStyle = _pdfHexA('#000000', .2); g.lineWidth = 2; g.stroke();
-      g.fillStyle = P_INK; g.font = '600 22px Georgia,serif'; g.fillText(TB.ELD[pr].col[i], cx, py + 154);
     });
-    g.fillStyle = P_FAINT; g.font = 'italic 21px Georgia,serif';
-    g.fillText('Con medida (no como protagonista): ' + F.cols(wr, 3), w / 2, py + 196);
-
-    // Contenido
-    var iy = 1290;
-    g.fillStyle = P_GOLD; g.font = '700 22px Cinzel,Georgia,serif'; g.fillText('QUÉ ENCONTRARÁS EN ESTA GUÍA', w / 2, iy);
-    var left = ['Cómo usar y tu perfil de colores', 'Tu brújula personal y tus rincones', 'Cuarto por cuarto, con diagramas', 'Los cinco elementos y tus alimentos', 'Todo el año ' + x.year + ', completo', 'Todo el año ' + (x.year + 1) + ', completo'];
-    var right = ['Hoja rápida para el refri', 'Mapa de estrellas de cada año', 'Plan de tus ocho objetivos, por año', 'Reto de 30 días y compras, por año', 'Mantenimiento y preguntas frecuentes', 'Glosario en palabras simples'];
-    g.textAlign = 'left'; g.font = '23px Georgia,serif'; g.fillStyle = P_SUB;
-    left.forEach(function (t, i) { g.fillStyle = P_RULE; g.fillText('◆', 130, iy + 52 + i * 42); g.fillStyle = P_SUB; g.fillText(t, 164, iy + 52 + i * 42); });
-    right.forEach(function (t, i) { g.fillStyle = P_RULE; g.fillText('◆', 650, iy + 52 + i * 42); g.fillStyle = P_SUB; g.fillText(t, 684, iy + 52 + i * 42); });
-
-    g.textAlign = 'center'; g.fillStyle = P_INK; g.font = 'italic 24px Georgia,serif';
-    g.fillText('Para empezar solo necesitas tu celular (la brújula), 30 minutos y ganas de despejar.', w / 2, 1640 - 20);
-    var now = new Date();
+    g.textAlign = 'left'; g.fillStyle = P_SUB; g.font = '600 20px Georgia,serif'; g.fillText('Tu paleta amiga', w / 2 - 520 + 0, py + 56);
+    g.textAlign = 'center';
+    g.fillStyle = '#241a4a'; _rr(g, w / 2 - 20, py - 30, 460, 60, 30); g.fill();
+    g.fillStyle = GOLD_L; g.font = '700 22px Cinzel,Georgia,serif';
+    g.fillText('INCLUYE LOS AÑOS ' + x.year + ' Y ' + (x.year + 1), w / 2 + 210, py + 8);
     g.fillStyle = P_FAINT; g.font = '20px Georgia,serif';
+    var now = new Date();
     g.fillText('Documento generado el ' + now.getDate() + ' de ' + PDF_MES[now.getMonth()] + ' de ' + now.getFullYear(), w / 2, PDFH - 96);
-    _pdfWatermark(g, .05);
     g.textAlign = 'left';
     return cv;
+  }
+
+  // ── Portada de cada año ──
+  function yearCover(x, prev, byScore) {
+    var cv = _pdfPageCanvas(), g = cv.getContext('2d'), w = PDFW, y = x.year;
+    var si = ((y - 4) % 10 + 10) % 10, bi = ((y - 4) % 12 + 12) % 12, el = ST_EL[si];
+    var part = prev ? 3 : 2;
+    var c1 = prev ? '#0f3a3a' : '#4e1424', c2 = prev ? '#1d6a5e' : '#8a2c34';
+    g.fillStyle = '#fbf7ec'; g.fillRect(0, 0, w, PDFH);
+    hero(g, 1010, c1, c2);
+    frame(g);
+    g.textAlign = 'center';
+    g.fillStyle = GOLD_L; g.font = '600 26px Cinzel,Georgia,serif'; g.fillText('PARTE ' + part + ' · TU GUÍA DEL AÑO', w / 2, 140);
+    g.fillStyle = '#ffffff'; g.font = '700 230px Cinzel,Georgia,serif'; g.fillText(String(y), w / 2, 350);
+    g.fillStyle = GOLD_L; g.font = '600 38px Georgia,serif';
+    var fem = ['Rata', 'Cabra', 'Serpiente'].indexOf(ANIMALS[bi]) > -1;
+    g.fillText('Año ' + (fem ? 'de la ' : 'del ') + ANIMALS[bi] + ' de ' + el + '  ·  ' + ST_CH[si] + BR_CH[bi], w / 2, 416);
+    g.fillStyle = '#ffffff'; g.font = '24px Georgia,serif';
+    g.fillText('Del 4 de febrero de ' + y + ' al 3 de febrero de ' + (y + 1), w / 2, 462);
+    g.fillStyle = GOLD_L; g.fillRect(w / 2 - 90, 488, 180, 3);
+
+    // Mapa de estrellas del año dibujado en la franja
+    var gx0 = (w - 3 * 168 - 2 * 14) / 2, gy0 = 530, cw = 168, ch = 142;
+    TB.GRID_ORDER.forEach(function (d, i) {
+      var col = i % 3, row = Math.floor(i / 3), qx = gx0 + col * (cw + 14), qy = gy0 + row * (ch + 14), n = x.grid[d];
+      var good = TB.STAR_D[n] > 0, ink = good ? '#8be8b0' : (n === 5 ? '#ff7a7a' : '#ffb27a');
+      g.fillStyle = 'rgba(255,255,255,.10)'; _rr(g, qx, qy, cw, ch, 14); g.fill();
+      g.strokeStyle = _pdfHexA(ink, .8); g.lineWidth = 2; _rr(g, qx, qy, cw, ch, 14); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '600 15px Cinzel,Georgia,serif'; g.fillText(F.dirN(d).toUpperCase(), qx + cw / 2, qy + 26);
+      g.fillStyle = ink; g.font = '700 60px Cinzel,Georgia,serif'; g.fillText(String(n), qx + cw / 2, qy + 86);
+      g.fillStyle = '#ffffff'; g.font = '600 18px Georgia,serif'; g.fillText(STAR_SHORT[n], qx + cw / 2, qy + 120);
+    });
+
+    // Tres tarjetas
+    var worst = byScore[0];
+    var lucky = TB.GRID_ORDER.filter(function (d) { return x.grid[d] === 8 || x.grid[d] === 9; }).map(F.dirN).join(' y ');
+    var care = [x.taiSui, x.sanSha].filter(function (v, i, a) { return a.indexOf(v) === i; }).map(F.dirN).join(' y ');
+    var cards = [
+      ['ZONAS DE SUERTE', lucky || '—', 'Dinero y alegría. Úsalas a diario.', GOOD],
+      ['ZONAS DE CUIDADO', care, 'Sin obras ni ruido fuerte hacia ahí.', BAD],
+      ['TU PRIORIDAD', worst.a.es, 'Su plan está en esta parte.', WARN]
+    ];
+    var cw2 = 330, gap = 30, x0 = (w - 3 * cw2 - 2 * gap) / 2;
+    cards.forEach(function (c, i) {
+      var qx = x0 + i * (cw2 + gap), qy = 1070;
+      g.fillStyle = '#ffffff'; _rr(g, qx, qy, cw2, 210, 18); g.fill();
+      g.strokeStyle = _pdfHexA(c[3], .6); g.lineWidth = 2; _rr(g, qx, qy, cw2, 210, 18); g.stroke();
+      g.fillStyle = c[3]; g.fillRect(qx + 22, qy, cw2 - 44, 7);
+      g.textAlign = 'center';
+      g.fillStyle = P_FAINT; g.font = '600 17px Cinzel,Georgia,serif'; g.fillText(c[0], qx + cw2 / 2, qy + 46);
+      fitText(g, c[1], '700 %spx Cinzel,Georgia,serif', cw2 - 40, 34, 20);
+      g.fillStyle = c[3]; g.fillText(c[1], qx + cw2 / 2, qy + 104);
+      g.fillStyle = P_SUB; g.font = '20px Georgia,serif';
+      _pdfWrap(g, c[2], cw2 - 50).slice(0, 2).forEach(function (l, k) { g.fillText(l, qx + cw2 / 2, qy + 148 + k * 27); });
+    });
+
+    // Contenido de la parte
+    g.fillStyle = GOLD_D; g.font = '700 22px Cinzel,Georgia,serif'; g.fillText('EN ESTA PARTE', w / 2, 1350);
+    var items = ['Tu hoja rápida' + (prev ? ' y lo que cambia desde ' + prev.year : ''), 'Mapa de estrellas de ' + y, 'El color de tus nueve rincones', 'Plan de tus ocho objetivos', 'Tu reto de 30 días', 'Tu lista de compras'];
+    g.textAlign = 'left'; g.font = '23px Georgia,serif';
+    items.forEach(function (t, i) {
+      var qx = i < 3 ? 190 : 680, qy = 1400 + (i % 3) * 46;
+      g.fillStyle = GOLD_D; g.fillText('◆', qx, qy); g.fillStyle = P_SUB; g.fillText(t, qx + 36, qy);
+    });
+    g.textAlign = 'center'; g.fillStyle = '#2b2438'; g.font = '700 30px Cinzel,Georgia,serif';
+    g.fillText(x.c.name || '', w / 2, 1620);
+    g.fillStyle = P_FAINT; g.font = '600 18px Cinzel,Georgia,serif'; g.fillText('GUÍA FENG SHUI PERSONAL', w / 2, 1658);
+    g.textAlign = 'left';
+    cv._noFooter = true;
+    return cv;
+  }
+
+  // Pie de página igual que el del resto del PDF, salvo en las portadas
+  function finalize(doc) {
+    var total = doc.pages.length + 1;
+    doc.pages.forEach(function (cv, i) {
+      if (cv._noFooter) return;
+      var ctx = cv.getContext('2d');
+      _pdfWatermark(ctx, .075);
+      ctx.strokeStyle = P_LINE; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PML, PDFH - PMB + 6); ctx.lineTo(PDFW - PMR, PDFH - PMB + 6); ctx.stroke();
+      ctx.textAlign = 'left'; ctx.fillStyle = P_FAINT; ctx.font = '19px Georgia,serif';
+      ctx.fillText((doc.name ? doc.name + ' · ' : '') + 'Tu Carta BaZi · 四柱八字', PML, PDFH - PMB + 38);
+      ctx.textAlign = 'right'; ctx.fillStyle = P_GOLD2; ctx.font = '600 19px Cinzel,Georgia,serif';
+      ctx.fillText((i + 2) + ' / ' + total, PDFW - PMR, PDFH - PMB + 38);
+      ctx.textAlign = 'left';
+    });
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -709,6 +863,7 @@
 
     var nowD = new Date(), liChun = new Date(x.year + 1, 1, 4);
     var daysLeft = Math.ceil((liChun - nowD) / 86400000), weeksLeft = Math.floor(daysLeft / 7);
+    doc.pages.push(yearCover(x, prev, byScore));
     doc.startChapter('Año ' + x.year, '流年');
     P(doc, 'Esta parte es tu guía completa del año de feng shui ' + x.year + ', ' + yearSpan(x.year) + '. Todo lo que ves aquí está calculado para ese año: sus estrellas, el color de tus nueve rincones, el plan de tus ocho objetivos, tu reto de 30 días y tus compras.');
     if (!prev) {
@@ -934,7 +1089,7 @@
     };
     var doc = new _PdfDoc(x.c.name);
     chapters(doc, x, imgs);
-    _pdfFinalize(doc);
+    finalize(doc);
     return [cover(x, byScore)].concat(doc.pages);
   }
 
