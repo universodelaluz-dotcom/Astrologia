@@ -21,7 +21,8 @@
 (function () {
   'use strict';
 
-  var EN = function () { return (typeof _lang !== 'undefined' && _lang === 'en'); };
+  var _forceEs = false;
+  var EN = function () { return !_forceEs && (typeof _lang !== 'undefined' && _lang === 'en'); };
   var $ = function (id) { return document.getElementById(id); };
   var chart = function () { return (typeof _currentChart !== 'undefined') ? _currentChart : null; };
   function IB(k) { return (typeof ib === 'function') ? ib(k) : ''; }
@@ -146,6 +147,8 @@
     order.forEach(function (d, i) { g[d] = ((center + i - 1) % 9) + 1; });
     return g;
   }
+
+  function contextYear(y) { var keep = _year; _year = y; try { return context(); } finally { _year = keep; } }
 
   function context() {
     var c = chart(); if (!c) return null;
@@ -384,8 +387,8 @@
     var o = objFor(el, dir);
     return o ? (EN() ? o.en : o.es) : T('un objeto de ' + el, 'an object of ' + EL_EN[el]);
   }
-  function fill(str, ctx, dir) {
-    var prim = ctx.ys.primary, sp = SPACES[_space] || SPACES.casa;
+  function fill(str, ctx, dir, space) {
+    var prim = ctx.ys.primary, sp = SPACES[space || _space] || SPACES.casa;
     return str.replace(/%D/g, dirN(dir)).replace(/%S/g, dirN(ctx.b.sq)).replace(/%H/g, dirN(ctx.b.ty))
       .replace(/%F/g, dirN(ctx.b.fw)).replace(/%W/g, dirN(ctx.stars.wen)).replace(/%C/g, cols(prim, 2))
       .replace(/%O/g, objName(prim, dir)).replace(/%P/g, EN() ? sp.en : sp.es).replace(/%E/g, elN(prim));
@@ -759,211 +762,16 @@
   //  dentro de un PDF). Los diagramas SVG se convierten a imagen y se
   //  dibujan en la página; la lógica y los textos son los de la pantalla.
 
-  var PDF_TC = '#2a2a33';
   function plain(h) { return (typeof _pdfStripHtml === 'function') ? _pdfStripHtml(String(h)) : String(h).replace(/<[^>]*>/g, ''); }
-  function svgToImg(svg, w, h) {
-    return new Promise(function (res) {
-      var s = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" ');
-      var img = new Image();
-      img.onload = function () { res(img); };
-      img.onerror = function () { res(null); };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-    });
-  }
-  function drawImg(doc, img, h, maxW) {
-    if (!img) return;
-    var w = Math.min(maxW || PDF_CW, PDF_CW);
-    doc.custom(h, function (g, x0, y0, pw) { g.drawImage(img, x0 + (pw - w) / 2, y0, w, h); });
-  }
 
-  function pdfCover(x) {
-    var cv = _pdfPageCanvas(), g = cv.getContext('2d'), w = PDFW, pr = x.ys.primary, wr = x.ys.worst;
-    var n = { g: 0, y: 0, r: 0 };
-    x.areas.forEach(function (r) { n[tl(r.score).k]++; });
-    var sorted = x.areas.slice().sort(function (p, q) { return q.score - p.score; });
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, PDFH);
-    g.strokeStyle = P_RULE; g.lineWidth = 2.5; g.strokeRect(46, 46, w - 92, PDFH - 92);
-    g.strokeStyle = _pdfHexA(P_RULE, .4); g.lineWidth = 1.2; g.strokeRect(58, 58, w - 116, PDFH - 116);
-    g.textAlign = 'center';
-    g.fillStyle = P_GOLD2; g.font = '600 30px Cinzel,Georgia,serif'; g.fillText('风水 · FENG SHUI', w / 2, 180);
-    g.fillStyle = P_FAINT; g.font = '600 24px Cinzel,Georgia,serif'; g.fillText(T('TU CARTA FENG SHUI', 'YOUR FENG SHUI CHART'), w / 2, 224);
-    g.fillStyle = P_INK; g.font = '700 76px Cinzel,Georgia,serif'; g.fillText(x.c.name || '', w / 2, 322);
-    g.fillStyle = P_SUB; g.font = '28px Georgia,serif';
-    g.fillText(typeof _pdfDateLabel === 'function' ? _pdfDateLabel(x.c) : '', w / 2, 372);
-    g.fillStyle = P_RULE; g.fillRect(w / 2 - 90, 402, 180, 2);
-
-    // Tres círculos de semáforo
-    var items = [['g', n.g, '#5bcc8a', T('te apoya', 'supports you')], ['y', n.y, '#d4b24a', T('se puede mejorar', 'can improve')], ['r', n.r, '#f05f6d', T('atiende primero', 'needs attention')]];
-    items.forEach(function (it, i) {
-      var cx = w / 2 + (i - 1) * 270, cy = 560;
-      g.fillStyle = it[2]; g.beginPath(); g.arc(cx, cy, 82, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#fff'; g.font = '700 84px Cinzel,Georgia,serif'; g.fillText(String(it[1]), cx, cy + 28);
-      g.fillStyle = P_SUB; g.font = '600 22px Georgia,serif'; g.fillText(it[3], cx, cy + 128);
-    });
-    g.fillStyle = P_FAINT; g.font = '22px Georgia,serif';
-    g.fillText(T('áreas de tu vida, según el color', 'areas of your life, by colour'), w / 2, 745);
-
-    var worst = sorted[sorted.length - 1], best = sorted[0];
-    g.fillStyle = P_INK; g.font = '600 31px Georgia,serif';
-    var head = tl(worst.score).k === 'g' ? T('Tu espacio ya te apoya en casi todo.', 'Your space already supports you in almost everything.')
-      : T('Te apoya más en ' + best.a.es.toLowerCase() + '. Empieza por ' + worst.a.es.toLowerCase() + '.', 'It supports you most in ' + best.a.en.toLowerCase() + '. Start with ' + worst.a.en.toLowerCase() + '.');
-    _pdfWrap(g, head, 800).slice(0, 3).forEach(function (l, i) { g.fillText(l, w / 2, 830 + i * 44); });
-
-    // Elemento amigo y el que cansa
-    [[pr, T('TU ELEMENTO AMIGO', 'YOUR FRIEND ELEMENT'), '#2f9e63', -230], [wr, T('EL QUE MÁS TE CANSA', 'THE ONE THAT TIRES YOU'), '#c43a48', 230]].forEach(function (b) {
-      g.fillStyle = b[2]; g.font = '600 20px Cinzel,Georgia,serif'; g.fillText(b[1], w / 2 + b[3], 1040);
-      g.fillStyle = EL_INK[b[0]]; g.font = '700 64px Cinzel,Georgia,serif'; g.fillText(elN(b[0]), w / 2 + b[3], 1112);
-      g.fillStyle = P_SUB; g.font = '22px Georgia,serif'; g.fillText(cols(b[0], 3), w / 2 + b[3], 1154);
-    });
-
-    g.fillStyle = P_FAINT; g.font = 'italic 22px Georgia,serif';
-    _pdfWrap(g, T('Una guía para acomodar tu casa, oficina o cuarto según lo que quieres mejorar. Empieza por lo más fácil: limpiar y despejar.',
-      'A guide to arranging your home, office or room around what you want to improve. Start with the easiest: cleaning and clearing.'), 800)
-      .slice(0, 3).forEach(function (l, i) { g.fillText(l, w / 2, 1360 + i * 34); });
-    var now = new Date();
-    g.fillStyle = P_FAINT; g.font = '20px Georgia,serif';
-    g.fillText(T('Documento generado el ', 'Document generated on ') + now.toLocaleDateString(EN() ? 'en-US' : 'es-MX', { day: 'numeric', month: 'long', year: 'numeric' }), w / 2, PDFH - 110);
-    _pdfWatermark(g, .065);
-    g.textAlign = 'left';
-    return cv;
-  }
-
-  // Mapa 3×3 en la página (sin números: color y palabra)
-  function pdfDrawMap(g, px, py, pw, x) {
-    var gap = 14, cw = (pw - 2 * gap) / 3, ch = 170;
-    GRID_ORDER.forEach(function (d, i) {
-      var col = i % 3, row = Math.floor(i / 3), cx0 = px + col * (cw + gap), cy0 = py + row * (ch + gap);
-      var s = x.sec[d], t = tl(s.score), meta = SECT[d];
-      g.fillStyle = _pdfHexA(t.ink, .12); _rr(g, cx0, cy0, cw, ch, 16); g.fill();
-      g.strokeStyle = t.ink; g.lineWidth = 2.2; _rr(g, cx0, cy0, cw, ch, 16); g.stroke();
-      g.fillStyle = t.ink; g.fillRect(cx0 + 16, cy0, cw - 32, 7);
-      g.textAlign = 'center';
-      g.fillStyle = P_FAINT; g.font = '600 18px Cinzel,Georgia,serif'; g.fillText(dirN(d).toUpperCase(), cx0 + cw / 2, cy0 + 38);
-      g.fillStyle = P_INK; g.font = '700 24px Georgia,serif';
-      _pdfWrap(g, T(meta.es, meta.en), cw - 16).slice(0, 2).forEach(function (l, k) { g.fillText(l, cx0 + cw / 2, cy0 + 82 + k * 30); });
-      g.fillStyle = t.ink; g.font = '600 20px Georgia,serif'; g.fillText(T(t.es, t.en), cx0 + cw / 2, cy0 + 148);
-    });
-    g.textAlign = 'left';
-  }
-
-  function pdfH(doc, text, color) { doc.h2(text, color); }
-  function pdfList(doc, arr, color) { arr.forEach(function (t) { doc.bullet(t, color); }); }
-
-  async function pdfChapters(doc, x) {
-    var prim = x.ys.primary, sp = SPACES.casa;
-    var imgs = {
-      compass: await svgToImg(compassSVG(x, PDF_TC), 640, 640),
-      elements: await svgToImg(elementsSVG(x, PDF_TC), 660, 676)
-    };
-    var sorted = x.areas.slice().sort(function (p, q) { return p.score - q.score; });
-
-    // 1 · Cómo usarla + mapa
-    doc.startChapter(T('Cómo usar esta carta', 'How to use this chart'), '风水');
-    doc.para(T('1. Párate en el centro de tu casa, oficina o cuarto.\n2. Abre la brújula de tu celular y busca el norte.\n3. Ubica el rincón que te toca y acomódalo con los pasos de cada área.\n\nNo necesitas comprar nada para empezar: casi todo es limpiar, despejar y mover.',
-      '1. Stand in the centre of your home, office or room.\n2. Open your phone compass and find north.\n3. Find the corner that applies and arrange it with the steps for each area.\n\nYou do not need to buy anything to start: it is mostly cleaning, clearing and moving.'), { color: P_INK });
-    doc.h2(T('El mapa de tu espacio', 'The map of your space'));
-    doc.para(T('Así se divide cualquier espacio en nueve rincones, con el norte arriba. 🟢 verde: te apoya · amarillo: se puede mejorar · rojo: atiende primero.', 'This is how any space splits into nine corners, north at the top. Green: supports you · yellow: can improve · red: needs attention.').replace('🟢 ', ''), { color: P_SUB });
-    doc.custom(3 * 170 + 2 * 14 + 8, function (g, x0, y0, w) { pdfDrawMap(g, x0, y0, w, x); });
-    doc.gap(10);
-    GRID_ORDER.slice().sort(function (a, b) { return x.sec[a].score - x.sec[b].score; }).forEach(function (d) {
-      var s = x.sec[d], meta = SECT[d], t = tl(s.score);
-      if (t.k === 'g') return;
-      doc.ensure(150);
-      doc.h2(T(meta.es, meta.en) + ' · ' + dirN(d) + ' · ' + T(t.es, t.en), t.ink);
-      s.parts.forEach(function (p) { doc.bullet((p.d > 0 ? '✔ ' : (p.d < 0 ? '✖ ' : '• ')) + T(p.es, p.en), p.d > 0 ? '#2f9e63' : (p.d < 0 ? '#c43a48' : P_FAINT)); });
-    });
-
-    // 2 · Brújula personal
-    doc.startChapter(T('Tu brújula personal', 'Your personal compass'), '八宅');
-    doc.para(T('Tu número personal es el ' + x.kua.k + '. Con él, cuatro direcciones te sientan bien (verde) y cuatro conviene evitarlas para dormir o trabajar (rojo).', 'Your personal number is ' + x.kua.k + '. With it, four directions suit you (green) and four are best avoided for sleeping or working (red).'), { color: P_INK });
-    drawImg(doc, imgs.compass, 640, 640);
-    doc.gap(8);
-    var b = x.b;
-    doc.bullet(T('Para dormir: cabeza hacia ' + dirN(b.ty) + ' (salud) o ' + dirN(b.yn) + ' (pareja).', 'To sleep: head toward ' + dirN(b.ty) + ' (health) or ' + dirN(b.yn) + ' (partner).'), '#2f9e63');
-    doc.bullet(T('Para trabajar: siéntate mirando ' + dirN(b.sq) + ' (éxito) o ' + dirN(b.fw) + ' (concentración).', 'To work: sit facing ' + dirN(b.sq) + ' (success) or ' + dirN(b.fw) + ' (focus).'), '#2f9e63');
-    doc.bullet(T('Evita dormir o trabajar mirando ' + dirN(b.jm) + ', tu dirección más pesada.', 'Avoid sleeping or working facing ' + dirN(b.jm) + ', your heaviest direction.'), '#c43a48');
-
-    // 3 · Elementos
-    doc.startChapter(T('Tus elementos', 'Your elements'), '五行');
-    doc.para(T('Todo tiene cinco tipos de energía. Lo que te falta lo sumas con colores y objetos; lo que te sobra, no lo cargues más.', 'Everything has five kinds of energy. What you lack, add with colours and objects; what you have too much of, do not load further.'), { color: P_INK });
-    drawImg(doc, imgs.elements, 654, 654);
-    doc.gap(8);
-    ELS.forEach(function (el) {
-      var p = x.pct[el] || 0, d = ELD[el], fav = x.ys.favorable.indexOf(el) > -1, st = p < 8 ? 'low' : (p > 30 ? 'high' : 'mid'), txt;
-      if (st === 'low') txt = T('Poco. Te falta' + (fav ? ' y te conviene' : '') + '. Súmalo con ' + d.col.join(', ') + ' y ' + d.mat + '.', 'Little. You lack it' + (fav ? ' and it suits you' : '') + '. Add it with ' + d.colEn.join(', ') + ' and ' + d.matEn + '.');
-      else if (st === 'high') txt = T('Mucho. No sumes más; para bajarlo usa ' + elN(GEN[el]) + ' (' + cols(GEN[el], 2) + ') o ' + elN(inv(CTL, el)) + ' (' + cols(inv(CTL, el), 2) + ').', 'A lot. Add no more; to lower it use ' + elN(GEN[el]) + ' (' + cols(GEN[el], 2) + ') or ' + elN(inv(CTL, el)) + ' (' + cols(inv(CTL, el), 2) + ').');
-      else txt = T('Justo. ', 'Just right. ') + (fav ? T('Está de tu lado: úsalo sin miedo.', 'On your side: use it freely.') : T('Déjalo como está.', 'Leave it as is.'));
-      doc.ensure(130);
-      doc.para(elN(el), { size: 26, lh: 34, color: EL_INK[el], font: '700 26px Cinzel,Georgia,serif', after: 2 });
-      doc.para(txt, { size: 22, lh: 32, color: P_SUB, after: 12 });
-    });
-
-    // 4 · Plan por objetivo (los más urgentes primero)
-    doc.startChapter(T('Tu plan por objetivo', 'Your plan by goal'), '行动');
-    doc.para(T('Primero los que más necesitan ayuda. Cada plan va de lo gratis y rápido a lo opcional.', 'Those needing most help come first. Each plan goes from free and quick to optional.'), { color: P_INK });
-    sorted.forEach(function (r) {
-      var a = r.a, dir = r.main, t = tl(r.score);
-      doc.ensure(420);
-      doc.h2(T(a.es, a.en) + ' · ' + T(t.es, t.en), t.ink);
-      doc.para(L(a.what) + ' ' + T('Tu rincón: ', 'Your corner: ') + dirN(dir) + '.', { size: 22, lh: 32, color: P_SUB });
-      doc.para(T('HOY · 10 MINUTOS', 'TODAY · 10 MINUTES'), { size: 20, lh: 28, color: '#2f9e63', font: '700 20px Cinzel,Georgia,serif', after: 4 });
-      a.hoy.forEach(function (q) { doc.bullet('☐ ' + fill(L(q), x, dir), '#2f9e63'); });
-      doc.para(T('ESTA SEMANA', 'THIS WEEK'), { size: 20, lh: 28, color: P_GOLD, font: '700 20px Cinzel,Georgia,serif', after: 4 });
-      a.sem.forEach(function (q) { doc.bullet('☐ ' + fill(L(q), x, dir), P_GOLD); });
-      doc.para(T('ESTE MES · OPCIONAL', 'THIS MONTH · OPTIONAL'), { size: 20, lh: 28, color: P_GOLD, font: '700 20px Cinzel,Georgia,serif', after: 4 });
-      doc.bullet(fill(L(a.mes), x, dir), P_GOLD);
-      doc.para(T('EVITA', 'AVOID'), { size: 20, lh: 28, color: '#c43a48', font: '700 20px Cinzel,Georgia,serif', after: 4 });
-      a.evita.forEach(function (q) { doc.bullet(fill(L(q), x, dir), '#c43a48'); });
-      var n = x.sec[dir].star;
-      if (STAR_CURE[n]) doc.para('⚠ ' + T('Este año ese rincón recibe energía delicada (' + STAR_NAME[n][0] + '). Calma con ' + cols(STAR_CURE[n], 2) + ' y evita obras o ruido ahí.', 'This year that corner gets delicate energy (' + STAR_NAME[n][1] + '). Calm it with ' + cols(STAR_CURE[n], 2) + ' and avoid building work or noise there.'), { color: '#c0652a', size: 21, lh: 31 });
-      doc.gap(10);
-    });
-
-    // 5 · Rincones de suerte y cuartos
-    doc.startChapter(T('Suerte y cuartos', 'Luck and rooms'), '星宅');
-    doc.h2(T('Tus rincones de suerte', 'Your lucky corners'));
-    doc.para(T('Salen de tu día de nacimiento: son tuyos aunque cambies de casa.', 'They come from your birth day: they are yours even if you move house.'), { color: P_INK });
-    luckRows(x).forEach(function (r) {
-      doc.ensure(130);
-      doc.para(r[1] + ' · ' + r[2], { size: 25, lh: 34, color: P_GOLD, font: '700 25px Cinzel,Georgia,serif', after: 2 });
-      doc.para(r[3], { size: 22, lh: 32, color: P_SUB, after: 12 });
-    });
-    doc.h2(T('Cuarto por cuarto', 'Room by room'));
-    roomRows(x).forEach(function (r) {
-      doc.ensure(130);
-      doc.para(r[1], { size: 25, lh: 34, color: P_GOLD, font: '700 25px Cinzel,Georgia,serif', after: 2 });
-      doc.para(plain(r[2]), { size: 22, lh: 32, color: P_SUB, after: 12 });
-    });
-
-    // 6 · Año
-    doc.startChapter(T('Lo que cambia en ', 'What changes in ') + x.year, '流年');
-    doc.para(T('Cada año la energía se mueve a otros rincones. El año empieza el 4 de febrero.', 'Each year the energy moves to other corners. The year starts on 4 February.'), { color: P_INK });
-    yearRows(x).forEach(function (r) {
-      doc.ensure(130);
-      var col = r[4] === 'g' ? '#2f9e63' : (r[4] === 'r' ? '#c43a48' : '#c0652a');
-      doc.para(r[1] + ' · ' + plain(r[2]), { size: 24, lh: 34, color: col, font: '700 24px Cinzel,Georgia,serif', after: 2 });
-      doc.para(r[3], { size: 22, lh: 32, color: P_SUB, after: 12 });
-    });
-
-    // 7 · Palabras
-    doc.startChapter(T('Palabras que vas a ver', 'Words you will see'), '词汇');
-    GLOS.forEach(function (gl) {
-      doc.ensure(100);
-      doc.para(L(gl[0]), { size: 25, lh: 34, color: P_GOLD, font: '700 25px Cinzel,Georgia,serif', after: 2 });
-      doc.para(L(gl[1]), { size: 22, lh: 32, color: P_SUB, after: 12 });
-    });
-    doc.gap(10);
-    doc.para(T('Esta carta junta varias escuelas de feng shui y tu BaZi. Un maestro la afinaría viendo el terreno y cuándo se construyó la casa, cosa que una app no ve. Úsala para empezar, no como sentencia.', 'This chart blends several feng shui schools and your BaZi. A master would refine it by seeing the terrain and when the home was built, which an app cannot see. Use it to get started, not as a verdict.'), { size: 21, lh: 31, color: P_FAINT, font: 'italic 21px Georgia,serif' });
-  }
-
+  // El PDF largo vive en fspdf.js. Aquí solo se prepara el contexto y se fuerza español.
   async function buildPdfPages() {
-    var x = context(); if (!x) return null;
+    var x = context(); if (!x || !window.BaziFSPdf) return null;
     if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) { } }
     if (typeof _pdfPreloadImages === 'function') await _pdfPreloadImages();
-    var doc = new _PdfDoc(x.c.name);
-    await pdfChapters(doc, x);
-    _pdfFinalize(doc);
-    return [pdfCover(x)].concat(doc.pages);
+    _forceEs = true;
+    try { return await window.BaziFSPdf.build(window.BaziFSC.contextFor(x.year)); }
+    finally { _forceEs = false; }
   }
 
   window.baziFSPdf = async function (action) {
@@ -976,7 +784,7 @@
     try {
       var canvases = await buildPdfPages();
       if (!canvases) return;
-      var pages = canvases.map(function (cv) { return { bytes: _pdfDataURLToBytes(cv.toDataURL('image/jpeg', .93)), w: cv.width, h: cv.height }; });
+      var pages = canvases.map(function (cv) { return { bytes: _pdfDataURLToBytes(cv.toDataURL('image/jpeg', .88)), w: cv.width, h: cv.height }; });
       var blob = _buildPdfBlob(pages);
       var safe = (chart().name || 'BaZi').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-') || 'BaZi';
       var filename = 'Carta-Feng-Shui-' + safe + '.pdf';
@@ -1014,6 +822,16 @@
       '<div class="fc-pdf-row"><button class="fc-btn fc-pdf-btn" onclick="baziFSPdf(\'download\')">📄 ' + T('Descargar PDF', 'Download PDF') + '</button>' +
       '<button class="fc-btn fc-pdf-btn ghost" onclick="baziFSPdf(\'share\')">↗ ' + T('Compartir', 'Share') + '</button></div></div>';
   }
+
+  window.BaziFSC = {
+    contextFor: function (y) { _year = null; return contextYear(y); },
+    context: context, contextYear: contextYear, annualGrid: annualGrid, fsYearNow: fsYearNow,
+    tl: tl, fill: fill, objFor: objFor, dirN: dirN, cols: cols, elN: elN, inv: inv, plain: plain,
+    roomSVG: roomSVG, compassSVG: compassSVG, elementsSVG: elementsSVG,
+    luckRows: luckRows, roomRows: roomRows, yearRows: yearRows, forceEs: function (b) { _forceEs = !!b; },
+    T: { ELS: ELS, EL_HEX: EL_HEX, EL_INK: EL_INK, ELD: ELD, GEN: GEN, CTL: CTL, SECT: SECT, HOUSE: HOUSE, AREAS: AREAS, SPACES: SPACES,
+      GRID_ORDER: GRID_ORDER, GLOS: GLOS, STAR_NAME: STAR_NAME, STAR_CURE: STAR_CURE, STAR_D: STAR_D, DIR_ES: DIR_ES, DIR_DEG: DIR_DEG, ST: ST }
+  };
 
   // ═══════════════════════════════════════════════════════════════════
   //  TARJETAS "?" — pocas y cortas
