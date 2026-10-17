@@ -371,8 +371,8 @@
     // Contenido
     var iy = 1290;
     g.fillStyle = P_GOLD; g.font = '700 22px Cinzel,Georgia,serif'; g.fillText('QUÉ ENCONTRARÁS EN ESTA GUÍA', w / 2, iy);
-    var left = ['Tu hoja rápida, para el refri', 'Tu perfil y tu paleta de colores', 'Tu brújula personal', 'El mapa de tus nueve rincones', 'Plan para tus ocho objetivos de vida', 'Cuarto por cuarto, con diagramas'];
-    var right = ['Los cinco elementos a fondo', 'Tus años ' + x.year + ' y ' + (x.year + 1) + ', zona por zona', 'Tu reto de 30 días', 'Lista de compras inteligente', 'Mantenimiento y preguntas frecuentes', 'Glosario en palabras simples'];
+    var left = ['Cómo usar y tu perfil de colores', 'Tu brújula personal y tus rincones', 'Cuarto por cuarto, con diagramas', 'Los cinco elementos y tus alimentos', 'Todo el año ' + x.year + ', completo', 'Todo el año ' + (x.year + 1) + ', completo'];
+    var right = ['Hoja rápida para el refri', 'Mapa de estrellas de cada año', 'Plan de tus ocho objetivos, por año', 'Reto de 30 días y compras, por año', 'Mantenimiento y preguntas frecuentes', 'Glosario en palabras simples'];
     g.textAlign = 'left'; g.font = '23px Georgia,serif'; g.fillStyle = P_SUB;
     left.forEach(function (t, i) { g.fillStyle = P_RULE; g.fillText('◆', 130, iy + 52 + i * 42); g.fillStyle = P_SUB; g.fillText(t, 164, iy + 52 + i * 42); });
     right.forEach(function (t, i) { g.fillStyle = P_RULE; g.fillText('◆', 650, iy + 52 + i * 42); g.fillStyle = P_SUB; g.fillText(t, 684, iy + 52 + i * 42); });
@@ -486,33 +486,12 @@
     return msg;
   }
 
-  function chapters(doc, x, imgs) {
+  function general(doc, x, imgs) {
     var b = x.b, pr = x.ys.primary, wr = x.ys.worst, ED = TB.ELD[pr];
     var byScore = x.areas.slice().sort(function (p, q) { return p.score - q.score; });
     var worst = byScore[0];
     var dd = function (k) { return F.dirN(b[k]); };
-
-    // ── 1 · HOJA RÁPIDA ──
-    doc.startChapter('Tu hoja rápida', '速览');
-    P(doc, 'Esta página resume lo esencial. Tómale una foto o imprímela y pégala donde la veas: el refri, el escritorio, la puerta del clóset.');
-    title(doc, 'Tu elemento amigo: ' + pr, TB.EL_INK[pr]);
-    swatches(doc, ED.hex.map(function (h, i) { return { hex: h, label: ED.col[i] }; }));
-    Sub(doc, 'Úsalo en ' + ED.mat + '. Con poquito basta.');
-    title(doc, 'Tus direcciones');
-    doc.bullet('Para dormir: cabeza hacia ' + dd('ty') + ' (salud) o ' + dd('yn') + ' (pareja).', GOOD);
-    doc.bullet('Para trabajar: siéntate mirando ' + dd('sq') + ' (éxito) o ' + dd('fw') + ' (concentración).', GOOD);
-    doc.bullet('Evita dormir o trabajar mirando ' + dd('jm') + ' (tu dirección más pesada).', BAD);
-    title(doc, 'Empieza hoy: ' + worst.a.es);
-    worst.a.hoy.forEach(function (q) { check(doc, F.fill(q[0], x, worst.main, 'casa'), WARN); });
-    title(doc, 'Tus rincones de suerte');
-    F.luckRows(x).forEach(function (r) { doc.bullet(r[1] + ': ' + r[2] + '.', P_RULE); });
-    [x, x.next].forEach(function (c, k) {
-      if (!c) return;
-      title(doc, k ? 'A partir del cambio de año (' + c.year + ')' : 'Este año (' + c.year + ')');
-      doc.bullet('No hagas obras ni ruido fuerte hacia: ' + [c.taiSui, c.sanSha].filter(function (v, i2, a2) { return a2.indexOf(v) === i2; }).map(F.dirN).join(' y ') + '.', BAD);
-      var lucky = Object.keys(c.grid).filter(function (d) { return c.grid[d] === 8 || c.grid[d] === 9; }).map(F.dirN);
-      if (lucky.length) doc.bullet('Zonas de suerte (dinero y alegría): ' + lucky.join(' y ') + '. Úsalas a diario.', GOOD);
-    });
+    var lk = F.luckRows(x);
 
     // ── 2 · CÓMO USAR ──
     doc.startChapter('Cómo usar esta guía', '指南');
@@ -533,6 +512,19 @@
       'Avanza un rincón a la vez. Cambiar todo de golpe cansa y no se sostiene.',
       'Menos es más: un objeto bien puesto vale más que diez dispersos.',
       'Cuida la luz y el aire: ventila a diario y cambia los focos fundidos.'].forEach(function (t) { doc.bullet(t, P_RULE); });
+
+    // ── 1 · HOJA RÁPIDA ──
+    doc.startChapter('Tu hoja base', '速览');
+    P(doc, 'Esta página resume lo que no cambia con los años: tu elemento, tus direcciones y tus rincones de suerte. Tómale una foto o imprímela y pégala donde la veas. Cada año tiene además su propia hoja en su sección.');
+    title(doc, 'Tu elemento amigo: ' + pr, TB.EL_INK[pr]);
+    swatches(doc, ED.hex.map(function (h, i) { return { hex: h, label: ED.col[i] }; }));
+    Sub(doc, 'Úsalo en ' + ED.mat + '. Con poquito basta.');
+    title(doc, 'Tus direcciones');
+    doc.bullet('Para dormir: cabeza hacia ' + dd('ty') + ' (salud) o ' + dd('yn') + ' (pareja).', GOOD);
+    doc.bullet('Para trabajar: siéntate mirando ' + dd('sq') + ' (éxito) o ' + dd('fw') + ' (concentración).', GOOD);
+    doc.bullet('Evita dormir o trabajar mirando ' + dd('jm') + ' (tu dirección más pesada).', BAD);
+    title(doc, 'Tus rincones de suerte');
+    F.luckRows(x).forEach(function (r) { doc.bullet(r[1] + ': ' + r[2] + '.', P_RULE); });
 
     // ── 3 · QUIÉN ERES ──
     doc.startChapter('Quién eres en tu espacio', '命');
@@ -599,74 +591,35 @@
       ['Puerta de entrada', 'Si puedes, que abra hacia ' + dd('sq') + ' o ' + dd('yn') + '. Si no, no pasa nada: pesa menos que el orden.'],
       ['Estufa', 'Quien cocina mira hacia ' + dd('sq') + '.']].forEach(function (r) { doc.bullet(r[0] + ': ' + r[1], P_RULE); });
 
-    // ── 5 · NUEVE RINCONES ──
-    doc.startChapter('El mapa de tus nueve rincones', '九宫');
-    P(doc, 'Cualquier espacio se divide en nueve rincones, con el norte arriba. Cada uno cuida un área de tu vida y tiene un elemento. Este mapa ya está cruzado con tu BaZi, tu número personal y la energía de este año.');
-    doc.custom(3 * 170 + 2 * 14 + 8, function (g, x0, y0, w) { drawMap(g, x0, y0, w, x); });
-    doc.gap(6);
-    var cornerOrder = TB.GRID_ORDER.slice().sort(function (p, q) { return x.sec[p].score - x.sec[q].score; });
-    cornerOrder.forEach(function (d) {
-      var s = x.sec[d], meta = TB.SECT[d], t = F.tl(s.score), area = x.areaById[meta.area].a, n = s.star;
-      doc.ensure(300);
-      doc.h2(meta.es + ' · ' + F.dirN(d) + ' · ' + t.es, t.ink);
-      Sub(doc, 'Este rincón cuida: ' + area.what[0] + ' Su elemento es ' + meta.el + ' (' + F.cols(meta.el, 2) + ').');
-      kicker(doc, 'Por qué sale así');
-      s.parts.forEach(function (p) { doc.bullet(p.es, p.d > 0 ? GOOD : (p.d < 0 ? BAD : P_FAINT)); });
-      kicker(doc, 'Qué hacer');
-      var o = F.objFor(pr, d);
-      if (meta.el === pr || x.ys.favorable.indexOf(meta.el) > -1) doc.bullet('Refuérzalo con ' + F.cols(meta.el, 2) + ' y mantenlo limpio y con luz.', GOOD);
-      else doc.bullet('Súmale tu elemento amigo (' + pr + ': ' + F.cols(pr, 2) + ') en pequeñas dosis y no añadas más ' + meta.el + '.', GOOD);
-      if (o) doc.bullet('Un objeto que ayuda: ' + o.es + '. ' + o.esD, GOOD);
-      if (TB.STAR_CURE[n]) doc.bullet('Este año recibe energía delicada (' + TB.STAR_NAME[n][0] + '). Calma con ' + F.cols(TB.STAR_CURE[n], 2) + ' y evita obras o ruido ahí.', WARN);
-      kicker(doc, 'Si ahí tienes…');
-      doc.bullet('Baño: ' + roomInCorner('Baño', 'Agua', meta.el) + ' Tapa abajo y puerta cerrada siempre.', P_RULE);
-      doc.bullet('Cocina: ' + roomInCorner('Cocina', 'Fuego', meta.el), P_RULE);
-      doc.gap(10);
-    });
-
-    // ── 6 · OBJETIVOS ──
-    doc.startChapter('Tus ocho objetivos de vida', '目标');
-    P(doc, 'Un capítulo por cada área, empezando por las que más ayuda necesitan. Cada plan sigue el mismo orden: qué significa, por qué sale así, pasos para hoy, esta semana y este mes, qué evitar y cómo sabrás que funciona.');
-    title(doc, 'Tu orden de prioridad');
-    doc.custom(byScore.length * 64 + 8, function (g, x0, y0, w) {
-      byScore.forEach(function (r, i) {
-        var t = F.tl(r.score), y = y0 + i * 64;
-        g.fillStyle = i % 2 ? '#ffffff' : P_PANEL; _rr(g, x0, y, w, 56, 12); g.fill();
-        g.textAlign = 'left'; g.fillStyle = P_FAINT; g.font = '700 24px Cinzel,Georgia,serif'; g.fillText(String(i + 1), x0 + 18, y + 37);
-        g.fillStyle = P_INK; g.font = '700 25px Georgia,serif'; g.fillText(r.a.es, x0 + 64, y + 37);
-        g.fillStyle = _pdfHexA(t.ink, .14); _rr(g, x0 + w - 300, y + 8, 290, 40, 20); g.fill();
-        g.strokeStyle = t.ink; g.lineWidth = 1.8; _rr(g, x0 + w - 300, y + 8, 290, 40, 20); g.stroke();
-        g.fillStyle = t.ink; g.font = '700 21px Georgia,serif'; g.textAlign = 'center'; g.fillText(t.es, x0 + w - 155, y + 35); g.textAlign = 'left';
+    // ── LOS NUEVE RINCONES (general) ──
+    doc.startChapter('Los nueve rincones', '九宫');
+    P(doc, 'Cualquier espacio —tu casa entera, tu oficina o un solo cuarto— se divide en nueve rincones, con el norte arriba. Cada rincón cuida un área de tu vida y tiene un elemento. Aquí aprendes qué es cada uno; el color de cada rincón (cómo te va en él) cambia con los años, así que lo verás en la sección de cada año.');
+    doc.custom(3 * 150 + 2 * 14 + 8, function (g, x0, y0, w) {
+      var gap = 14, cw = (w - 2 * gap) / 3, ch = 150;
+      TB.GRID_ORDER.forEach(function (d, i2) {
+        var col = i2 % 3, row = Math.floor(i2 / 3), cx0 = x0 + col * (cw + gap), cy0 = y0 + row * (ch + gap), meta = TB.SECT[d];
+        g.fillStyle = _pdfHexA(TB.EL_HEX[meta.el], .16); _rr(g, cx0, cy0, cw, ch, 16); g.fill();
+        g.strokeStyle = TB.EL_INK[meta.el]; g.lineWidth = 2; _rr(g, cx0, cy0, cw, ch, 16); g.stroke();
+        g.textAlign = 'center';
+        g.fillStyle = P_FAINT; g.font = '600 18px Cinzel,Georgia,serif'; g.fillText(F.dirN(d).toUpperCase(), cx0 + cw / 2, cy0 + 36);
+        g.fillStyle = P_INK; g.font = '700 25px Georgia,serif';
+        _pdfWrap(g, meta.es, cw - 16).slice(0, 2).forEach(function (l, k2) { g.fillText(l, cx0 + cw / 2, cy0 + 82 + k2 * 30); });
+        g.fillStyle = TB.EL_INK[meta.el]; g.font = '600 20px Georgia,serif'; g.fillText(meta.el, cx0 + cw / 2, cy0 + 132);
       });
+      g.textAlign = 'left';
     });
-    byScore.forEach(function (r, idx) {
-      var a = r.a, dir = r.main, t = F.tl(r.score), gx = GOAL_X[a.id];
-      doc.startChapter(a.es, '目标');
-      doc.custom(54, function (g, x0, y0) {
-        g.fillStyle = _pdfHexA(t.ink, .14); _rr(g, x0, y0 + 4, 380, 44, 22); g.fill();
-        g.strokeStyle = t.ink; g.lineWidth = 2; _rr(g, x0, y0 + 4, 380, 44, 22); g.stroke();
-        g.fillStyle = t.ink; g.font = '700 23px Georgia,serif'; g.textAlign = 'center'; g.fillText(t.es, x0 + 190, y0 + 34); g.textAlign = 'left';
-      });
-      P(doc, a.what[0]);
-      Sub(doc, 'Tu rincón: ' + F.dirN(dir) + '. Ubícalo parándote en el centro de tu espacio y mirando con la brújula.');
-      if (imgs.rooms[a.id]) drawImg(doc, imgs.rooms[a.id], 400, 435);
-      kicker(doc, 'Por qué sale así');
-      x.sec[dir].parts.slice(0, 5).forEach(function (p) { doc.bullet(p.es, p.d > 0 ? GOOD : (p.d < 0 ? BAD : P_FAINT)); });
-      doc.bullet(r.adj.es, r.adj.d > 0 ? GOOD : BAD);
-      kicker(doc, 'Hoy · 10 minutos y gratis', GOOD);
-      a.hoy.forEach(function (q) { check(doc, F.fill(q[0], x, dir, 'casa'), GOOD); });
-      kicker(doc, 'Esta semana', P_GOLD);
-      a.sem.forEach(function (q) { check(doc, F.fill(q[0], x, dir, 'casa'), P_GOLD); });
-      kicker(doc, 'Este mes · opcional', P_GOLD);
-      doc.bullet(F.fill(a.mes[0], x, dir, 'casa'), P_GOLD);
-      goalObjects(a.id, x, 3).forEach(function (o) { objBlock(doc, o); });
-      callout(doc, { title: 'En la oficina', text: F.fill(a.of[0], x, dir, 'oficina'), color: '#2e7fc4', size: 21 });
-      kicker(doc, 'Evita', BAD);
-      a.evita.forEach(function (q) { doc.bullet(F.fill(q[0], x, dir, 'casa'), BAD); });
-      doc.bullet('Error común: ' + gx.error, BAD);
-      kicker(doc, 'Señales de que está funcionando', GOOD);
-      gx.signs.forEach(function (s) { doc.bullet(s, GOOD); });
-      callout(doc, { title: 'Tu intención', text: '«' + gx.intent + '» Repítela en voz alta cuando termines tus pasos.', color: P_RULE, size: 22 });
+    doc.gap(8);
+    TB.GRID_ORDER.forEach(function (d) {
+      var meta = TB.SECT[d], area = x.areaById[meta.area].a, fav = x.ys.favorable.indexOf(meta.el) > -1, tired = x.ys.unfavorable.indexOf(meta.el) > -1;
+      doc.ensure(240);
+      doc.h2(meta.es + ' · ' + F.dirN(d), TB.EL_INK[meta.el]);
+      Sub(doc, 'Cuida: ' + area.what[0]);
+      doc.bullet('Su elemento es ' + meta.el + ' (' + F.cols(meta.el, 2) + ').', TB.EL_INK[meta.el]);
+      if (meta.el === pr) doc.bullet('Para ti es tu elemento amigo: refuérzalo con sus colores y mantenlo limpio.', GOOD);
+      else if (fav) doc.bullet('Para ti es un elemento favorable: úsalo con confianza.', GOOD);
+      else if (tired) doc.bullet('A ti este elemento te cansa: no lo sobrecargues; suma tu elemento amigo (' + pr + ': ' + F.cols(pr, 2) + ') en dosis pequeñas.', WARN);
+      else doc.bullet('Para ti es neutro: mantenlo limpio y en equilibrio.', P_RULE);
+      doc.gap(6);
     });
 
     // ── 7 · RINCONES DE SUERTE ──
@@ -745,29 +698,45 @@
       doc.gap(8);
     });
 
-    // ── 10 · AÑOS ──
-    var nx = x.next, now = new Date(), liChun = new Date(x.year + 1, 1, 4);
-    var daysLeft = Math.max(0, Math.ceil((liChun - now) / 86400000)), weeksLeft = Math.floor(daysLeft / 7);
-    doc.startChapter('Tus años ' + x.year + ' y ' + (x.year + 1), '流年');
-    P(doc, 'Cada año la suerte y el riesgo se mueven a otros rincones. El año de feng shui no empieza el 1 de enero, sino alrededor del 4 de febrero (Li Chun). Por eso esta guía te da dos años completos: el actual y el siguiente, para que te sirva de verdad más de un año.');
-    if (daysLeft > 0 && daysLeft <= 150) {
-      callout(doc, { title: 'Estás cerca del cambio de año', color: WARN, text: 'Faltan unas ' + weeksLeft + ' semanas para que empiece el año ' + (x.year + 1) + ' (alrededor del 4 de febrero). Usa el mapa de ' + x.year + ' hasta entonces y empieza a preparar ' + (x.year + 1) + ': casi todo lo que hagas ahora te sirve para el siguiente año.' });
+  }
+
+  function yearSection(doc, x, imgs, prev) {
+    var b = x.b, pr = x.ys.primary, wr = x.ys.worst, ED = TB.ELD[pr];
+    var byScore = x.areas.slice().sort(function (p, q) { return p.score - q.score; });
+    var worst = byScore[0];
+    var dd = function (k) { return F.dirN(b[k]); };
+    var lk = F.luckRows(x);
+
+    var nowD = new Date(), liChun = new Date(x.year + 1, 1, 4);
+    var daysLeft = Math.ceil((liChun - nowD) / 86400000), weeksLeft = Math.floor(daysLeft / 7);
+    doc.startChapter('Año ' + x.year, '流年');
+    P(doc, 'Esta parte es tu guía completa del año de feng shui ' + x.year + ', ' + yearSpan(x.year) + '. Todo lo que ves aquí está calculado para ese año: sus estrellas, el color de tus nueve rincones, el plan de tus ocho objetivos, tu reto de 30 días y tus compras.');
+    if (!prev) {
+      if (daysLeft > 0 && daysLeft <= 150) callout(doc, { title: 'Estás cerca del cambio de año', color: WARN, text: 'Faltan unas ' + weeksLeft + ' semanas para que empiece ' + (x.year + 1) + ' (alrededor del 4 de febrero). Usa esta parte hasta entonces y empieza a preparar la siguiente: casi todo lo que hagas ahora te sirve también para el próximo año.' });
+      else callout(doc, { title: 'Dónde estás en el año', color: P_RULE, text: 'Este año de feng shui termina alrededor del 3 de febrero de ' + (x.year + 1) + '. Usa esta parte hasta entonces; después pasa a la sección de ' + (x.year + 1) + '.' });
     } else {
-      callout(doc, { title: 'Dónde estás en el año', color: P_RULE, text: 'El año de feng shui ' + x.year + ' termina alrededor del 3 de febrero de ' + (x.year + 1) + '. Usa el mapa de ' + x.year + ' hasta entonces y el de ' + (x.year + 1) + ' a partir del cambio.' });
+      callout(doc, { title: 'Empieza alrededor del 4 de febrero de ' + x.year, color: P_RULE, text: 'Puedes leer esta parte desde ahora para preparar el cambio y aplicarla completa a partir de esa fecha. Mientras llega, sigue con la sección de ' + prev.year + '.' });
     }
-    yearBlock(doc, x, 'Estas son las nueve estrellas de ' + x.year + ': verde son zonas de apoyo; naranja y rojo, zonas para cuidar.');
-    if (nx) {
-      doc.startChapter('Año ' + (x.year + 1) + ' · lo que viene', '流年');
-      yearBlock(doc, nx, 'Así se mueven las estrellas a partir del cambio de año. Úsalo para planear obras, cambios de cuarto y compras.');
-      title(doc, 'Cómo cambia tu casa de ' + x.year + ' a ' + (x.year + 1));
-      Sub(doc, 'El color de cada rincón en cada año, con tus elementos y tus direcciones ya incluidos. Donde cambia de color es donde conviene ajustar.');
-      changeTable(doc, x, nx);
-      doc.ensure(520);
+    title(doc, 'Tu hoja rápida ' + x.year);
+    doc.bullet('No hagas obras ni ruido fuerte hacia: ' + [x.taiSui, x.sanSha].filter(function (v, i2, a2) { return a2.indexOf(v) === i2; }).map(F.dirN).join(' y ') + '.', BAD);
+    var lucky = Object.keys(x.grid).filter(function (d) { return x.grid[d] === 8 || x.grid[d] === 9; }).map(F.dirN);
+    if (lucky.length) doc.bullet('Zonas de suerte (dinero y alegría): ' + lucky.join(' y ') + '. Úsalas a diario.', GOOD);
+    doc.bullet('Tus tres prioridades en ' + x.year + ': ' + byScore.slice(0, 3).map(function (r) { return r.a.es.toLowerCase(); }).join(', ') + '.', WARN);
+    title(doc, 'Empieza hoy: ' + worst.a.es + ' (' + x.year + ')');
+    worst.a.hoy.forEach(function (q) { check(doc, F.fill(q[0], x, worst.main, 'casa'), WARN); });
+    kicker(doc, 'En esta parte');
+    ['Mapa de estrellas de ' + x.year + ' y sus zonas de cuidado', 'El color de tus nueve rincones en ' + x.year, 'El plan de tus ocho objetivos en ' + x.year, 'Tu reto de 30 días ' + x.year, 'Tu lista de compras ' + x.year].forEach(function (t) { doc.bullet(t, P_RULE); });
+    if (prev) {
+      doc.ensure(700);
+      title(doc, 'Qué cambia de ' + prev.year + ' a ' + x.year);
+      Sub(doc, 'El color de cada rincón y cada área en los dos años, con tus elementos y tus direcciones ya incluidos. Donde cambia de color es donde conviene ajustar.');
+      changeTable(doc, prev, x);
       title(doc, 'Tus ocho áreas, antes y después');
-      doc.custom(x.areas.length * 54 + 6, function (g, x0, y0, w) {
-        x.areas.forEach(function (r, i) {
-          var y = y0 + i * 54, t1 = F.tl(r.score), t2 = F.tl(nx.areaById[r.a.id].score);
-          g.fillStyle = i % 2 ? '#ffffff' : P_PANEL; _rr(g, x0, y, w, 48, 10); g.fill();
+      doc.ensure(520);
+      doc.custom(prev.areas.length * 54 + 6, function (g, x0, y0, w) {
+        prev.areas.forEach(function (r, i2) {
+          var y = y0 + i2 * 54, t1 = F.tl(r.score), t2 = F.tl(x.areaById[r.a.id].score);
+          g.fillStyle = i2 % 2 ? '#ffffff' : P_PANEL; _rr(g, x0, y, w, 48, 10); g.fill();
           g.textAlign = 'left'; g.fillStyle = P_INK; g.font = '700 22px Georgia,serif'; g.fillText(r.a.es, x0 + 14, y + 31);
           [[t1, w - 440, 220], [t2, w - 215, 205]].forEach(function (q) {
             g.fillStyle = _pdfHexA(q[0].ink, .14); _rr(g, x0 + q[1], y + 5, q[2], 38, 19); g.fill();
@@ -777,14 +746,87 @@
         });
       });
       doc.gap(8);
+      title(doc, 'Tu ajuste en Li Chun (alrededor del 4 de febrero de ' + x.year + ')');
+      ['Limpia a fondo la casa y tira lo que no uses.', 'Retira los remedios del año que termina y coloca los del nuevo, según su mapa.', 'Calma las zonas delicadas del nuevo año con su elemento y activa las de suerte.', 'Revisa que tus direcciones de cama y escritorio sigan siendo las correctas.', 'Anota tu intención del nuevo año.'].forEach(function (t) { check(doc, t, P_RULE); });
     }
-    title(doc, 'Tu ajuste en Li Chun (alrededor del 4 de febrero de ' + (x.year + 1) + ')');
-    ['Limpia a fondo la casa y tira lo que no uses.', 'Retira los remedios del año que termina y coloca los del nuevo, según su mapa.', 'Calma las zonas delicadas del nuevo año con su elemento y activa las de suerte.', 'Revisa que tus direcciones de cama y escritorio sigan siendo las correctas.', 'Anota tu intención del nuevo año.'].forEach(function (t) { check(doc, t, P_RULE); });
+
+    doc.startChapter('Estrellas de ' + x.year, '九星');
+    yearBlock(doc, x, 'Estas son las nueve estrellas de ' + x.year + ': verde son zonas de apoyo; naranja y rojo, zonas para cuidar.');
+
+    // ── 5 · NUEVE RINCONES ──
+    doc.startChapter('Tus nueve rincones en ' + x.year, '九宫');
+    P(doc, 'Este es el color de cada uno de tus nueve rincones durante el año ' + x.year + ' (' + yearSpan(x.year) + '). Ya está cruzado con tus elementos, tu número personal, tus rincones de suerte y las estrellas de ese año. Es el que debes usar mientras dure el año.');
+    doc.custom(3 * 170 + 2 * 14 + 8, function (g, x0, y0, w) { drawMap(g, x0, y0, w, x); });
+    doc.gap(6);
+    var cornerOrder = TB.GRID_ORDER.slice().sort(function (p, q) { return x.sec[p].score - x.sec[q].score; });
+    cornerOrder.forEach(function (d) {
+      var s = x.sec[d], meta = TB.SECT[d], t = F.tl(s.score), area = x.areaById[meta.area].a, n = s.star;
+      doc.ensure(300);
+      doc.h2(meta.es + ' · ' + F.dirN(d) + ' · ' + t.es, t.ink);
+      Sub(doc, 'Este rincón cuida: ' + area.what[0] + ' Su elemento es ' + meta.el + ' (' + F.cols(meta.el, 2) + ').');
+      kicker(doc, 'Por qué sale así');
+      s.parts.forEach(function (p) { doc.bullet(p.es, p.d > 0 ? GOOD : (p.d < 0 ? BAD : P_FAINT)); });
+      kicker(doc, 'Qué hacer');
+      var o = F.objFor(pr, d);
+      if (meta.el === pr || x.ys.favorable.indexOf(meta.el) > -1) doc.bullet('Refuérzalo con ' + F.cols(meta.el, 2) + ' y mantenlo limpio y con luz.', GOOD);
+      else doc.bullet('Súmale tu elemento amigo (' + pr + ': ' + F.cols(pr, 2) + ') en pequeñas dosis y no añadas más ' + meta.el + '.', GOOD);
+      if (o) doc.bullet('Un objeto que ayuda: ' + o.es + '. ' + o.esD, GOOD);
+      if (TB.STAR_CURE[n]) doc.bullet('Este año recibe energía delicada (' + TB.STAR_NAME[n][0] + '). Calma con ' + F.cols(TB.STAR_CURE[n], 2) + ' y evita obras o ruido ahí.', WARN);
+      kicker(doc, 'Si ahí tienes…');
+      doc.bullet('Baño: ' + roomInCorner('Baño', 'Agua', meta.el) + ' Tapa abajo y puerta cerrada siempre.', P_RULE);
+      doc.bullet('Cocina: ' + roomInCorner('Cocina', 'Fuego', meta.el), P_RULE);
+      doc.gap(10);
+    });
+
+    // ── 6 · OBJETIVOS ──
+    doc.startChapter('Tus ocho objetivos en ' + x.year, '目标');
+    P(doc, 'Un capítulo por cada área para el año ' + x.year + ', empezando por las que más ayuda necesitan este año. Cada plan sigue el mismo orden: qué significa, por qué sale así, pasos para hoy, esta semana y este mes, qué evitar y cómo sabrás que funciona.');
+    title(doc, 'Tu orden de prioridad');
+    doc.custom(byScore.length * 64 + 8, function (g, x0, y0, w) {
+      byScore.forEach(function (r, i) {
+        var t = F.tl(r.score), y = y0 + i * 64;
+        g.fillStyle = i % 2 ? '#ffffff' : P_PANEL; _rr(g, x0, y, w, 56, 12); g.fill();
+        g.textAlign = 'left'; g.fillStyle = P_FAINT; g.font = '700 24px Cinzel,Georgia,serif'; g.fillText(String(i + 1), x0 + 18, y + 37);
+        g.fillStyle = P_INK; g.font = '700 25px Georgia,serif'; g.fillText(r.a.es, x0 + 64, y + 37);
+        g.fillStyle = _pdfHexA(t.ink, .14); _rr(g, x0 + w - 300, y + 8, 290, 40, 20); g.fill();
+        g.strokeStyle = t.ink; g.lineWidth = 1.8; _rr(g, x0 + w - 300, y + 8, 290, 40, 20); g.stroke();
+        g.fillStyle = t.ink; g.font = '700 21px Georgia,serif'; g.textAlign = 'center'; g.fillText(t.es, x0 + w - 155, y + 35); g.textAlign = 'left';
+      });
+    });
+    byScore.forEach(function (r, idx) {
+      var a = r.a, dir = r.main, t = F.tl(r.score), gx = GOAL_X[a.id];
+      doc.startChapter(a.es + ' · ' + x.year, '目标');
+      doc.custom(54, function (g, x0, y0) {
+        g.fillStyle = _pdfHexA(t.ink, .14); _rr(g, x0, y0 + 4, 380, 44, 22); g.fill();
+        g.strokeStyle = t.ink; g.lineWidth = 2; _rr(g, x0, y0 + 4, 380, 44, 22); g.stroke();
+        g.fillStyle = t.ink; g.font = '700 23px Georgia,serif'; g.textAlign = 'center'; g.fillText(t.es, x0 + 190, y0 + 34); g.textAlign = 'left';
+      });
+      P(doc, a.what[0]);
+      Sub(doc, 'Tu rincón: ' + F.dirN(dir) + '. Ubícalo parándote en el centro de tu espacio y mirando con la brújula.');
+      if (imgs.rooms[x.year] && imgs.rooms[x.year][a.id]) drawImg(doc, imgs.rooms[x.year][a.id], 400, 435);
+      kicker(doc, 'Por qué sale así');
+      x.sec[dir].parts.slice(0, 5).forEach(function (p) { doc.bullet(p.es, p.d > 0 ? GOOD : (p.d < 0 ? BAD : P_FAINT)); });
+      doc.bullet(r.adj.es, r.adj.d > 0 ? GOOD : BAD);
+      kicker(doc, 'Hoy · 10 minutos y gratis', GOOD);
+      a.hoy.forEach(function (q) { check(doc, F.fill(q[0], x, dir, 'casa'), GOOD); });
+      kicker(doc, 'Esta semana', P_GOLD);
+      a.sem.forEach(function (q) { check(doc, F.fill(q[0], x, dir, 'casa'), P_GOLD); });
+      kicker(doc, 'Este mes · opcional', P_GOLD);
+      doc.bullet(F.fill(a.mes[0], x, dir, 'casa'), P_GOLD);
+      goalObjects(a.id, x, 3).forEach(function (o) { objBlock(doc, o); });
+      callout(doc, { title: 'En la oficina', text: F.fill(a.of[0], x, dir, 'oficina'), color: '#2e7fc4', size: 21 });
+      kicker(doc, 'Evita', BAD);
+      a.evita.forEach(function (q) { doc.bullet(F.fill(q[0], x, dir, 'casa'), BAD); });
+      doc.bullet('Error común: ' + gx.error, BAD);
+      kicker(doc, 'Señales de que está funcionando', GOOD);
+      gx.signs.forEach(function (s) { doc.bullet(s, GOOD); });
+      callout(doc, { title: 'Tu intención', text: '«' + gx.intent + '» Repítela en voz alta cuando termines tus pasos.', color: P_RULE, size: 22 });
+    });
 
     // ── 11 · RETO 30 DÍAS ──
-    doc.startChapter('Tu reto de 30 días', '三十天');
+    doc.startChapter('Tu reto de 30 días · ' + x.year, '三十天');
     var w1 = F.dirN(byScore[0].main), w2 = F.dirN(byScore[1].main), g1 = byScore[0].a.es.toLowerCase(), g2 = byScore[1].a.es.toLowerCase();
-    P(doc, 'Un plan diario de 10 a 20 minutos para transformar tu espacio en un mes, ordenado de lo más fácil a lo más profundo. Marca cada casilla al terminar. Está pensado para tus dos áreas que más ayuda necesitan: ' + g1 + ' y ' + g2 + '.');
+    P(doc, 'Un plan diario de 10 a 20 minutos para transformar tu espacio en un mes, ordenado de lo más fácil a lo más profundo. Marca cada casilla al terminar. Está pensado para las dos áreas que más ayuda necesitan en ' + x.year + ': ' + g1 + ' y ' + g2 + '.');
     var weeks = [
       ['Semana 1 · Despeja', ['Día 1: la entrada y la puerta principal. Barre, limpia y quita lo que estorbe.', 'Día 2: el centro de la casa. Nada pesado, roto ni acumulado.', 'Día 3: el rincón ' + w1 + ' (' + g1 + '). Limpia a fondo y tira lo que no uses.', 'Día 4: cajones y closets, 15 minutos. Dona lo que no usas hace un año.', 'Día 5: baño. Revisa tapas, puertas, fugas y pon tu planta o luz.', 'Día 6: cocina. Limpia la estufa y revisa la caducidad de lo guardado.', 'Día 7: descanso. Camina por tu casa y anota tres cosas que se sienten pesadas.']],
       ['Semana 2 · Orienta', ['Día 8: marca los nueve rincones con cinta usando la brújula.', 'Día 9: gira la cama hacia ' + dd('ty') + ', ' + dd('yn') + ' o ' + dd('fw') + ' si puedes.', 'Día 10: acomoda el escritorio mirando ' + dd('sq') + ' o ' + dd('fw') + ' con pared atrás.', 'Día 11: sillón principal y mesa del comedor.', 'Día 12: quien cocina, mirando ' + dd('sq') + '.', 'Día 13: revisa la puerta de entrada: luz, tapete y libre de estorbos.', 'Día 14: descanso. Anota cómo te sientes.']],
@@ -799,8 +841,8 @@
     });
 
     // ── 12 · COMPRAS ──
-    doc.startChapter('Lista de compras inteligente', '清单');
-    P(doc, 'Comprar es opcional y siempre viene después de limpiar. Esta lista va de lo gratis a lo que puedes invertir, y está hecha para tus necesidades de este año.');
+    doc.startChapter('Lista de compras · ' + x.year, '清单');
+    P(doc, 'Comprar es opcional y siempre viene después de limpiar. Esta lista va de lo gratis a lo que puedes invertir, y está hecha para tus necesidades de ' + x.year + '.');
     title(doc, 'Gratis · empieza aquí', GOOD);
     ['Limpiar, despejar y ventilar a diario.', 'Arreglar lo que gotea, parpadea o está roto.', 'Girar la cama o el escritorio a tu dirección buena.', 'Poner todo en pares donde buscas amor.', 'Una planta que ya tengas, en el rincón correcto.', 'Mover tus fotos felices al rincón de la familia.'].forEach(function (t) { doc.bullet(t, GOOD); });
     title(doc, 'Económico · pocos pesos', P_GOLD);
@@ -810,8 +852,7 @@
       doc.para(r.a.es + ' · rincón ' + F.dirN(r.main), { size: 22, lh: 32, color: P_INK, font: '700 22px Georgia,serif', after: 3 });
       goalObjects(r.a.id, x, 2).forEach(function (o) { objBlock(doc, o); });
     });
-    [x, x.next].forEach(function (c) {
-      if (!c) return;
+    [x].forEach(function (c) {
       title(doc, 'Para calmar las zonas delicadas de ' + c.year, WARN);
       Object.keys(c.grid).forEach(function (d) {
         var n = c.grid[d], cure = TB.STAR_CURE[n]; if (!cure || d === 'centro') return;
@@ -821,6 +862,14 @@
     });
     title(doc, 'Mejor no compres', BAD);
     ['Muchos amuletos de golpe: uno bien puesto vale más que diez dispersos.', 'Objetos de metal en una zona con estrella 7, o rojo y velas en una zona con estrella 2 o 5.', 'Plantas artificiales sucias o polvosas; si son de plástico, límpialas.', 'Cualquier cosa que prometa resultados milagrosos o que reemplace a un médico, abogado o asesor.'].forEach(function (t) { doc.bullet(t, BAD); });
+  }
+
+  function closing(doc, x) {
+    var b = x.b, pr = x.ys.primary, wr = x.ys.worst, ED = TB.ELD[pr];
+    var byScore = x.areas.slice().sort(function (p, q) { return p.score - q.score; });
+    var worst = byScore[0];
+    var dd = function (k) { return F.dirN(b[k]); };
+    var lk = F.luckRows(x);
 
     // ── 13 · MANTENIMIENTO ──
     doc.startChapter('Mantenimiento', '保养');
@@ -854,16 +903,28 @@
     });
   }
 
+  function chapters(doc, x, imgs) {
+    general(doc, x, imgs);
+    yearSection(doc, x, imgs, null);
+    if (x.next) yearSection(doc, x.next, imgs, x);
+    closing(doc, x);
+  }
+
   // ═══════════════════════════════════════════════════════════════════
   //  CONSTRUCCIÓN
   // ═══════════════════════════════════════════════════════════════════
 
   async function build(x) {
     F = window.BaziFSC; TB = F.T;
-    var roomImgs = {}, byScore = x.areas.slice().sort(function (p, q) { return p.score - q.score; });
-    for (var i = 0; i < byScore.length; i++) {
-      roomImgs[byScore[i].a.id] = await svgToImg(F.roomSVG(x, byScore[i].main, '#2a2a33'), 400, 435);
+    x.next = F.contextYear(x.year + 1);
+    var roomImgs = {};
+    var ctxs = [x, x.next].filter(Boolean);
+    for (var ci = 0; ci < ctxs.length; ci++) {
+      var cx = ctxs[ci], bs = cx.areas.slice().sort(function (p, q) { return p.score - q.score; });
+      roomImgs[cx.year] = {};
+      for (var i = 0; i < bs.length; i++) roomImgs[cx.year][bs[i].a.id] = await svgToImg(F.roomSVG(cx, bs[i].main, '#2a2a33'), 400, 435);
     }
+    var byScore = x.areas.slice().sort(function (p, q) { return p.score - q.score; });
     var imgs = {
       compass: await svgToImg(F.compassSVG(x, '#2a2a33'), 600, 600),
       elements: await svgToImg(F.elementsSVG(x, '#2a2a33'), 560, 572),
@@ -871,7 +932,6 @@
       cmdDesk: await svgToImg(commandSVG('escritorio'), 640, 290),
       rooms: roomImgs
     };
-    x.next = F.contextYear(x.year + 1);
     var doc = new _PdfDoc(x.c.name);
     chapters(doc, x, imgs);
     _pdfFinalize(doc);

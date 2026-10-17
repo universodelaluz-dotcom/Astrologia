@@ -784,7 +784,7 @@
     try {
       var canvases = await buildPdfPages();
       if (!canvases) return;
-      var pages = canvases.map(function (cv) { return { bytes: _pdfDataURLToBytes(cv.toDataURL('image/jpeg', .88)), w: cv.width, h: cv.height }; });
+      var pages = canvases.map(function (cv) { return { bytes: _pdfDataURLToBytes(cv.toDataURL('image/jpeg', .80)), w: cv.width, h: cv.height }; });
       var blob = _buildPdfBlob(pages);
       var safe = (chart().name || 'BaZi').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-') || 'BaZi';
       var filename = 'Carta-Feng-Shui-' + safe + '.pdf';
