@@ -276,6 +276,8 @@
             text-shadow: 0 0 16px rgba(158,110,224,.35);
         }
         .bar-title.detail { font-size:15.5px; letter-spacing:1.5px; }
+        /* En teléfonos, títulos como "Panorama anual BaZi" salían cortados. */
+        @media (max-width:420px) { .bar-title.detail { font-size:14px; letter-spacing:.2px; } }
         .bar-right { width: 80px; } /* balance back button */
         .bar-switch { grid-column: 3; justify-self: end; }
         /* El botón de inicio vivía en la esquina derecha como un "⌂" suelto sin
@@ -2429,6 +2431,7 @@ function deleteProfile(id) {
     if (!p || !window.confirm(_lang==='en'?`Delete ${profileLabel(p)}'s chart?`:`¿Eliminar la carta de ${profileLabel(p)}?`)) return;
     _profiles = _profiles.filter(item => item.id !== id);
     if (_activeProfileId === id) _activeProfileId = null;
+    try { if (JSON.parse(localStorage.getItem('bazi_last') || 'null')?.id === id) localStorage.removeItem('bazi_last'); } catch(e) {}
     persistProfiles();
     renderProfiles();
     showToast(t('toast.deleted'));
@@ -2551,7 +2554,7 @@ function navPop() {
     const topId = _detailStack.pop();
     const el = document.getElementById(topId);
     el.classList.add('exiting');
-    setTimeout(() => { el.classList.remove('active', 'exiting'); }, 290);
+    setTimeout(() => { if (!_detailStack.includes(topId)) el.classList.remove('active', 'exiting'); }, 290);
 
     if (_detailStack.length === 0) {
         _updateBar(false, t('app.title'), _rootScreen === 'results');
@@ -2635,13 +2638,22 @@ function yearPillar(y,m,d) {
     const yr=lunarAdjustedYear(y,m,d);
     return {si:((yr-4)%10+10)%10, bi:((yr-4)%12+12)%12};
 }
-function monthPillar(m,d,yrStem,year) {
+// Instante de nacimiento en UTC, para compararlo con los términos solares.
+// Sin lugar se usa la zona horaria del dispositivo; sin hora, el mediodía.
+function birthInstant(year,m,d,hr,mn,utcOffset) {
+    const h=hr??12, min=mn??0;
+    return utcOffset!=null ? Date.UTC(year,m-1,d,h,min)-utcOffset*3600000 : new Date(year,m-1,d,h,min).getTime();
+}
+function monthPillar(m,d,yrStem,year,hr,mn,utcOffset) {
     let bi=0;
     if(year){
         // Precise: use computed solar term dates instead of hardcoded day pairs
         const JIE_IDX=[0,2,4,6,8,10,12,14,16,18,20,22];
         const JIE_BI=[1,2,3,4,5,6,7,8,9,10,11,0];
-        const bMs=Date.UTC(year,m-1,d);
+        const bMs=birthInstant(year,m,d,hr,mn,utcOffset);
+        // El tronco del mes sigue el año solar (cambia en 立春), no el Año Nuevo lunar.
+        const solarYear=bMs<solarTermInstant(year,2).getTime()?year-1:year;
+        yrStem=((solarYear-4)%10+10)%10;
         for(let k=0;k<12;k++) if(bMs>=solarTermInstant(year,JIE_IDX[k]).getTime()) bi=JIE_BI[k];
     } else {
         const terms=[[1,6,1],[2,4,2],[3,6,3],[4,5,4],[5,6,5],[6,6,6],[7,7,7],[8,7,8],[9,8,9],[10,8,10],[11,7,11],[12,7,0]];
@@ -3996,9 +4008,9 @@ function cycleRelationToMaster(cEl,dEl){
     return{label:t('cycle.rel.neutral'),color:'#9c8a70',note:''};
 }
 
-function getLuckCycles(y,m,d,mSI,mBI,ySI,isMale){
+function getLuckCycles(y,m,d,mSI,mBI,ySI,isMale,bornAt){
     const isYang=ySI%2===0, forward=(isYang&&isMale)||(!isYang&&!isMale);
-    const bMs=Date.UTC(y,m-1,d);
+    const bMs=bornAt??birthInstant(y,m,d);
     const JIE_IDX=[0,2,4,6,8,10,12,14,16,18,20,22];
     let terms=[];
     for(let yr=y-1;yr<=y+1;yr++) for(const idx of JIE_IDX) terms.push(solarTermInstant(yr,idx).getTime());
@@ -4113,7 +4125,7 @@ function cycleScore(c, dmEl) {
     const b = cycleElScore(BRANCH_EL[c.bi], dmEl);
     return Math.round(s * 0.55 + b * 0.45);
 }
-function scoreColor(pct) {
+function luckColor(pct) {
     if (pct >= 80) return '#5bcc8a';
     if (pct >= 68) return '#4fb8ff';
     if (pct >= 55) return '#f0b23a';
@@ -4145,7 +4157,7 @@ function renderLuckCycles(lc, dmIdx, currentAge = null) {
     // ── Timeline bar (SVG-free, pure CSS)
     const timelineSegs = lc.cycles.map((c, i) => {
         const pct = scores[i];
-        const col = scoreColor(pct);
+        const col = luckColor(pct);
         const isCurSeg = i === currentCycleIdx;
         const barExtra = isCurSeg
             ? `opacity:1;box-shadow:0 0 14px ${col}cc,0 0 28px ${col}55;outline:2px solid ${col};outline-offset:1px;`
@@ -4162,7 +4174,7 @@ function renderLuckCycles(lc, dmIdx, currentAge = null) {
     // ── Cycle cards
     const boxes = lc.cycles.map((c, i) => {
         const sc = EC[STEM_EL[c.si]], bc = EC[BRANCH_EL[c.bi]];
-        const pct = scores[i], col = scoreColor(pct);
+        const pct = scores[i], col = luckColor(pct);
         const isCurrent = i === currentCycleIdx;
         const nowTag = isCurrent
             ? `<div class="luck-now-tag">${t('cycle.now')} · ${currentAge} ${t('cycle.years')}</div>`
@@ -4468,7 +4480,7 @@ function annualTenGod(dmSi,otherSi){
 }
 
 function annualMonthPillar(year,index){
-    const yp=yearPillar(year,2,10),bi=(2+index)%12;
+    const yp=yearPillar(year,6,1),bi=(2+index)%12;
     return {si:([2,4,6,8,0][yp.si%5]+index)%10,bi};
 }
 
@@ -4534,7 +4546,7 @@ function tgRelScore(group,strong){
 }
 
 function buildAnnualMonth(chart,year,index){
-    const pillar=annualMonthPillar(year,index),yearP=yearPillar(year,2,10);
+    const pillar=annualMonthPillar(year,index),yearP=yearPillar(year,6,1);
     const start=index===11?solarTermInstant(year+1,0):solarTermInstant(year,ANNUAL_JIE[index].index);
     const end=index===11
         ?solarTermInstant(year+1,2)
@@ -4823,7 +4835,7 @@ function renderAnnualReview(){
     const host=document.getElementById('annualReviewContent');
     if(!host||!_currentChart)return;
     _annualMonths=annualMonthData(_currentChart,_annualYear);
-    const yp=yearPillar(_annualYear,2,10),yc=EC[STEM_EL[yp.si]];
+    const yp=yearPillar(_annualYear,6,1),yc=EC[STEM_EL[yp.si]];
     const areaScores=annualAreaScores(_annualMonths),annualScore=areaScores.overall,annualTone=annualFavorability(annualScore);
     const strongestArea=['money','relationships','health'].reduce((a,b)=>areaScores[b]>areaScores[a]?b:a);
     const _aFilter={'overall':'filter.overall','money':'filter.money','relationships':'filter.love','health':'filter.health'};
@@ -4896,7 +4908,7 @@ function selectAnnualMonth(index,shouldScroll=true){
 function updateAnnualReviewSummary(){
     const el=document.getElementById('annualReviewSub');if(!el||!_currentChart)return;
     if(_currentChart.profile?.yearOnly){el.textContent=t('annual.add-day-month');return;}
-    const year=new Date().getFullYear(),yp=yearPillar(year,2,10),months=annualMonthData(_currentChart,year),best=months.reduce((a,b)=>b.overall>a.overall?b:a);
+    const year=new Date().getFullYear(),yp=yearPillar(year,6,1),months=annualMonthData(_currentChart,year),best=months.reduce((a,b)=>b.overall>a.overall?b:a);
     el.textContent=`${year} · ${STEMS[yp.si]}${BRANCHES[yp.bi]} · ${t('annual.best-since')} ${annualDateLabel(best.start)}`;
 }
 
@@ -6309,6 +6321,7 @@ function calculate(override, returnTarget, translationOnly=false){
     // Corrección de hora solar verdadera (solo si el usuario activó la opción)
     const clockHr = hourKnown ? hr : null, clockMn = minuteKnown ? mn : null;   // hora que escribió la persona
     let solarCorrMin = 0;
+    const alreadyCorrected = hourKnown && !!(override && override.solarCorrMin);
     if (_solarTimeEnabled && hourKnown && geoLon != null && geoUtc != null && !(override&&override.solarCorrMin)) {
         solarCorrMin = solarCorrMinutes(geoLon, geoUtc);
         if (solarCorrMin !== 0) {
@@ -6319,8 +6332,11 @@ function calculate(override, returnTarget, translationOnly=false){
         }
     }
 
+    const savedCorr = alreadyCorrected ? override.solarCorrMin : solarCorrMin;
+
     const profileData={id:(override&&override.id)||_editingProfileId||null,name,relation,city,country,
-        lat:geoLat,lon:geoLon,utcOffset:geoUtc,solarCorrMin:solarCorrMin||null,clockHr:solarCorrMin?clockHr:null,clockMn:solarCorrMin?clockMn:null,
+        lat:geoLat,lon:geoLon,utcOffset:geoUtc,solarCorrMin:savedCorr||null,
+        clockHr:alreadyCorrected?override.clockHr??null:solarCorrMin?clockHr:null,clockMn:alreadyCorrected?override.clockMn??null:solarCorrMin?clockMn:null,
         d,m,y,hr:hourKnown?hr:null,mn:minuteKnown?mn:null,hourSpecified:hourKnown,minuteSpecified:minuteKnown,yearOnly,gender:_isMale?'m':'f'};
     const savedProfile=translationOnly
         ? {...profileData,name:profileLabel(profileData)}
@@ -6335,7 +6351,8 @@ function calculate(override, returnTarget, translationOnly=false){
         localStorage.setItem('bazi_last', JSON.stringify(savedProfile));
     }
 
-    const yp=yearPillar(y,m,d), mp=monthPillar(m,d,yp.si,y);
+    const birthHr=(alreadyCorrected?override.clockHr:clockHr)??(hourKnown?hr:12), birthMn=(alreadyCorrected?override.clockMn:clockMn)??mn;
+    const yp=yearPillar(y,m,d), mp=monthPillar(m,d,yp.si,y,birthHr,birthMn,geoUtc);
     const di=dayIndex(y,m,d), dp={si:di%10,bi:di%12};
     const hp=hourPillar(hr,dp.si);
     const kongWang=getKongWang(di);
@@ -6402,7 +6419,7 @@ function calculate(override, returnTarget, translationOnly=false){
     document.getElementById('elRecommend').innerHTML = buildElementGuide(counts);
 
     // ── Luck cycles
-    const lc=getLuckCycles(y,m,d,mp.si,mp.bi,yp.si,_isMale);
+    const lc=getLuckCycles(y,m,d,mp.si,mp.bi,yp.si,_isMale,birthInstant(y,m,d,birthHr,birthMn,geoUtc));
     const currentAge=getCurrentAge(y,m,d,yearOnly);
     document.getElementById('luckCard').innerHTML=renderLuckCycles(lc,dp.si,currentAge);
     document.getElementById('currentCycleCard').innerHTML=renderCurrentCycle(lc,currentAge,dp.si,yearOnly);
@@ -6625,7 +6642,7 @@ function calcCompatibility(saveNewProfile) {
     const { yp: ypA, mp: mpA, dp: dpA, hp: hpA, hourKnown: hourKnownA } = _personA;
 
     const ypB = yearPillar(y2, m2, d2);
-    const mpB = monthPillar(m2, d2, ypB.si, y2);
+    const mpB = monthPillar(m2, d2, ypB.si, y2, hr2);
     const diB = dayIndex(y2, m2, d2);
     const dpB = { si: diB % 10, bi: diB % 12 };
     const hpB = hourPillar(hr2,dpB.si);
@@ -6892,7 +6909,7 @@ function comparativaChartFromProfile(p){
     if(p.yearOnly||!Number(p.d)||!Number(p.m)||!Number.isFinite(Number(p.y))) return null;
     const hk=p.hourSpecified===true&&p.hr!=null&&p.hr!==''&&!isNaN(Number(p.hr));
     const hr=hk?Number(p.hr):12;
-    const yp=yearPillar(p.y,p.m,p.d), mp=monthPillar(p.m,p.d,yp.si,p.y);
+    const yp=yearPillar(p.y,p.m,p.d), mp=monthPillar(p.m,p.d,yp.si,p.y,p.clockHr??hr,p.clockMn??p.mn,p.utcOffset);
     const di=dayIndex(p.y,p.m,p.d), dp={si:di%10,bi:di%12}, hp=hourPillar(hr,dp.si);
     return {yp,mp,dp,hp,hourKnown:hk,name:profileLabel(p)};
 }
@@ -6968,7 +6985,7 @@ function _calcComparativa(){
         if(!d2||!m2||!y2){ alert(en?'Choose a profile for Person B, or enter their date below.':'Elige un perfil para la Persona B, o captura su fecha abajo.'); return; }
         const hourKnownB=_pkVals.c2hour!==''&&_pkVals.c2hour!=null&&!isNaN(parseInt(_pkVals.c2hour));
         const hr2=hourKnownB?parseInt(_pkVals.c2hour):12;
-        const ypB=yearPillar(y2,m2,d2), mpB=monthPillar(m2,d2,ypB.si,y2);
+        const ypB=yearPillar(y2,m2,d2), mpB=monthPillar(m2,d2,ypB.si,y2,hr2);
         const diB=dayIndex(y2,m2,d2), dpB={si:diB%10,bi:diB%12}, hpB=hourPillar(hr2,dpB.si);
         B={yp:ypB,mp:mpB,dp:dpB,hp:hpB,hourKnown:hourKnownB};
         nameB=(document.getElementById('c2name').value||'').trim()||(en?'Person 2':'Persona 2');
@@ -7233,13 +7250,21 @@ function switchToProfile(id) {
 }
 
 // ═══ EXPORTAR / IMPORTAR PERSONAS ═══
-function exportPersonas() {
+async function exportPersonas() {
     if (!_profiles.length) { showToast(t('toast.no-export')); return; }
     const data = JSON.stringify(_profiles, null, 2);
+    const fecha = new Date().toISOString().slice(0, 10);
+    const plugins = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins;
+    if (plugins && plugins.Filesystem && plugins.Share) {
+        try {
+            const saved = await plugins.Filesystem.writeFile({ path: 'bazi-personas-' + fecha + '.json', data, directory: 'CACHE', encoding: 'utf8' });
+            await plugins.Share.share({ title: 'bazi-personas', files: [saved.uri] });
+        } catch (e) { /* la persona canceló el menú de compartir */ }
+        return;
+    }
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const fecha = new Date().toISOString().slice(0, 10);
     a.href = url; a.download = 'bazi-personas-' + fecha + '.json';
     a.click();
     URL.revokeObjectURL(url);

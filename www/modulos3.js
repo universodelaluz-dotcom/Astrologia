@@ -300,7 +300,7 @@
   function profileToChart(p) {
     if (!p) return null;
     var hourKnown = p.hourSpecified && p.hr != null;
-    var yp = yearPillar(p.y, p.m, p.d), mp = monthPillar(p.m, p.d, yp.si, p.y);
+    var yp = yearPillar(p.y, p.m, p.d), mp = monthPillar(p.m, p.d, yp.si, p.y, p.clockHr != null ? p.clockHr : (hourKnown ? p.hr : 12), p.clockMn != null ? p.clockMn : p.mn, p.utcOffset);
     var di = dayIndex(p.y, p.m, p.d), dp = { si: di % 10, bi: di % 12 };
     var hp = hourPillar(hourKnown ? p.hr : 12, dp.si);
     var entries = [{ pillar: yp, role: 'year' }, { pillar: mp, role: 'month' }, { pillar: dp, role: 'day' }];
