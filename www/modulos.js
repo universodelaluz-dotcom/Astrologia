@@ -954,7 +954,7 @@
     var penalty = 0, warnings = [];
     var en = EN();
     if (branchClash(day.dp.bi, c.dp.bi)) { penalty -= 22; warnings.push(en ? 'Clashes your Day Branch (自刑冲) — personal friction' : 'Choca tu Rama del Día (冲) — fricción personal'); }
-    if (branchClash(day.dp.bi, c.yp.bi)) { penalty -= 10; warnings.push(en ? 'Clashes your zodiac sign' : 'Choca tu signo del zodíaco'); }
+    if (branchClash(day.dp.bi, (c.sp || c.yp).bi)) { penalty -= 10; warnings.push(en ? 'Clashes your zodiac sign' : 'Choca tu signo del zodíaco'); }
     if (c.hourKnown && branchClash(day.dp.bi, c.hp.bi)) { penalty -= 6; warnings.push(en ? 'Clashes your Hour Branch' : 'Choca tu Rama de la Hora'); }
     if (c.kongWang && c.kongWang.indexOf(day.dp.bi) > -1) { penalty -= 8; warnings.push(en ? 'Void day for you (空亡) — effort may not stick' : 'Día vacío para ti (空亡) — el esfuerzo puede no cuajar'); }
 
@@ -1179,30 +1179,45 @@
     return (en ? 'Today is ' : 'Hoy es ') + STEMS[day.dp.si] + BRANCHES[day.dp.bi] + ' · ' + animalName(day.animal);
   }
 
-  async function scheduleNative(hour) {
+  // Una alarma que se repite lleva siempre el mismo texto. Se programan los
+  // próximos 14 días, cada uno con su lectura, y se renuevan al abrir la app.
+  var NOTIF_IDS = [];
+  for (var nid = 0; nid < 14; nid++) NOTIF_IDS.push({ id: 8801 + nid });
+
+  async function scheduleNative(hour, ask) {
     var LN = capacitorNotifications(); if (!LN) return false;
     try {
-      var perm = await LN.requestPermissions();
-      if (perm && perm.display && perm.display !== 'granted') return false;
-      try { await LN.cancel({ notifications: [{ id: 8801 }] }); } catch (e) { }
-      var at = new Date(); at.setHours(hour, 0, 0, 0);
-      if (at.getTime() <= Date.now()) at.setDate(at.getDate() + 1);
-      await LN.schedule({
-        notifications: [{
-          id: 8801,
-          title: notifTitle(),
-          body: notifBody(),
-          schedule: { at: at, repeats: true, every: 'day', allowWhileIdle: true }
-        }]
-      });
+      var perm = ask ? await LN.requestPermissions() : await LN.checkPermissions();
+      if (!perm || perm.display !== 'granted') return false;
+      try { await LN.cancel({ notifications: NOTIF_IDS }); } catch (e) { }
+      var c = chart(), en = EN(), list = [];
+      for (var i = 0; list.length < 14; i++) {
+        var at = new Date(); at.setDate(at.getDate() + i); at.setHours(hour, 0, 0, 0);
+        if (at.getTime() <= Date.now()) continue;
+        var title = 'Tu Carta BaZi', body = en ? 'Open to see today\'s energy.' : 'Abre para ver la energía de hoy.';
+        if (c) {
+          var day = buildEnergyDay(c, at.getFullYear(), at.getMonth() + 1, at.getDate());
+          title = (en ? 'Your pulse today: ' : 'Tu pulso de hoy: ') + day.overall + '/100';
+          body = typeof window.baziDayTip === 'function' ? window.baziDayTip(c, day, at) : pulseHeadline(day, en);
+        }
+        list.push({ id: 8801 + list.length, title: title, body: body, schedule: { at: at, allowWhileIdle: true } });
+      }
+      await LN.schedule({ notifications: list });
       return true;
     } catch (e) { return false; }
   }
+  window.baziRefreshReminders = function () {
+    if (notifOn()) scheduleNative(notifHour(), false);
+  };
 
   async function enableNotifications(hour) {
     var en = EN();
     // 1 · Nativo
-    if (await scheduleNative(hour)) return { ok: true, mode: 'native' };
+    if (capacitorNotifications()) {
+      return (await scheduleNative(hour, true))
+        ? { ok: true, mode: 'native' }
+        : { ok: false, msg: en ? 'Notification permission denied.' : 'Permiso de notificaciones denegado.' };
+    }
     // 2 / 3 · Web
     if (!('Notification' in window)) return { ok: false, msg: en ? 'This browser has no notifications.' : 'Este navegador no tiene notificaciones.' };
     var p = Notification.permission;
@@ -1224,7 +1239,7 @@
 
   async function disableNotifications() {
     var LN = capacitorNotifications();
-    if (LN) { try { await LN.cancel({ notifications: [{ id: 8801 }] }); } catch (e) { } }
+    if (LN) { try { await LN.cancel({ notifications: NOTIF_IDS }); } catch (e) { } }
     try {
       var reg = await navigator.serviceWorker.ready;
       if (reg && reg.periodicSync) await reg.periodicSync.unregister('bazi-daily');
@@ -1279,7 +1294,7 @@
   };
 
   function notifModeText(mode, en) {
-    if (mode === 'native') return en ? '✓ Scheduled as a real daily alarm.' : '✓ Programado como alarma diaria real.';
+    if (mode === 'native') return en ? '✓ Scheduled for the next 14 days. Open the app now and then to renew it.' : '✓ Programado para los próximos 14 días. Abre la app de vez en cuando para renovarlo.';
     if (mode === 'periodic') return en ? '✓ Active in the background (app installed).' : '✓ Activo en segundo plano (app instalada).';
     return en
       ? '✓ Active. Your browser cannot wake the app on its own, so the reminder appears the first time you open it after your chosen hour. Install the app to the home screen for real background alerts.'
@@ -1616,7 +1631,7 @@
       var orig = window.calculate;
       window.calculate = function () {
         var r = orig.apply(this, arguments);
-        try { refreshSubs(); renderPulse(); stashDailyText(); catchUpNotification(); } catch (e) { }
+        try { refreshSubs(); renderPulse(); stashDailyText(); catchUpNotification(); window.baziRefreshReminders(); } catch (e) { }
         return r;
       };
     }
@@ -1662,6 +1677,7 @@
     refreshSubs();
     renderPulse();
     catchUpNotification();
+    window.baziRefreshReminders();
     // Que premium.js vuelva a pintar los candados sobre los tiles recién creados
     if (typeof window.baziApplyGates === 'function') window.baziApplyGates();
     else setTimeout(function () { if (typeof window.baziApplyGates === 'function') window.baziApplyGates(); }, 400);

@@ -249,6 +249,7 @@
   // calculó index.html (con el límite del Año Nuevo chino, no el 1 de enero).
   function mySign() {
     var c = chart();
+    if (c && c.sp && typeof c.sp.bi === 'number') return c.sp.bi;
     if (c && c.yp && typeof c.yp.bi === 'number') return c.yp.bi;
     return null;
   }

@@ -16,6 +16,7 @@ const ASSETS = [
   '/lunar.js',
   '/mano.js',
   '/medir.js',
+  '/mejoras.js',
   '/modulos.js',
   '/modulos2.js',
   '/modulos3.js',

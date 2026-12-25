@@ -258,7 +258,7 @@
       return;
     }
     var hourIdx = c.hourKnown ? c.hp.bi : 0;
-    var z = buildZiWei(lun.month, lun.day, hourIdx, c.yp.si, c.yp.bi, p.gender !== 'f');
+    var z = buildZiWei(lun.month, lun.day, hourIdx, (c.sp || c.yp).si, (c.sp || c.yp).bi, p.gender !== 'f');
 
     var html = '';
     html += '<div class="card zw-head">' +
