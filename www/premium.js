@@ -22,6 +22,7 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   var state = { premium: false, ready: false };
+  function T(es, en) { return (typeof _lang !== 'undefined' && _lang === 'en') ? en : es; }
 
   // ---- Estado / almacenamiento -------------------------------------------
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -47,7 +48,7 @@
     var c = window._currentChart;
     if (!c || !c.profile) return null;
     var p = c.profile;
-    return [c.name || '', p.y, p.m, p.d, (p.h == null ? '' : p.h), (p.min == null ? '' : p.min)].join('|');
+    return [c.name || '', p.y, p.m, p.d, (p.hr == null ? '' : p.hr), (p.mn == null ? '' : p.mn)].join('|');
   }
   function pdfPaidKeys() {
     try { return JSON.parse(lsGet(LS_PDF_PAID) || '[]'); } catch (e) { return []; }
@@ -55,7 +56,9 @@
   function isPdfPaidForCurrent() {
     if (isPremium()) return true;
     var k = currentChartKey();
-    return !!k && pdfPaidKeys().indexOf(k) !== -1;
+    // Las compras anteriores se guardaron sin hora ni minutos: se siguen respetando.
+    var old = k && k.split('|').slice(0, -2).concat('', '').join('|');
+    return !!k && (pdfPaidKeys().indexOf(k) !== -1 || pdfPaidKeys().indexOf(old) !== -1);
   }
   function markPdfPaidForCurrent() {
     var k = currentChartKey();
@@ -72,7 +75,7 @@
     var email = getEmail();
     if (!email) { state.ready = true; applyGates(); return Promise.resolve(); }
     return fetch('/api/license/verify?email=' + encodeURIComponent(email))
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error('verify ' + r.status); return r.json(); })
       .then(function (data) { setPremium(!!data.premium); state.ready = true; })
       .catch(function () { state.ready = true; applyGates(); });
   }
@@ -169,6 +172,10 @@
     var modal = $('bazi-premium-modal');
     modal.classList.add('open');
     hideErr(); setLoading(false);
+    $('bpm-to-buy').textContent = T('← Volver a comprar', '← Back to purchase');
+    $('bpm-code').placeholder = T('Código de 6 dígitos', '6-digit code');
+    $('bpm-email').placeholder = T('tu@correo.com', 'you@email.com');
+    $('bpm-loading').textContent = T('Verificando…', 'Checking…');
 
     var emailWrap = $('bpm-email-wrap'), codeWrap = $('bpm-code-wrap');
     var paypalBox = $('bazi-paypal'), restoreBtn = $('bpm-restore-btn');
@@ -179,9 +186,9 @@
 
     if (currentMode === 'restore') {
       restoreStep = 'email';
-      $('bpm-kicker').textContent = 'RESTAURAR';
-      $('bpm-title').textContent = 'Restaurar compra';
-      $('bpm-sub').textContent = 'Ingresa el correo de PayPal que usaste al comprar la app completa. Te enviaremos un código.';
+      $('bpm-kicker').textContent = T('RESTAURAR', 'RESTORE');
+      $('bpm-title').textContent = T('Restaurar compra', 'Restore purchase');
+      $('bpm-sub').textContent = T('Ingresa el correo de PayPal que usaste al comprar la app completa. Te enviaremos un código.', 'Enter the PayPal email you used to buy the full app. We will send you a code.');
       $('bpm-price').style.display = 'none';
       $('bpm-feats').innerHTML = '';
       emailWrap.style.display = 'block';
@@ -190,7 +197,7 @@
       $('bpm-email').disabled = false;
       paypalBox.style.display = 'none';
       restoreBtn.style.display = 'block';
-      restoreBtn.textContent = 'ENVIAR CÓDIGO';
+      restoreBtn.textContent = T('ENVIAR CÓDIGO', 'SEND CODE');
       note.style.display = 'none';
       toRestore.style.display = 'none';
       toBuy.style.display = 'block';
@@ -198,6 +205,8 @@
     }
 
     $('bpm-price').style.display = 'block';
+    note.textContent = T('🔒 El pago se procesa en PayPal. No creas ninguna cuenta con nosotros.', '🔒 Payment is processed by PayPal. You do not create an account with us.');
+    $('bpm-to-restore').textContent = T('¿Ya compraste la app? Restaurar', 'Already bought the app? Restore');
     emailWrap.style.display = 'none';
     codeWrap.style.display = 'none';
     paypalBox.style.display = 'block';
@@ -205,22 +214,22 @@
     note.style.display = 'block';
 
     if (currentMode === 'pdf') {
-      $('bpm-kicker').textContent = 'CARTA EN PDF';
-      $('bpm-title').textContent = 'Tu Carta BaZi completa';
-      $('bpm-sub').textContent = 'Documento de 10–20 páginas con TODOS los datos de esta configuración: pilares, elementos, diez dioses, talentos, ciclos de fortuna, estrellas y más.';
+      $('bpm-kicker').textContent = T('CARTA EN PDF', 'PDF CHART');
+      $('bpm-title').textContent = T('Tu Carta BaZi completa', 'Your complete BaZi chart');
+      $('bpm-sub').textContent = T('Documento completo con TODOS los datos de esta configuración: pilares, elementos, diez dioses, talentos, ciclos de fortuna, estrellas y más.', 'A complete document with ALL the data for this chart: pillars, elements, ten gods, talents, luck cycles, stars and more.');
       $('bpm-price').textContent = PRICE_PDF;
-      $('bpm-feats').innerHTML = feat('Todas las secciones de esta carta') + feat('Listo para imprimir o compartir') + feat('Descarga inmediata al pagar');
+      $('bpm-feats').innerHTML = feat(T('Todas las secciones de esta carta', 'Every section of this chart')) + feat(T('Listo para imprimir o compartir', 'Ready to print or share')) + feat(T('Descarga inmediata al pagar', 'Instant download after payment'));
       toRestore.style.display = 'none';
       toBuy.style.display = 'none';
     } else {
       $('bpm-kicker').textContent = 'PREMIUM · LIBRE';
-      $('bpm-title').textContent = 'Desbloquea toda la app';
-      $('bpm-sub').textContent = 'Un solo pago, acceso de por vida a todas las funciones de Tu Carta BaZi.';
+      $('bpm-title').textContent = T('Desbloquea toda la app', 'Unlock the whole app');
+      $('bpm-sub').textContent = T('Un solo pago, acceso de por vida a todas las funciones de Tu Carta BaZi.', 'One payment, lifetime access to every Tu Carta BaZi feature.');
       $('bpm-price').textContent = PRICE_FULL;
-      $('bpm-feats').innerHTML = feat('Calendario de energías y panorama anual') +
-        feat('Signo, elementos, diez dioses y talentos') +
-        feat('Ciclos de fortuna, estrellas y compatibilidad') +
-        feat('PDF de todas tus cartas incluido');
+      $('bpm-feats').innerHTML = feat(T('Calendario de energías y panorama anual', 'Energy calendar and yearly overview')) +
+        feat(T('Signo, elementos, diez dioses y talentos', 'Sign, elements, ten gods and talents')) +
+        feat(T('Ciclos de fortuna, estrellas y compatibilidad', 'Luck cycles, stars and compatibility')) +
+        feat(T('PDF de todas tus cartas incluido', 'PDF of all your charts included'));
       toRestore.style.display = 'block';
       toBuy.style.display = 'none';
     }
@@ -263,7 +272,7 @@
             headers: { 'Content-Type': 'application/json', 'x-no-medir': window.__baziYo ? '1' : '0' },
             body: JSON.stringify({ orderId: data.orderID, product: product })
           }).then(function (r) { return r.json(); }).then(function (result) {
-            if (!result.success) { showErr(result.error === 'payment_not_completed' ? 'No se pudo confirmar el pago.' : 'Algo salió mal al confirmar el pago.'); return; }
+            if (!result.success) { showErr(result.error === 'payment_not_completed' ? T('No se pudo confirmar el pago.', 'The payment could not be confirmed.') : T('Algo salió mal al confirmar el pago.', 'Something went wrong while confirming the payment.')); return; }
             if (result.email) setEmail(result.email);
             if (result.syncToken && window.baziSetSyncToken) window.baziSetSyncToken(result.syncToken);
             if (product === 'pdf') {
@@ -275,9 +284,9 @@
             } else {
               setPremium(true);
               baziCloseModal();
-              if (window.showToast) window.showToast('¡Premium activado! Todo desbloqueado ✦');
+              if (window.showToast) window.showToast(T('¡Premium activado! Todo desbloqueado ✦', 'Premium activated! Everything unlocked ✦'));
             }
-          }).catch(function () { showErr('Error de red al confirmar el pago.'); })
+          }).catch(function () { showErr(T('Error de red al confirmar el pago.', 'Network error while confirming the payment.')); })
             .then(function () { setLoading(false); });
         },
         onCancel: function () { hideErr(); },
@@ -286,7 +295,7 @@
     }).then(function () { paypalRenderState = 'done'; })
       .catch(function (err) {
         console.warn('[premium] paypal sdk failed', err);
-        showErr('No se pudo cargar PayPal. Revisa tu conexión e intenta de nuevo.');
+        showErr(T('No se pudo cargar PayPal. Revisa tu conexión e intenta de nuevo.', 'PayPal could not load. Check your connection and try again.'));
         paypalRenderState = 'idle';
       });
   }
@@ -295,7 +304,7 @@
   var restoreStep = 'email';
   function baziSubmitRestore() {
     var email = ($('bpm-email').value || '').trim().toLowerCase();
-    if (!EMAIL_RE.test(email)) { showErr('Ingresa un correo válido.'); return; }
+    if (!EMAIL_RE.test(email)) { showErr(T('Ingresa un correo válido.', 'Enter a valid email.')); return; }
     if (restoreStep === 'email') {
       hideErr(); setLoading(true);
       fetch('/api/license/request-restore-code', {
@@ -305,14 +314,14 @@
           restoreStep = 'code';
           $('bpm-email').disabled = true;
           $('bpm-code-wrap').style.display = 'block';
-          $('bpm-restore-btn').textContent = 'VERIFICAR Y RESTAURAR';
-        } else { showErr('No se pudo enviar el código. Intenta de nuevo.'); }
-      }).catch(function () { showErr('Algo salió mal. Intenta de nuevo.'); })
+          $('bpm-restore-btn').textContent = T('VERIFICAR Y RESTAURAR', 'VERIFY AND RESTORE');
+        } else { showErr(d.error === 'rate_limited' ? T('Espera un minuto antes de pedir otro código.', 'Wait a minute before asking for another code.') : T('No se pudo enviar el código. Intenta de nuevo.', 'The code could not be sent. Try again.')); }
+      }).catch(function () { showErr(T('Algo salió mal. Intenta de nuevo.', 'Something went wrong. Try again.')); })
         .then(function () { setLoading(false); });
       return;
     }
     var code = ($('bpm-code').value || '').trim();
-    if (!/^\d{6}$/.test(code)) { showErr('Ingresa el código de 6 dígitos.'); return; }
+    if (!/^\d{6}$/.test(code)) { showErr(T('Ingresa el código de 6 dígitos.', 'Enter the 6-digit code.')); return; }
     hideErr(); setLoading(true);
     fetch('/api/license/confirm-restore', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, code: code })
@@ -322,9 +331,10 @@
         if (d.syncToken && window.baziSetSyncToken) window.baziSetSyncToken(d.syncToken);
         // Al restaurar en un teléfono nuevo, bajar también las personas guardadas.
         if (window.baziRestoreProfiles) window.baziRestoreProfiles();
-        if (window.showToast) window.showToast('¡Compra restaurada! Todo desbloqueado ✦');
-      } else { showErr('Código incorrecto o vencido, o ese correo no tiene compra.'); }
-    }).catch(function () { showErr('Algo salió mal. Intenta de nuevo.'); })
+        if (window.showToast) window.showToast(T('¡Compra restaurada! Todo desbloqueado ✦', 'Purchase restored! Everything unlocked ✦'));
+      } else if (d.error === 'too_many_attempts') { showErr(T('Demasiados intentos. Pide un código nuevo.', 'Too many attempts. Request a new code.')); }
+      else { showErr(T('Código incorrecto o vencido, o ese correo no tiene compra.', 'Wrong or expired code, or that email has no purchase.')); }
+    }).catch(function () { showErr(T('Algo salió mal. Intenta de nuevo.', 'Something went wrong. Try again.')); })
       .then(function () { setLoading(false); });
   }
   window.baziSubmitRestore = baziSubmitRestore;

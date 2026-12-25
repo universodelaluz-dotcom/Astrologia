@@ -27,6 +27,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ saved: true, count: clean.length, updatedAt: payload.updatedAt });
   } catch (error) {
     console.error('[profiles/backup]', error);
-    return res.status(500).json({ error: error.message || 'backup_failed' });
+    return res.status(500).json({ error: 'backup_failed' });
   }
 }

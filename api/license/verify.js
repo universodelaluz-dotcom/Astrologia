@@ -20,6 +20,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ premium: false });
   } catch (error) {
     console.error('[license/verify]', error);
-    return res.status(500).json({ error: error.message || 'verify_failed' });
+    return res.status(500).json({ error: 'verify_failed' });
   }
 }

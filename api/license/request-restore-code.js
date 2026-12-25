@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { kv } from '../_kv.js';
 import { normalizeEmail, isValidEmail, isEmailPremium } from '../_license.js';
 import { sendRestoreCodeEmail, hasMailCredentials } from '../_mail.js';
@@ -24,6 +25,8 @@ export default async function handler(req, res) {
       return res.status(429).json({ error: 'rate_limited' });
     }
 
+    // Se marca siempre: si solo se limitara a compradores, el 429 los delataría.
+    await kv.set(rateLimitKey, '1', { ex: RATE_LIMIT_SECONDS });
     const premium = await isEmailPremium(email);
     // Respuesta genérica siempre (no revelar si el correo tiene o no compra),
     // pero solo mandamos el correo real si SÍ es premium.
@@ -32,14 +35,13 @@ export default async function handler(req, res) {
         console.error('[request-restore-code] EMAIL_USER/EMAIL_PASSWORD no configurados');
         return res.status(500).json({ error: 'mail_not_configured' });
       }
-      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const code = String(randomInt(100000, 1000000));
       await kv.set(`bazi:restore-code:${email}`, code, { ex: CODE_TTL_SECONDS });
-      await kv.set(rateLimitKey, '1', { ex: RATE_LIMIT_SECONDS });
       await sendRestoreCodeEmail(email, code);
     }
     return res.status(200).json({ sent: true });
   } catch (error) {
     console.error('[license/request-restore-code]', error);
-    return res.status(500).json({ error: error.message || 'request_failed' });
+    return res.status(500).json({ error: 'request_failed' });
   }
 }

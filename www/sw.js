@@ -1,6 +1,32 @@
 // Service Worker para cachear assets y permitir uso offline (PWA iOS/Android)
-const CACHE = 'bazi-v3';   // v3: iconos nuevos — invalida la caché de los viejos
+const CACHE = 'bazi-v4';   // v4: iconos ligeros y app completa sin conexión
+const DATA_CACHE = 'bazi-data';   // texto del recordatorio; sobrevive a cada versión
 const ASSETS = [
+  '/',
+  '/brujula.js',
+  '/cartashoy.js',
+  '/diccionario.js',
+  '/fscarta.js',
+  '/fspdf.js',
+  '/iching.js',
+  '/infocards.js',
+  '/infocards2.js',
+  '/kaucim.js',
+  '/lugares.js',
+  '/lunar.js',
+  '/mano.js',
+  '/medir.js',
+  '/modulos.js',
+  '/modulos2.js',
+  '/modulos3.js',
+  '/objetos.js',
+  '/premium.js',
+  '/rostro.js',
+  '/secciones.js',
+  '/sync.js',
+  '/taisui.js',
+  '/tema.js',
+  '/ziwei.js',
   '/Sonidos/Boton%201.wav',
   '/Sonidos/Boton%202.wav',
   '/Sonidos/Boton%203.wav'
@@ -14,7 +40,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys => Promise.all(
-      keys.filter(k => k !== CACHE).map(k => caches.delete(k))
+      keys.filter(k => k !== CACHE && k !== DATA_CACHE).map(k => caches.delete(k))
     ))
   );
   self.clients.claim();
@@ -25,7 +51,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('periodicsync', e => {
   if (e.tag !== 'bazi-daily') return;
   e.waitUntil(
-    caches.open(CACHE)
+    caches.open(DATA_CACHE)
       .then(c => c.match('bazi-daily-text'))
       .then(r => (r ? r.json() : null))
       .then(data => self.registration.showNotification(
@@ -69,7 +95,7 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
           return resp;
         })
-        .catch(() => caches.match(e.request).then(cached => cached || (isDocument ? caches.match('/index.html') : undefined)))
+        .catch(() => caches.match(e.request).then(cached => cached || (isDocument ? caches.match('/') : undefined)))
     );
     return;
   }
@@ -84,7 +110,7 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
         }
         return resp;
-      }).catch(() => caches.match('/index.html'));
+      });
     })
   );
 });

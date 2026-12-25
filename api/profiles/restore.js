@@ -23,6 +23,6 @@ export default async function handler(req, res) {
     });
   } catch (error) {
     console.error('[profiles/restore]', error);
-    return res.status(500).json({ error: error.message || 'restore_failed' });
+    return res.status(500).json({ error: 'restore_failed' });
   }
 }

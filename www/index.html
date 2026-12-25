@@ -1362,6 +1362,12 @@
         :root[data-theme="light"] .share-chart { background:linear-gradient(135deg,#653d68,#92596f); }
         :root[data-theme="light"] .share-daily { background:linear-gradient(135deg,#087ca3,#514bb7); }
         :root[data-theme="light"] .share-compat { background:linear-gradient(135deg,#aa3269,#74357f); }
+        /* "Nueva carta" tapaba el título en teléfonos. */
+        @media (max-width:420px) {
+            .app-bar { grid-template-columns:104px minmax(0,1fr) 104px; }
+            .bar-home { font-size:13.5px; padding:8px 9px 8px 7px; }
+            .bar-title { letter-spacing:1px; }
+        }
         @media (max-width:370px) {
             .app-bar { grid-template-columns:78px minmax(0,1fr) 78px; }
             .screen { padding-left:max(10px,env(safe-area-inset-left,0px)); padding-right:max(10px,env(safe-area-inset-right,0px)); }
@@ -1942,11 +1948,11 @@
         <div class="card">
             <div class="privacy-block">
                 <div class="privacy-h" data-i18n-html="privacy.saved.h">Qué información guardamos</div>
-                <div class="privacy-p" data-i18n-html="privacy.saved.p">Tu Carta BaZi almacena únicamente los datos que tú introduces: nombre, fecha de nacimiento, hora, género, ciudad y país. Estos datos se guardan <strong>localmente en tu dispositivo</strong> y nunca se transmiten a ningún servidor nuestro.</div>
+                <div class="privacy-p" data-i18n-html="privacy.saved.p">Tu Carta BaZi usa los datos que tú introduces: nombre, fecha de nacimiento, hora, género, ciudad y país. Se guardan <strong>en tu dispositivo</strong>. Solo en la versión web, y solo si compraste y activas el respaldo, se guarda una copia de tus personas en nuestro servidor, ligada a tu correo de compra.</div>
             </div>
             <div class="privacy-block">
                 <div class="privacy-h" data-i18n-html="privacy.where.h">Dónde se guardan tus datos</div>
-                <div class="privacy-p" data-i18n-html="privacy.where.p">Toda la información se almacena en el almacenamiento local del dispositivo (localStorage). No tenemos acceso a ella. Si desinstalas la aplicación, los datos se eliminan automáticamente.</div>
+                <div class="privacy-p" data-i18n-html="privacy.where.p">Los datos viven en el almacenamiento local del dispositivo (localStorage); si desinstalas la aplicación o borras los datos del navegador, se eliminan. El respaldo en la nube se puede apagar en Ajustes. Para borrar una copia ya guardada, escríbenos.</div>
             </div>
             <div class="privacy-block">
                 <div class="privacy-h" data-i18n-html="privacy.external.h">Servicios externos opcionales</div>
@@ -1954,7 +1960,7 @@
             </div>
             <div class="privacy-block">
                 <div class="privacy-h" data-i18n-html="privacy.third.h">Terceros y publicidad</div>
-                <div class="privacy-p" data-i18n-html="privacy.third.p">No compartimos ningún dato con terceros. La aplicación no contiene publicidad ni analítica de comportamiento.</div>
+                <div class="privacy-p" data-i18n-html="privacy.third.p">No vendemos tus datos ni hay publicidad. En la versión web los pagos los procesa PayPal (recibimos tu correo de compra) y contamos visitas de forma estadística: país, ciudad aproximada, tipo de dispositivo, origen de la visita y tiempo de uso. La app de Android no envía estas estadísticas.</div>
             </div>
             <div class="privacy-block">
                 <div class="privacy-h" data-i18n-html="privacy.minors.h">Menores de edad</div>
@@ -1968,7 +1974,7 @@
                 <div class="privacy-h" data-i18n-html="privacy.contact.h">Contacto</div>
                 <div class="privacy-p" data-i18n-html="privacy.contact.p">Para cualquier duda sobre tus datos escríbenos a <strong>alainsh@gmail.com</strong></div>
             </div>
-            <div class="privacy-p" data-i18n-html="privacy.updated" style="margin-top:10px;opacity:.6;font-size:13.5px;">Última actualización: junio 2026</div>
+            <div class="privacy-p" data-i18n-html="privacy.updated" style="margin-top:10px;opacity:.6;font-size:13.5px;">Última actualización: diciembre 2026</div>
         </div>
     </div>
 
@@ -2258,10 +2264,22 @@ function safeText(value) {
     return String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
 }
 
+// Un perfil puede venir de un archivo que mandó otra persona: id y números se
+// usan dentro de HTML, así que solo entran con la forma esperada.
+function cleanProfile(p) {
+    if (!p || typeof p.id !== 'string' || !/^[\w-]{1,64}$/.test(p.id) || !Number.isFinite(Number(p.y))) return null;
+    const out = {...p};
+    ['y','m','d','hr','mn','clockHr','clockMn','lat','lon','utcOffset','solarCorrMin'].forEach(k => {
+        if (out[k] != null) out[k] = out[k] !== '' && Number.isFinite(Number(out[k])) ? Number(out[k]) : null;
+    });
+    ['name','relation','city','country','tz'].forEach(k => { if (out[k] != null) out[k] = String(out[k]).slice(0, 80); });
+    return out;
+}
+
 function loadProfilesState() {
     try {
         const parsed = JSON.parse(localStorage.getItem(PROFILE_KEY) || '[]');
-        _profiles = Array.isArray(parsed) ? parsed.filter(p => p && p.id && Number.isFinite(Number(p.y))) : [];
+        _profiles = Array.isArray(parsed) ? parsed.map(cleanProfile).filter(Boolean) : [];
         _activeProfileId = localStorage.getItem('bazi_active_profile') || null;
     } catch(e) { _profiles = []; _activeProfileId = null; }
 }
@@ -2329,7 +2347,7 @@ function renderProfiles() {
     }
     wrap.innerHTML = _profiles.map(p => {
         const yp = yearPillar(Number(p.y), Number(p.m)||7, Number(p.d)||1);
-        const di = dayIndex(Number(p.y), Number(p.m)||7, Number(p.d)||1);
+        const di = profileDayIndex(p);
         const dp = {si:di%10,bi:di%12};
         const date = p.yearOnly ? `${p.y} · ${t('profile.year-only')}` : `${p.d}/${p.m}/${p.y}`;
         const place=[p.city,p.country].filter(Boolean).join(', ');
@@ -2366,7 +2384,7 @@ function fillFormFromProfile(p) {
     setGender(p.gender || 'm');
     // Restaurar coordenadas geocodificadas del perfil
     if (p.lat != null && p.lon != null) {
-        _pendingCoords = { lat: p.lat, lon: p.lon, utcOffset: p.utcOffset ?? Math.round(p.lon / 15) };
+        _pendingCoords = { lat: p.lat, lon: p.lon, utcOffset: p.utcOffset ?? Math.round(p.lon / 15), tz: p.tz || null };
         updateCoordsDisplay(_pendingCoords);
     } else {
         _pendingCoords = null;
@@ -2398,6 +2416,8 @@ function editProfile(id) {
     fillFormFromProfile(p);
     navRoot('home');
     showToast(t('toast.edit'));
+    // Perfiles guardados antes de conocer la zona horaria: se vuelve a consultar.
+    if (_solarTimeEnabled && p.city && !p.tz) geocodeCity();
 }
 
 function saveCurrentResultProfile() {
@@ -2637,6 +2657,31 @@ function lunarAdjustedYear(y,m,d) {
 function yearPillar(y,m,d) {
     const yr=lunarAdjustedYear(y,m,d);
     return {si:((yr-4)%10+10)%10, bi:((yr-4)%12+12)%12};
+}
+// Huso horario (en horas) que regía en esa zona EN ESA FECHA, con horario de
+// verano e historia incluidos. Devuelve null si el navegador no conoce la zona.
+function tzOffsetHours(tz,y,m,d,hr,mn){
+    if(!tz) return null;
+    try {
+        const fmt=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
+        const offsetAt=ms=>{
+            const p={}; fmt.formatToParts(new Date(ms)).forEach(x=>p[x.type]=Number(x.value));
+            return (Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-ms)/3600000;
+        };
+        const local=Date.UTC(y,m-1,d,hr,mn);
+        const off=offsetAt(local-offsetAt(local)*3600000);
+        return Math.round(off*60)/60;
+    } catch(e) { return null; }
+}
+// Si la corrección solar cruza la medianoche, el pilar del Día es el del día
+// solar (anterior o siguiente), no el del calendario civil.
+function solarDayShift(clockHr,clockMn,corrMin){
+    if(!corrMin||clockHr==null) return 0;
+    const total=Number(clockHr)*60+Number(clockMn||0)+Number(corrMin);
+    return total<0?-1:(total>=1440?1:0);
+}
+function profileDayIndex(p){
+    return dayIndex(Number(p.y),Number(p.m)||7,(Number(p.d)||1)+solarDayShift(p.clockHr,p.clockMn,p.solarCorrMin));
 }
 // Instante de nacimiento en UTC, para compararlo con los términos solares.
 // Sin lugar se usa la zona horaria del dispositivo; sin hora, el mediodía.
@@ -3142,6 +3187,8 @@ const S = {
 'form.month':{es:'Mes',en:'Month'},
 'form.year':{es:'Año',en:'Year'},
 'form.year.ph':{es:'AAAA',en:'YYYY'},
+'form.error.year-range':{es:'Escribe un año entre 1800 y 2100.',en:'Enter a year between 1800 and 2100.'},
+'form.error.city-busy':{es:'Todavía estoy buscando la ciudad. Toca de nuevo en unos segundos.',en:'Still looking up the city. Tap again in a few seconds.'},
 'form.yearonly.hint':{es:'Puedes poner solo el año para revisar una fecha rápida.',en:'You can enter just the year for a quick overview.'},
 'form.solar.label':{es:'Agregar Ciudad / País',en:'Add City / Country'},
 'form.city':{es:'Ciudad de nacimiento',en:'Birth city'},
@@ -3322,20 +3369,20 @@ const S = {
 'rating.no':{es:'Todavía no, quizás después',en:'Not yet, maybe later'},
 'update.background':{es:'Descarga las mejoras en segundo plano.',en:'Download improvements in the background.'},
 'privacy.saved.h':{es:'Qué información guardamos',en:'What information we store'},
-'privacy.saved.p':{es:'Tu Carta BaZi almacena únicamente los datos que tú introduces: nombre, fecha de nacimiento, hora, género, ciudad y país. Estos datos se guardan <strong>localmente en tu dispositivo</strong> y nunca se transmiten a ningún servidor nuestro.',en:'Tu Carta BaZi stores only the data you enter: name, birth date, time, gender, city, and country. This data is stored <strong>locally on your device</strong> and is never transmitted to our servers.'},
+'privacy.saved.p':{es:'Tu Carta BaZi usa los datos que tú introduces: nombre, fecha de nacimiento, hora, género, ciudad y país. Se guardan <strong>en tu dispositivo</strong>. Solo en la versión web, y solo si compraste y activas el respaldo, se guarda una copia de tus personas en nuestro servidor, ligada a tu correo de compra.',en:'Tu Carta BaZi uses the data you enter: name, birth date, time, gender, city and country. It is stored <strong>on your device</strong>. Only on the web version, and only if you bought the app and use the backup, a copy of your people is kept on our server, linked to your purchase email.'},
 'privacy.where.h':{es:'Dónde se guardan tus datos',en:'Where your data is stored'},
-'privacy.where.p':{es:'Toda la información se almacena en el almacenamiento local del dispositivo (localStorage). No tenemos acceso a ella. Si desinstalas la aplicación, los datos se eliminan automáticamente.',en:'All information is stored in the device\'s local storage (localStorage). We cannot access it. If you uninstall the app, the data is automatically deleted.'},
+'privacy.where.p':{es:'Los datos viven en el almacenamiento local del dispositivo (localStorage); si desinstalas la aplicación o borras los datos del navegador, se eliminan. El respaldo en la nube se puede apagar en Ajustes. Para borrar una copia ya guardada, escríbenos.',en:'Data lives in your device\'s local storage; uninstalling the app or clearing browser data removes it. Cloud backup can be turned off in Settings. To delete a copy already stored, write to us.'},
 'privacy.external.h':{es:'Servicios externos opcionales',en:'Optional external services'},
 'privacy.external.p':{es:'Si activas la opción de <em>Hora solar verdadera</em> en Configuración, la app consulta OpenStreetMap Nominatim (nominatim.openstreetmap.org) y TimeAPI (timeapi.io) para convertir la ciudad que escribes en coordenadas geográficas. Solo se envía el texto de la ciudad y el país. No se transmiten datos personales de nacimiento.',en:'If you enable <em>True Solar Time</em> in Settings, the app uses OpenStreetMap Nominatim (nominatim.openstreetmap.org) and TimeAPI (timeapi.io) to convert the city you enter into geographic coordinates. Only the city and country text is sent. Personal birth data is not transmitted.'},
 'privacy.third.h':{es:'Terceros y publicidad',en:'Third parties and advertising'},
-'privacy.third.p':{es:'No compartimos ningún dato con terceros. La aplicación no contiene publicidad ni analítica de comportamiento.',en:'We do not share any data with third parties. The app contains no advertising or behavioral analytics.'},
+'privacy.third.p':{es:'No vendemos tus datos ni hay publicidad. En la versión web los pagos los procesa PayPal (recibimos tu correo de compra) y contamos visitas de forma estadística: país, ciudad aproximada, tipo de dispositivo, origen de la visita y tiempo de uso. La app de Android no envía estas estadísticas.',en:'We do not sell your data and there is no advertising. On the web version, payments are processed by PayPal (we receive your purchase email) and we count visits statistically: country, approximate city, device type, traffic source and time of use. The Android app does not send these statistics.'},
 'privacy.minors.h':{es:'Menores de edad',en:'Children'},
 'privacy.minors.p':{es:'La aplicación no está dirigida a menores de 13 años y no recopila deliberadamente información de menores.',en:'The app is not intended for children under 13 and does not knowingly collect information from children.'},
 'privacy.changes.h':{es:'Cambios a esta política',en:'Changes to this policy'},
 'privacy.changes.p':{es:'Cualquier actualización de esta política se incluirá en futuras versiones de la aplicación y se notificará mediante la pantalla de actualización.',en:'Any update to this policy will be included in future versions of the app and announced through the update screen.'},
 'privacy.contact.h':{es:'Contacto',en:'Contact'},
 'privacy.contact.p':{es:'Para cualquier duda sobre tus datos escríbenos a <strong>alainsh@gmail.com</strong>',en:'For questions about your data, email us at <strong>alainsh@gmail.com</strong>'},
-'privacy.updated':{es:'Última actualización: junio 2026',en:'Last updated: June 2026'},
+'privacy.updated':{es:'Última actualización: diciembre 2026',en:'Last updated: December 2026'},
 'app.title':{es:'Tu Carta BaZi',en:'My BaZi Chart'},
 'home.sub':{es:'Cuatro Pilares del Destino',en:'Four Pillars of Destiny'},
 'hero.year-only':{es:'Solo año',en:'Year only'},
@@ -6160,7 +6207,7 @@ function initForm(){
         document.getElementById('birthCity').value = saved.city || '';
         document.getElementById('birthCountry').value = saved.country || '';
         if (saved.lat != null && saved.lon != null) {
-            _pendingCoords = { lat: saved.lat, lon: saved.lon, utcOffset: saved.utcOffset ?? Math.round(saved.lon / 15) };
+            _pendingCoords = { lat: saved.lat, lon: saved.lon, utcOffset: saved.utcOffset ?? Math.round(saved.lon / 15), tz: saved.tz || null };
             updateCoordsDisplay(_pendingCoords);
         }
         if (saved.id) _activeProfileId = saved.id;
@@ -6196,10 +6243,12 @@ function initSolarTime() {
 // ═══ GEOCODIFICACIÓN Y CORRECCIÓN SOLAR ═══
 let _pendingCoords = null; // {lat, lon, utcOffset, label}
 let _geocodeTimer  = null;
+let _geocodeBusy   = false;
 const _geocodeCache = {};
 
 function scheduleGeocode() {
     clearTimeout(_geocodeTimer);
+    _geocodeBusy = true;
     _geocodeTimer = setTimeout(geocodeCity, 900);
     _pendingCoords = null;
     updateCoordsDisplay(null);
@@ -6209,10 +6258,10 @@ async function geocodeCity() {
     const city    = document.getElementById('birthCity').value.trim();
     const country = document.getElementById('birthCountry').value.trim();
     const q = [city, country].filter(Boolean).join(', ');
-    if (q.length < 2) { _pendingCoords = null; updateCoordsDisplay(null); return; }
+    if (q.length < 2) { _geocodeBusy = false; _pendingCoords = null; updateCoordsDisplay(null); return; }
 
     const key = q.toLowerCase();
-    if (_geocodeCache[key]) { _pendingCoords = _geocodeCache[key]; updateCoordsDisplay(_pendingCoords); return; }
+    if (_geocodeCache[key]) { _geocodeBusy = false; _pendingCoords = _geocodeCache[key]; updateCoordsDisplay(_pendingCoords); return; }
 
     updateCoordsDisplay('loading');
     try {
@@ -6229,22 +6278,26 @@ async function geocodeCity() {
 
         // 2. Obtener huso horario exacto para esas coordenadas
         let utcOffset = Math.round(lon / 15); // fallback por longitud
+        let tz = null;
         try {
             const tzRes = await fetch(
                 `https://timeapi.io/api/TimeZone/coordinate?latitude=${lat}&longitude=${lon}`
             );
             const tzData = await tzRes.json();
+            if (tzData && tzData.timeZone) tz = tzData.timeZone;
             if (tzData && tzData.currentUtcOffset && tzData.currentUtcOffset.seconds != null) {
                 utcOffset = tzData.currentUtcOffset.seconds / 3600;
             }
         } catch(_) { /* usar estimación por longitud si falla */ }
 
-        const coords = { lat, lon, utcOffset };
+        const coords = { lat, lon, utcOffset, tz };
         _geocodeCache[key] = coords;
         _pendingCoords = coords;
         updateCoordsDisplay(coords);
     } catch(e) {
         updateCoordsDisplay('error');
+    } finally {
+        _geocodeBusy = false;
     }
 }
 
@@ -6257,7 +6310,9 @@ function updateCoordsDisplay(state) {
     else if (state==='notfound')  el.innerHTML = `<span class="coords-err">${en?'City not found':'Ciudad no encontrada'}</span>`;
     else if (state==='error')     el.innerHTML = `<span class="coords-err">${en?'No connection — time will be used as entered':'Sin conexión — se usará la hora tal como la introduces'}</span>`;
     else {
-        const corr = solarCorrMinutes(state.lon, state.utcOffset);
+        const fy=parseInt(document.getElementById('byear').value), fm=parseInt(_pkVals.bmonth), fd=parseInt(_pkVals.bday);
+        const atBirth = fy&&fm&&fd ? tzOffsetHours(state.tz,fy,fm,fd,parseInt(_pkVals.bhour)||12,0) : null;
+        const corr = solarCorrMinutes(state.lon, atBirth ?? state.utcOffset);
         const corrNote = corr === 0 ? '' : ` · ${en?'solar correction':'corrección solar'} ${corr > 0 ? '+' : ''}${corr} min`;
         el.innerHTML = `<span class="coords-ok">✓ ${en?'City located':'Ciudad localizada'}${corrNote}</span>`;
     }
@@ -6287,8 +6342,16 @@ function calculate(override, returnTarget, translationOnly=false){
         yearOnly = !d && !m && !(y===undefined||y===null||isNaN(y));
     }
     const errEl=document.getElementById('calcError');
+    if(!override&&_solarTimeEnabled&&_geocodeBusy){
+        if(errEl){errEl.textContent=t('form.error.city-busy');errEl.style.display='block';}
+        return;
+    }
     if(y===undefined||y===null||isNaN(y)){
         if(errEl){errEl.textContent=t('form.error.year');errEl.style.display='block';}
+        return;
+    }
+    if(y<1800||y>2100){
+        if(errEl){errEl.textContent=t('form.error.year-range');errEl.style.display='block';}
         return;
     }
     if(yearOnly){
@@ -6316,7 +6379,10 @@ function calculate(override, returnTarget, translationOnly=false){
     const coordSrc = (override&&override.lat!=null) ? override : _pendingCoords;
     const geoLat   = coordSrc ? coordSrc.lat       : null;
     const geoLon   = coordSrc ? coordSrc.lon       : null;
-    const geoUtc   = coordSrc ? coordSrc.utcOffset : null;
+    const geoTz    = coordSrc ? coordSrc.tz || null : null;
+    // Un perfil ya corregido conserva el huso con el que se corrigió.
+    const tzAtBirth = override&&override.solarCorrMin ? null : tzOffsetHours(geoTz,y,m,d,hr,mn);
+    const geoUtc   = coordSrc ? tzAtBirth ?? coordSrc.utcOffset : null;
 
     // Corrección de hora solar verdadera (solo si el usuario activó la opción)
     const clockHr = hourKnown ? hr : null, clockMn = minuteKnown ? mn : null;   // hora que escribió la persona
@@ -6335,7 +6401,7 @@ function calculate(override, returnTarget, translationOnly=false){
     const savedCorr = alreadyCorrected ? override.solarCorrMin : solarCorrMin;
 
     const profileData={id:(override&&override.id)||_editingProfileId||null,name,relation,city,country,
-        lat:geoLat,lon:geoLon,utcOffset:geoUtc,solarCorrMin:savedCorr||null,
+        lat:geoLat,lon:geoLon,utcOffset:geoUtc,tz:geoTz,solarCorrMin:savedCorr||null,
         clockHr:alreadyCorrected?override.clockHr??null:solarCorrMin?clockHr:null,clockMn:alreadyCorrected?override.clockMn??null:solarCorrMin?clockMn:null,
         d,m,y,hr:hourKnown?hr:null,mn:minuteKnown?mn:null,hourSpecified:hourKnown,minuteSpecified:minuteKnown,yearOnly,gender:_isMale?'m':'f'};
     const savedProfile=translationOnly
@@ -6353,7 +6419,10 @@ function calculate(override, returnTarget, translationOnly=false){
 
     const birthHr=(alreadyCorrected?override.clockHr:clockHr)??(hourKnown?hr:12), birthMn=(alreadyCorrected?override.clockMn:clockMn)??mn;
     const yp=yearPillar(y,m,d), mp=monthPillar(m,d,yp.si,y,birthHr,birthMn,geoUtc);
-    const di=dayIndex(y,m,d), dp={si:di%10,bi:di%12};
+    const dayShift=alreadyCorrected
+        ? solarDayShift(override.clockHr,override.clockMn,override.solarCorrMin)
+        : solarDayShift(clockHr,clockMn,solarCorrMin);
+    const di=dayIndex(y,m,d+dayShift), dp={si:di%10,bi:di%12};
     const hp=hourPillar(hr,dp.si);
     const kongWang=getKongWang(di);
     const EC_yp=EC[STEM_EL[yp.si]];
@@ -6631,8 +6700,8 @@ function calcCompatibility(saveNewProfile) {
     const hr2 = hourKnownB ? parseInt(_pkVals.b2hour) : 12;
     const minuteKnownB = _pkVals.b2min !== '' && _pkVals.b2min != null;
     const mn2 = minuteKnownB ? parseInt(_pkVals.b2min) : null;
-    if (!d2 || !m2 || !y2) { alert(t('compat.alert.fields')); return; }
-    if (!_personA) { alert(t('compat.alert.no-chart')); return; }
+    if (!d2 || !m2 || !y2) { showToast(t('compat.alert.fields')); return; }
+    if (!_personA) { showToast(t('compat.alert.no-chart')); return; }
     const selectedProfileId=document.getElementById('compatProfileSelect')?.value||'';
     const alreadySaved=compatibilityProfileMatch(nameB,d2,m2,y2);
     if(!selectedProfileId&&!alreadySaved&&typeof saveNewProfile!=='boolean'){openCompatSavePrompt(nameB);return;}
@@ -6910,7 +6979,7 @@ function comparativaChartFromProfile(p){
     const hk=p.hourSpecified===true&&p.hr!=null&&p.hr!==''&&!isNaN(Number(p.hr));
     const hr=hk?Number(p.hr):12;
     const yp=yearPillar(p.y,p.m,p.d), mp=monthPillar(p.m,p.d,yp.si,p.y,p.clockHr??hr,p.clockMn??p.mn,p.utcOffset);
-    const di=dayIndex(p.y,p.m,p.d), dp={si:di%10,bi:di%12}, hp=hourPillar(hr,dp.si);
+    const di=profileDayIndex(p), dp={si:di%10,bi:di%12}, hp=hourPillar(hr,dp.si);
     return {yp,mp,dp,hp,hourKnown:hk,name:profileLabel(p)};
 }
 function refreshComparativaSelect(){
@@ -6972,7 +7041,7 @@ function _calcComparativa(){
     if(aVal&&aVal!=='__current'){ const pa=_profiles.find(p=>p.id===aVal); A=pa?comparativaChartFromProfile(pa):null;
         if(pa&&!A){ alert(`${profileLabel(pa)} ${yearOnlyMsg}`); return; } }
     else { A=_currentChart; if(A&&A.profile&&A.profile.yearOnly){ alert(`${A.name||(en?'Your chart':'Tu carta')} ${yearOnlyMsg}`); return; } }
-    if(!A){ alert(t('compat.alert.no-chart')); return; }
+    if(!A){ showToast(t('compat.alert.no-chart')); return; }
     const nameA=(A.name||'').trim()||(en?'You':'Tú');
 
     // ── Persona B: perfil elegido, o captura manual como respaldo
@@ -7217,7 +7286,7 @@ function openProfileSwitcher() {
             <div class="switch-avatar"><img src="assets/${BRANCH_IMG[yp.bi]}.png" alt=""></div>
             <div class="switch-info">
                 <div class="switch-name">${safeText(profileLabel(p))}</div>
-                <div class="switch-meta">${safeText(p.relation || t('profile.otro'))} · ${date}${place?` · ${safeText(place)}`:''}</div>
+                <div class="switch-meta">${safeText(relationName(p.relation || 'Otro'))} · ${date}${place?` · ${safeText(place)}`:''}</div>
             </div>
             ${isActive ? '<div class="switch-tick">✓</div>' : ''}
         </div>`;
@@ -7285,7 +7354,7 @@ function handleImportFile(e) {
             const data = JSON.parse(ev.target.result);
             if (!Array.isArray(data) || !data.length) { showToast(t('toast.import-empty')); return; }
             const existingIds = new Set(_profiles.map(p => p.id));
-            const nuevas = data.filter(p => p && p.id && Number.isFinite(Number(p.y)) && !existingIds.has(p.id));
+            const nuevas = data.map(cleanProfile).filter(p => p && !existingIds.has(p.id));
             if (!nuevas.length) { showToast(t('toast.all-exist')); return; }
             _profiles = [..._profiles, ...nuevas];
             persistProfiles(); renderProfiles();

@@ -1237,7 +1237,7 @@
     if (!('caches' in window) || !chart()) return;
     try {
       var payload = JSON.stringify({ title: notifTitle(), body: notifBody(), day: new Date().toDateString() });
-      caches.open('bazi-v2').then(function (c) {
+      caches.open('bazi-data').then(function (c) {
         c.put('bazi-daily-text', new Response(payload, { headers: { 'Content-Type': 'application/json' } }));
       }).catch(function () { });
     } catch (e) { }
@@ -1293,6 +1293,9 @@
 
   function injectNotifSettings() {
     if ($('baziNotifCard')) return;
+    // Sin el plugin de alarmas, la app instalada no puede avisar: no se ofrece.
+    var C = window.Capacitor;
+    if (C && C.isNativePlatform && C.isNativePlatform() && !capacitorNotifications()) return;
     var settings = $('scr-settings'); if (!settings) return;
     var en = EN();
     var card = document.createElement('div');
@@ -1626,6 +1629,8 @@
         try {
           injectCellLabels();
           refreshSubs();
+          var notifCard = $('baziNotifCard');
+          if (notifCard) { notifCard.remove(); injectNotifSettings(); }
           if ($('scr-yongshen') && $('scr-yongshen').classList.contains('active')) renderYongShen();
           if ($('scr-fengshui') && $('scr-fengshui').classList.contains('active')) renderFengShui();
           if ($('scr-nayin') && $('scr-nayin').classList.contains('active')) renderNaYin();

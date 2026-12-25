@@ -33,6 +33,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ orderId: order.id });
   } catch (error) {
     console.error('[paypal/create-order]', error);
-    return res.status(500).json({ error: error.message || 'create_order_failed' });
+    return res.status(500).json({ error: 'create_order_failed' });
   }
 }

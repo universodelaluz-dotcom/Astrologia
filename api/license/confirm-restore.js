@@ -16,6 +16,14 @@ export default async function handler(req, res) {
 
   try {
     const key = `bazi:restore-code:${email}`;
+    // Un código de 6 dígitos sin límite de intentos se puede adivinar.
+    const triesKey = `bazi:restore-tries:${email}`;
+    const tries = await kv.incr(triesKey);
+    if (tries === 1) await kv.expire(triesKey, 600);
+    if (tries > 5) {
+      await kv.del(key);
+      return res.status(429).json({ error: 'too_many_attempts' });
+    }
     const stored = await kv.get(key);
     if (!stored || String(stored) !== code) {
       return res.status(400).json({ error: 'invalid_code' });
@@ -29,6 +37,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ premium: !!premium, syncToken });
   } catch (error) {
     console.error('[license/confirm-restore]', error);
-    return res.status(500).json({ error: error.message || 'confirm_failed' });
+    return res.status(500).json({ error: 'confirm_failed' });
   }
 }

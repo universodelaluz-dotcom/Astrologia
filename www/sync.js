@@ -90,7 +90,8 @@
     var existing = {};
     _profiles.forEach(function (p) { existing[p.id] = true; });
     var added = 0, kept = 0;
-    incoming.forEach(function (p) {
+    incoming.forEach(function (raw) {
+      var p = typeof cleanProfile === 'function' ? cleanProfile(raw) : raw;
       if (!p || !p.id) return;
       if (existing[p.id]) { kept++; return; }
       _profiles.push(p); added++;
@@ -143,7 +144,7 @@
     var info = $('syncInfo');
     if (info) {
       info.innerHTML = on
-        ? '<b>' + email() + '</b><br>' + (last
+        ? '<b>' + email().replace(/[<>&]/g, '') + '</b><br>' + (last
           ? (en ? 'Last backup: ' : 'Último respaldo: ') + new Date(last).toLocaleString()
           : (en ? 'Not backed up yet.' : 'Todavía sin respaldar.'))
         : (en
@@ -201,6 +202,15 @@
     if (!$('scr-settings')) { setTimeout(boot, 200); return; }
     injectUI();
     hookPersist();
+    if (typeof window.setLang === 'function') {
+      var origLang = window.setLang;
+      window.setLang = function () {
+        var r = origLang.apply(this, arguments);
+        var card = $('syncCard'); if (card) card.remove();
+        injectUI();
+        return r;
+      };
+    }
     window.baziSyncReady = true;
   }
 
