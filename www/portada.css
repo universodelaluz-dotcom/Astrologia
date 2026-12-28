@@ -10,7 +10,12 @@ html body .bar-title.detail { font-size: 14px; letter-spacing: 1px; text-transfo
 html body .bar-back, html body .bar-home, html body .bar-switch, #barTema { color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; }
 html body .bar-back { grid-column: 1; grid-row: 1; width: 42px; height: 40px; padding: 0; justify-content: center; }
 html body #barBackLabel, html body .bar-home { display: none !important; }
-html body .bar-switch { grid-column: 3; grid-row: 1; max-width: 46px; overflow: hidden; }
+/* Con el cambio de persona a la vista, las dos columnas laterales se ensanchan por
+   igual: cabe el nombre y el título sigue centrado. */
+html body .app-bar:has(.bar-switch[style*="flex"]) { grid-template-columns: 82px minmax(0,1fr) 82px; }
+html body .app-bar:has(.bar-switch[style*="flex"]) .bar-back { justify-self: start; }
+html body .bar-switch { grid-column: 3; grid-row: 1; justify-self: end; justify-content: center; height: 40px; min-width: 46px; max-width: 82px; padding: 0 8px; overflow: hidden; }
+#barSwitchName { max-width: 54px; }
 #barTema { display: none; grid-column: 3; grid-row: 1; justify-self: end; width: 42px; height: 40px; place-items: center; cursor: pointer; }
 body.en-raiz #barTema { display: grid; }
 

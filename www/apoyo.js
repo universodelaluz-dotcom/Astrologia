@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.2.0', BUILD = '39';
+  var VERSION = '2.2.0', BUILD = '41';
   var CORREO = 'alainsh@gmail.com';
   var TIENDA = 'https://play.google.com/store/apps/details?id=com.bazi.astro';
 

@@ -1,47 +1,58 @@
 # DragonShen: lo que falta para publicar
 
-Archivo a subir: `DragonShen-2.2.0.aab` (versión 2.2.0, código 39). Paquete: `com.bazi.astro`.
+Versión 2.2.0 (código 41). Paquete: `com.bazi.astro`. Estado al 28 dic 2026.
 
-## 1. Cuidar la firma (antes que nada)
+## Ya hecho
 
-- Copia `bazi-release.jks` fuera de esta computadora (memoria USB o gestor de contraseñas).
-- La contraseña de la firma ya es nueva y está en `android/keystore.properties` (no se sube a git).
-  Guárdala en tu gestor de contraseñas junto con la copia del `.jks`: sin las dos no puedes actualizar la app.
-  La contraseña anterior sigue visible en el historial de GitHub, pero ya no abre tu archivo.
+- **Prueba interna activa** con la versión 41. Único tester: tú (lista "DragonShen interna").
+  Enlace para unirte e instalar (puede tardar hasta 1 hora en aparecer):
+  https://play.google.com/apps/internaltest/4701574227885885108
+- **Prueba cerrada (Alpha)** armada y sin enviar: 178 países, lista "DragonShen interna" y versión 39.
+- Ficha en 6 idiomas con textos e imágenes, categoría Estilo de vida y correo de contacto.
+- Capturas de teléfono ordenadas del 1 al 6 en los seis idiomas (guardado, sin enviar a revisión).
+- Declaraciones de contenido y clasificación por edad.
+- Donativos `donativo_5`, `_10`, `_20`, `_50` a 5, 10, 20 y 50 USD, **activos**.
+- Marca: búsqueda rápida en MARCia (IMPI) sin coincidencia exacta de "DragonShen" en la primera página. No sustituye una búsqueda formal.
+- Google Drive: proyecto `dragonshen`, API activada, permiso `drive.file` y dos credenciales Android
+  (Play y APK). Permiso **publicado (En producción)**: sirve para cualquier cuenta de Google. Puede tardar
+  unas horas en aplicarse.
 
-## 2. Probar en el teléfono
+- Revisión en navegador (28 dic): 40 pantallas en los seis idiomas abren sin errores. Se corrigió un
+  desborde del Panorama anual en alemán: va en la versión 40 y posteriores, y en la web.
+- La Prueba cerrada (Alpha) armada sigue con la versión 39: cambia a la 41 antes de enviarla.
+- Antes de instalar desde Play en tu teléfono: la app que tienes se instaló por APK con otra firma, así que
+  hay que desinstalarla. **Primero exporta "Mis personas"** (Ajustes → Exportar) o se pierden.
 
+## Te toca a ti, en este orden
+
+### 1. Declaración de comerciante (lo único que Google marca como bloqueo)
+Play Console → Resumen de publicación → "Ver 1 problema" → Completar declaración.
+
+### 2. Probar en el teléfono
 - [ ] Compartir y Calificar
-- [ ] Los dos PDF
+- [x] Los dos PDF (probado 28 dic con la compilación 39: carta 35 páginas, Feng Shui 86; quedan en Documentos)
+- [x] Botón para cambiar de persona: ya muestra el nombre (desde la 41; falta verlo en el teléfono)
+- [x] Marca de agua de los PDF: ahora dice "DragonShen" (desde la 41)
 - [ ] Aviso diario
 - [ ] Exportar e importar (modo manual)
+- [ ] Conectar Google Drive
+- [ ] Donativos
 - [ ] Idiomas y voz del diccionario
 - [ ] En Ajustes ya no aparece Premium ni el respaldo por correo
 
-## 3. Google Cloud (para "Conectar Google Drive")
+### 3. Prueba cerrada con tu lista de testers
+Agrega la lista en Prueba cerrada → Alpha → Testers y envía los cambios desde Resumen de publicación.
+Si tu cuenta es personal y posterior a noviembre de 2023: 12 personas durante 14 días antes de producción.
 
-1. console.cloud.google.com → crear proyecto "DragonShen".
-2. APIs y servicios → Biblioteca → activar **Google Drive API**.
-3. Pantalla de consentimiento: externa, nombre DragonShen, tu correo, política
-   https://universodelaluz-dotcom.github.io/Astrologia/privacy.html, permiso `drive.file`.
-4. Credenciales → Crear → ID de cliente de OAuth → **Android**:
-   - Paquete: `com.bazi.astro`
-   - SHA-1: `AA:B4:09:78:04:81:31:03:89:E6:C4:7D:A2:9A:85:C3:33:37:41:6F`
-5. Cuando la app esté en Play, crear **otro** cliente Android con el SHA-1 de
-   "Firma de apps de Google Play" (Play Console → Integridad de la app).
-6. Publicar la pantalla de consentimiento (pasar de "Prueba" a "Producción").
+## Cuidar la firma
 
-## 4. Play Console
+- Copia `android/app/bazi-release.jks` fuera de esta computadora (memoria USB o gestor de contraseñas).
+- La contraseña está en `android/keystore.properties` (no se sube a git). Guárdala junto con la copia.
+  Sin las dos no puedes subir actualizaciones sin pedir a Google que restablezca la clave.
 
-1. Crear la app (o abrirla si ya existe con `com.bazi.astro`).
-2. Subir el `.aab` a **Prueba interna** primero.
-3. Productos → Productos de compra única: `donativo_5`, `donativo_10`, `donativo_20`, `donativo_50` (activarlos).
-4. Ficha: textos de `store-listing.txt`, imágenes de `play-listing/<idioma>/`, icono `ico 512.png`.
-5. Política de privacidad: la dirección de arriba.
-6. Seguridad de los datos: respuestas propuestas al final de `store-listing.txt` (revísalas).
-7. Contenido: sin anuncios, público 13+, categoría Estilo de vida.
-8. Si tu cuenta es personal y posterior a noviembre de 2023: **prueba cerrada con 12 personas durante 14 días**.
+## Revisar antes de publicar
 
-## Antes de publicar
-
-Busca "DragonShen" en el registro de marcas del IMPI (o de tu país).
+- En la ficha, "Declaración de recursos de IA" quedó sin marcar: decídela tú.
+- Clasificación en Brasil: 14 años (las demás, para todos o 3+).
+- El correo de contacto de la ficha es visible para el público.
+- Si vas a registrar la marca "DragonShen", pide una búsqueda formal (fonética y por clases).

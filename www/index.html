@@ -1207,7 +1207,7 @@
         .annual-score-ring::before { content:''; position:absolute; inset:6px; border-radius:50%; background:var(--card); border:1px solid var(--border); }
         .annual-score-number { position:relative; z-index:1; color:var(--score-color); font:850 17px/1 system-ui,sans-serif; letter-spacing:-.7px; }
         .annual-score-number span { font-size:12px; letter-spacing:0; }
-        .annual-score-name { margin-top:7px; color:var(--cream); font:750 11.5px/1.2 system-ui,sans-serif; letter-spacing:.45px; text-transform:uppercase; }
+        .annual-score-name { margin-top:7px; color:var(--cream); font:750 11.5px/1.2 system-ui,sans-serif; letter-spacing:0; text-transform:uppercase; hyphens:auto; overflow-wrap:anywhere; }
         .annual-reasons { margin-bottom:10px; padding:15px 13px; }
         .annual-reasons-kicker { color:var(--gold); font:700 11.5px/1.3 system-ui,sans-serif; letter-spacing:1.4px; text-transform:uppercase; }
         .annual-reasons-title { margin-top:5px; color:var(--cream); font-size:16px; font-weight:780; }
@@ -1220,9 +1220,9 @@
         .annual-reason-score { color:var(--reason-color); font:850 13.5px/1 system-ui,sans-serif; }
         .annual-reason-copy { margin-top:6px; color:var(--dim); font:13.5px/1.6 Georgia,serif; }
         .annual-reason-signal { margin-top:6px; color:var(--gold-lt); font:700 12px/1.45 system-ui,sans-serif; }
-        .annual-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:10px; }
+        .annual-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-bottom:10px; }
         .annual-summary-card { min-width:0; padding:11px 7px; border:1px solid var(--border); border-radius:12px; background:var(--card); text-align:center; }
-        .annual-summary-label { color:var(--dim); font:700 11.5px/1.25 system-ui,sans-serif; letter-spacing:.8px; text-transform:uppercase; }
+        .annual-summary-label { color:var(--dim); font:700 11.5px/1.25 system-ui,sans-serif; letter-spacing:.3px; text-transform:uppercase; hyphens:auto; overflow-wrap:anywhere; }
         .annual-summary-value { margin-top:5px; color:var(--cream); font:750 14px/1.25 system-ui,sans-serif; }
         .annual-filters { margin-bottom:10px; }
         .annual-chart-card { padding:13px 9px 10px; overflow:hidden; }
@@ -1816,7 +1816,7 @@
         <div class="card">
             <div class="sec-title" data-i18n="settings.about.sec">Acerca de</div>
             <div id="settingsAboutText" class="settings-about"><strong>DragonShen</strong><br>Una herramienta de astrología china para explorar los Cuatro Pilares del Destino, los cinco elementos, ciclos de fortuna y compatibilidad.</div>
-            <div class="settings-version" style="margin-top:14px;" id="settingsVersion">Versión 2.2.0 · compilación 39</div>
+            <div class="settings-version" style="margin-top:14px;" id="settingsVersion">Versión 2.2.0 · compilación 41</div>
             <button id="welcomeBtn" class="settings-danger" style="margin-top:14px;color:var(--dim);border-color:var(--border);" onclick="baziBienvenida()">Ver la bienvenida</button>
             <button id="privacyBtn" class="settings-danger" style="margin-top:14px;color:var(--dim);border-color:var(--border);" onclick="navPush('scr-privacy',t('privacy.title'))">Política de privacidad</button>
         </div>
@@ -5410,7 +5410,7 @@ async function _pdfPreloadImages(){
         const img=new Image();
         img.onload=()=>{_pdfImgCache.watermark=img;res();};
         img.onerror=()=>{_pdfImgCache.watermark=null;res();};
-        img.src='Marcadeagua.png?v=3';
+        img.src='Marcadeagua.png?v=4';
     });
 }
 function _pdfImg(n){ return _pdfImgCache[n]||null; }
@@ -7334,7 +7334,9 @@ function _updateSwitchBtn(screenId) {
     btn.style.display = show ? 'flex' : 'none';
     if (show) {
         const p = _profiles.find(x => x.id === _activeProfileId);
-        const name = p ? profileLabel(p) : '';
+        // Si ninguna persona guardada quedó marcada como activa, se usa el nombre de
+        // la carta que está en pantalla; antes el botón salía vacío, solo la flecha.
+        const name = p ? profileLabel(p) : ((_currentChart && _currentChart.name) || profileLabel(_profiles[0]));
         document.getElementById('barSwitchName').textContent = name.length > 10 ? name.slice(0, 10) + '…' : name;
     }
 }
