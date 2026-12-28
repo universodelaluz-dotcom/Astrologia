@@ -25,8 +25,9 @@ Versión 2.2.0 (código 41). Paquete: `com.bazi.astro`. Estado al 28 dic 2026.
 
 ## Te toca a ti, en este orden
 
-### 1. Declaración de comerciante (lo único que Google marca como bloqueo)
-Play Console → Resumen de publicación → "Ver 1 problema" → Completar declaración.
+### 1. Enviar a revisión (ya sin bloqueos)
+Declaración de comerciante guardada el 28 dic (aplica a esta app).
+Play Console → Resumen de publicación → "Enviar 20 cambios a revisión".
 
 ### 2. Probar en el teléfono
 - [ ] Compartir y Calificar
