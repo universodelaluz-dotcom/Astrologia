@@ -7,7 +7,7 @@ Versión 2.2.0 (código 41). Paquete: `com.bazi.astro`. Estado al 28 dic 2026.
 - **Prueba interna activa** con la versión 41. Único tester: tú (lista "DragonShen interna").
   Enlace para unirte e instalar (puede tardar hasta 1 hora en aparecer):
   https://play.google.com/apps/internaltest/4701574227885885108
-- **Prueba cerrada (Alpha)** armada y sin enviar: 178 países, lista "DragonShen interna" y versión 39.
+- **Prueba cerrada (Alpha)** armada y sin enviar: 178 países, lista "DragonShen interna" y versión 41.
 - Ficha en 6 idiomas con textos e imágenes, categoría Estilo de vida y correo de contacto.
 - Capturas de teléfono ordenadas del 1 al 6 en los seis idiomas (guardado, sin enviar a revisión).
 - Declaraciones de contenido y clasificación por edad.
@@ -19,7 +19,7 @@ Versión 2.2.0 (código 41). Paquete: `com.bazi.astro`. Estado al 28 dic 2026.
 
 - Revisión en navegador (28 dic): 40 pantallas en los seis idiomas abren sin errores. Se corrigió un
   desborde del Panorama anual en alemán: va en la versión 40 y posteriores, y en la web.
-- La Prueba cerrada (Alpha) armada sigue con la versión 39: cambia a la 41 antes de enviarla.
+- La Prueba cerrada (Alpha) ya tiene la versión 41, guardada y sin enviar a revisión.
 - Antes de instalar desde Play en tu teléfono: la app que tienes se instaló por APK con otra firma, así que
   hay que desinstalarla. **Primero exporta "Mis personas"** (Ajustes → Exportar) o se pierden.
 
