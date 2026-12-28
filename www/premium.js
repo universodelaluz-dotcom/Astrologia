@@ -22,7 +22,50 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   var state = { premium: false, ready: false };
-  function T(es, en) { return (typeof _lang !== 'undefined' && _lang === 'en') ? en : es; }
+  // Pantalla de pago en PT, FR, DE e IT (clave: el texto en inglés).
+  var TR = {
+    "← Back to purchase": {pt:"← Voltar à compra", fr:"← Retour à l’achat", de:"← Zurück zum Kauf", it:"← Torna all’acquisto"},
+    "6-digit code": {pt:"Código de 6 dígitos", fr:"Code à 6 chiffres", de:"6-stelliger Code", it:"Codice di 6 cifre"},
+    "you@email.com": {pt:"voce@email.com", fr:"vous@email.com", de:"du@email.com", it:"tu@email.com"},
+    "Checking…": {pt:"Verificando…", fr:"Vérification…", de:"Wird geprüft…", it:"Verifica in corso…"},
+    "RESTORE": {pt:"RESTAURAR", fr:"RESTAURER", de:"WIEDERHERSTELLEN", it:"RIPRISTINA"},
+    "Restore purchase": {pt:"Restaurar compra", fr:"Restaurer l’achat", de:"Kauf wiederherstellen", it:"Ripristina acquisto"},
+    "Enter the PayPal email you used to buy the full app. We will send you a code.": {pt:"Informe o e-mail do PayPal usado na compra do app completo. Enviaremos um código.", fr:"Saisissez l’e-mail PayPal utilisé pour acheter l’application complète. Nous vous enverrons un code.", de:"Gib die PayPal-E-Mail ein, mit der du die Vollversion gekauft hast. Wir senden dir einen Code.", it:"Inserisci l’e-mail PayPal usata per acquistare l’app completa. Ti invieremo un codice."},
+    "SEND CODE": {pt:"ENVIAR CÓDIGO", fr:"ENVOYER LE CODE", de:"CODE SENDEN", it:"INVIA CODICE"},
+    "🔒 Payment is processed by PayPal. You do not create an account with us.": {pt:"🔒 O pagamento é processado pelo PayPal. Você não cria conta conosco.", fr:"🔒 Le paiement est traité par PayPal. Vous ne créez aucun compte chez nous.", de:"🔒 Die Zahlung läuft über PayPal. Du legst bei uns kein Konto an.", it:"🔒 Il pagamento è gestito da PayPal. Non crei alcun account con noi."},
+    "Already bought the app? Restore": {pt:"Já comprou o app? Restaurar", fr:"Déjà acheté ? Restaurer", de:"Schon gekauft? Wiederherstellen", it:"Hai già comprato l’app? Ripristina"},
+    "PDF CHART": {pt:"MAPA EM PDF", fr:"THÈME EN PDF", de:"CHART ALS PDF", it:"CARTA IN PDF"},
+    "Your complete BaZi chart": {pt:"Seu mapa BaZi completo", fr:"Votre thème BaZi complet", de:"Dein vollständiges BaZi-Chart", it:"La tua carta BaZi completa"},
+    "A complete document with ALL the data for this chart: pillars, elements, ten gods, talents, luck cycles, stars and more.": {pt:"Documento completo com TODOS os dados deste mapa: pilares, elementos, dez deuses, talentos, ciclos de sorte, estrelas e mais.", fr:"Un document complet avec TOUTES les données de ce thème : piliers, éléments, dix dieux, talents, cycles de chance, étoiles et plus.", de:"Ein vollständiges Dokument mit ALLEN Daten dieses Charts: Säulen, Elemente, Zehn Götter, Talente, Glückszyklen, Sterne und mehr.", it:"Un documento completo con TUTTI i dati di questa carta: pilastri, elementi, dieci dei, talenti, cicli di fortuna, stelle e altro."},
+    "Every section of this chart": {pt:"Todas as seções deste mapa", fr:"Toutes les sections de ce thème", de:"Alle Abschnitte dieses Charts", it:"Tutte le sezioni di questa carta"},
+    "Ready to print or share": {pt:"Pronto para imprimir ou compartilhar", fr:"Prêt à imprimer ou partager", de:"Fertig zum Drucken oder Teilen", it:"Pronto da stampare o condividere"},
+    "Instant download after payment": {pt:"Download imediato após o pagamento", fr:"Téléchargement immédiat après paiement", de:"Sofortiger Download nach Zahlung", it:"Download immediato dopo il pagamento"},
+    "Unlock the whole app": {pt:"Desbloqueie o app inteiro", fr:"Débloquez toute l’application", de:"Die ganze App freischalten", it:"Sblocca tutta l’app"},
+    "One payment, lifetime access to every DragonShen feature.": {pt:"Um único pagamento, acesso vitalício a todas as funções do DragonShen.", fr:"Un seul paiement, accès à vie à toutes les fonctions de DragonShen.", de:"Einmal zahlen, lebenslanger Zugriff auf alle Funktionen von DragonShen.", it:"Un solo pagamento, accesso a vita a tutte le funzioni di DragonShen."},
+    "Energy calendar and yearly overview": {pt:"Calendário de energias e panorama anual", fr:"Calendrier des énergies et aperçu annuel", de:"Energiekalender und Jahresüberblick", it:"Calendario delle energie e panoramica annuale"},
+    "Sign, elements, ten gods and talents": {pt:"Signo, elementos, dez deuses e talentos", fr:"Signe, éléments, dix dieux et talents", de:"Zeichen, Elemente, Zehn Götter und Talente", it:"Segno, elementi, dieci dei e talenti"},
+    "Luck cycles, stars and compatibility": {pt:"Ciclos de sorte, estrelas e compatibilidade", fr:"Cycles de chance, étoiles et compatibilité", de:"Glückszyklen, Sterne und Kompatibilität", it:"Cicli di fortuna, stelle e compatibilità"},
+    "PDF of all your charts included": {pt:"PDF de todos os seus mapas incluído", fr:"PDF de tous vos thèmes inclus", de:"PDF aller deiner Charts inklusive", it:"PDF di tutte le tue carte incluso"},
+    "The payment could not be confirmed.": {pt:"Não foi possível confirmar o pagamento.", fr:"Impossible de confirmer le paiement.", de:"Die Zahlung konnte nicht bestätigt werden.", it:"Impossibile confermare il pagamento."},
+    "Something went wrong while confirming the payment.": {pt:"Algo deu errado ao confirmar o pagamento.", fr:"Une erreur est survenue lors de la confirmation du paiement.", de:"Beim Bestätigen der Zahlung ist etwas schiefgelaufen.", it:"Qualcosa è andato storto nella conferma del pagamento."},
+    "Premium activated! Everything unlocked ✦": {pt:"Premium ativado! Tudo desbloqueado ✦", fr:"Premium activé ! Tout est débloqué ✦", de:"Premium aktiviert! Alles freigeschaltet ✦", it:"Premium attivato! Tutto sbloccato ✦"},
+    "Network error while confirming the payment.": {pt:"Erro de rede ao confirmar o pagamento.", fr:"Erreur réseau lors de la confirmation du paiement.", de:"Netzwerkfehler beim Bestätigen der Zahlung.", it:"Errore di rete nella conferma del pagamento."},
+    "PayPal could not load. Check your connection and try again.": {pt:"Não foi possível carregar o PayPal. Verifique a conexão e tente novamente.", fr:"PayPal n’a pas pu se charger. Vérifiez la connexion et réessayez.", de:"PayPal konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.", it:"Impossibile caricare PayPal. Controlla la connessione e riprova."},
+    "Enter a valid email.": {pt:"Informe um e-mail válido.", fr:"Saisissez un e-mail valide.", de:"Gib eine gültige E-Mail ein.", it:"Inserisci un’e-mail valida."},
+    "VERIFY AND RESTORE": {pt:"VERIFICAR E RESTAURAR", fr:"VÉRIFIER ET RESTAURER", de:"PRÜFEN UND WIEDERHERSTELLEN", it:"VERIFICA E RIPRISTINA"},
+    "Wait a minute before asking for another code.": {pt:"Aguarde um minuto antes de pedir outro código.", fr:"Attendez une minute avant de demander un autre code.", de:"Warte eine Minute, bevor du einen neuen Code anforderst.", it:"Attendi un minuto prima di chiedere un altro codice."},
+    "The code could not be sent. Try again.": {pt:"Não foi possível enviar o código. Tente novamente.", fr:"Impossible d’envoyer le code. Réessayez.", de:"Der Code konnte nicht gesendet werden. Versuche es erneut.", it:"Impossibile inviare il codice. Riprova."},
+    "Something went wrong. Try again.": {pt:"Algo deu errado. Tente novamente.", fr:"Une erreur est survenue. Réessayez.", de:"Etwas ist schiefgelaufen. Versuche es erneut.", it:"Qualcosa è andato storto. Riprova."},
+    "Enter the 6-digit code.": {pt:"Informe o código de 6 dígitos.", fr:"Saisissez le code à 6 chiffres.", de:"Gib den 6-stelligen Code ein.", it:"Inserisci il codice di 6 cifre."},
+    "Purchase restored! Everything unlocked ✦": {pt:"Compra restaurada! Tudo desbloqueado ✦", fr:"Achat restauré ! Tout est débloqué ✦", de:"Kauf wiederhergestellt! Alles freigeschaltet ✦", it:"Acquisto ripristinato! Tutto sbloccato ✦"},
+    "Too many attempts. Request a new code.": {pt:"Muitas tentativas. Peça um novo código.", fr:"Trop de tentatives. Demandez un nouveau code.", de:"Zu viele Versuche. Fordere einen neuen Code an.", it:"Troppi tentativi. Richiedi un nuovo codice."},
+    "Wrong or expired code, or that email has no purchase.": {pt:"Código incorreto ou vencido, ou esse e-mail não tem compra.", fr:"Code erroné ou expiré, ou aucun achat pour cet e-mail.", de:"Falscher oder abgelaufener Code, oder kein Kauf mit dieser E-Mail.", it:"Codice errato o scaduto, o nessun acquisto con questa e-mail."}
+  };
+  function T(es, en) {
+    var l = (typeof _lang !== 'undefined') ? _lang : 'es';
+    if (l === 'es') return es;
+    return (TR[en] && TR[en][l]) || en;
+  }
 
   // ---- Estado / almacenamiento -------------------------------------------
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -224,7 +267,7 @@
     } else {
       $('bpm-kicker').textContent = 'PREMIUM · LIBRE';
       $('bpm-title').textContent = T('Desbloquea toda la app', 'Unlock the whole app');
-      $('bpm-sub').textContent = T('Un solo pago, acceso de por vida a todas las funciones de Tu Carta BaZi.', 'One payment, lifetime access to every Tu Carta BaZi feature.');
+      $('bpm-sub').textContent = T('Un solo pago, acceso de por vida a todas las funciones de DragonShen.', 'One payment, lifetime access to every DragonShen feature.');
       $('bpm-price').textContent = PRICE_FULL;
       $('bpm-feats').innerHTML = feat(T('Calendario de energías y panorama anual', 'Energy calendar and yearly overview')) +
         feat(T('Signo, elementos, diez dioses y talentos', 'Sign, elements, ten gods and talents')) +
@@ -437,6 +480,8 @@
   function boot() {
     injectStylesAndModal();
     hideNativeOnlyOnWeb();
+    // Google Play no admite ofrecer aquí un cobro ajeno: en Android la tarjeta no existe.
+    if (isNative && $('premiumSettingsCard')) $('premiumSettingsCard').style.setProperty('display', 'none', 'important');
     installGates();
     refreshStatus();
     // Reaplica candados tras render de la app (perfiles/resultados que crean tiles).

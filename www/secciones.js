@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var EN = function () { return (typeof _lang !== 'undefined' && _lang === 'en'); };
+  var EN = function () { return (typeof _lang !== 'undefined' && _lang !== 'es'); };
   var $ = function (id) { return document.getElementById(id); };
   function IB(k) { return (typeof ib === 'function') ? ib(k) : ''; }
 
@@ -220,7 +220,7 @@
       var n = lista ? lista.querySelectorAll('.nav-cell').length : 0;
       if (!n) return '';
       return '<div class="gr-card" onclick="baziOpenGrupo(\'' + g.id + '\')">' +
-        '<div class="gr-ic">' + g.icon + '</div>' +
+        '<div class="gr-ic">' + (window.baziIconoArea ? baziIconoArea(g.id) : g.icon) + '</div>' +
         '<div class="gr-cn">' + g.cn + '</div>' +
         '<div class="gr-n">' + (en ? g.en : g.es) + '</div>' +
         '<div class="gr-s">' + (en ? g.sEn : g.sEs) + '</div>' +
@@ -233,7 +233,7 @@
     var en = EN();
     GRUPOS.forEach(function (g) {
       var h = $('grHead-' + g.id); if (!h) return;
-      h.innerHTML = '<div class="gr-h-ic">' + g.icon + '</div>' +
+      h.innerHTML = '<div class="gr-h-ic">' + (window.baziIconoArea ? baziIconoArea(g.id) : g.icon) + '</div>' +
         '<div class="gr-h-n">' + (en ? g.en : g.es) + ' <span>' + g.cn + '</span></div>' +
         '<div class="gr-h-s">' + (en ? g.sEn : g.sEs) + '</div>';
     });

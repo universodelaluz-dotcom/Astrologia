@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   const { orderId } = req.body || {};
   const productId = (req.body?.product === 'pdf') ? 'pdf' : 'full';
   const product = getProduct(productId);
-  if (!orderId || !product) {
+  if (!/^[A-Z0-9]{8,40}$/i.test(String(orderId || '')) || !product) {
     return res.status(400).json({ error: 'invalid_params' });
   }
 

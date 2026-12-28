@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  var EN = function () { return (typeof _lang !== 'undefined' && _lang === 'en'); };
+  var EN = function () { return (typeof _lang !== 'undefined' && _lang !== 'es'); };
   var $ = function (id) { return document.getElementById(id); };
   function IB(k) { return (typeof ib === 'function') ? ib(k) : ''; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
@@ -283,8 +283,89 @@
 
   window.baziDicSearch = function (v) { _q = v || ''; renderList(); };
   window.baziDicCat = function (c) { _cat = c; _q = ''; render(); };
-  window.baziDicToggle = function (k) { _open[k] = !_open[k]; renderList(); };
+  window.baziDicToggle = function (k) { if (_voz === k && _open[k]) callar(); _open[k] = !_open[k]; renderList(); };
   window.baziDicClear = function () { _q = ''; var i = $('dicInput'); if (i) i.value = ''; renderList(); };
+
+  // ── Voz: lee el término tal como está en pantalla (ya traducido) ──────
+  var _voz = null, _vozN = 0;
+  var IDIOMA_VOZ = { es: 'es-US', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR', de: 'de-DE', it: 'it-IT' };
+  var SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var BOCINA = SVG + '<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>';
+  var PARAR = SVG + '<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>';
+  var CHINO = /[\u3400-\u9fff]+/g;
+  function nativa() { var c = window.Capacitor; return c && c.isNativePlatform && c.isNativePlatform() ? c.Plugins.Voz : null; }
+
+  // Trozos cortos: la voz del navegador se corta con textos largos.
+  function trozos(texto, idioma) {
+    var out = [], acum = '';
+    (texto.match(/[^.!?;:]+[.!?;:]*\s*/g) || []).forEach(function (f) {
+      if (acum && (acum + f).length > 220) { out.push({ texto: acum, idioma: idioma }); acum = ''; }
+      acum += f;
+    });
+    if (acum.trim()) out.push({ texto: acum, idioma: idioma });
+    return out;
+  }
+  function sinChino(s) {
+    return String(s || '').replace(CHINO, '').replace(/[(（]\s*[)）]/g, '').replace(/\s*\n+\s*/g, '. ')
+      .replace(/([.!?:;,])\s*\./g, '$1').replace(/\s+/g, ' ').trim();
+  }
+  function decir(partes) {
+    var V = nativa();
+    if (V) return V.hablar({ partes: partes });
+    var S = window.speechSynthesis;
+    if (!S) return Promise.reject(new Error('sin-voz'));
+    S.cancel();
+    return new Promise(function (ok, mal) {
+      partes.forEach(function (p, i) {
+        var u = new SpeechSynthesisUtterance(p.texto); u.lang = p.idioma;
+        if (i === partes.length - 1) { u.onend = ok; u.onerror = mal; }
+        S.speak(u);
+      });
+    });
+  }
+  function callar() {
+    if (!_voz) return;
+    _voz = null; _vozN++;
+    var V = nativa();
+    if (V) V.callar(); else if (window.speechSynthesis) window.speechSynthesis.cancel();
+    renderList();
+  }
+  window.baziDicCallar = callar;
+
+  var _vigia = null;
+  function vigilar() {
+    var p = $('scr-diccionario'); if (!p || _vigia) return;
+    _vigia = new MutationObserver(function () { if (!p.classList.contains('active')) callar(); });
+    _vigia.observe(p, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  window.baziDicHablar = function (k) {
+    if (_voz === k) { callar(); return; }
+    callar();
+    _voz = k; _open[k] = true; renderList();
+    var n = ++_vozN;
+    // Un respiro para que el traductor cambie el texto recién pintado.
+    setTimeout(function () {
+      if (n !== _vozN) return;
+      var item = null;
+      document.querySelectorAll('#dicList .dic-item').forEach(function (el) { if (el.getAttribute('data-k') === k) item = el; });
+      if (!item) { _voz = null; return; }
+      var idioma = IDIOMA_VOZ[typeof _lang !== 'undefined' ? _lang : 'es'] || 'en-US';
+      var titulo = item.querySelector('.dic-t').textContent;
+      var cuerpo = item.querySelector('.dic-body');
+      var partes = trozos(sinChino(titulo) + '.', idioma);
+      var zh = titulo.match(CHINO);
+      if (zh) partes.push({ texto: zh.join('，'), idioma: 'zh-CN' });
+      partes = partes.concat(trozos(sinChino(cuerpo ? cuerpo.innerText : ''), idioma));
+      decir(partes).then(function () {
+        if (n === _vozN) { _voz = null; renderList(); }
+      }, function () {
+        if (n !== _vozN) return;
+        _voz = null; renderList();
+        if (typeof showToast === 'function') showToast(EN() ? 'This phone has no voice installed for this language.' : 'El teléfono no tiene voz instalada para este idioma.');
+      });
+    }, 250);
+  };
 
   function matches(e, q) {
     if (!q) return true;
@@ -319,9 +400,10 @@
     box.innerHTML = list.map(function (e) {
       var op = forceOpen || _open[e.key];
       var c = CAT[e.cat] || CAT.app;
-      return '<div class="dic-item' + (op ? ' open' : '') + '">' +
+      return '<div class="dic-item' + (op ? ' open' : '') + '" data-k="' + esc(e.key) + '">' +
         '<div class="dic-head" onclick="baziDicToggle(\'' + e.key.replace(/'/g, "\\'") + '\')">' +
         '<div class="dic-t">' + e.title + '</div>' +
+        '<button type="button" class="dic-voz' + (_voz === e.key ? ' on' : '') + '" aria-label="' + (en ? 'Listen' : 'Escuchar') + '" onclick="event.stopPropagation();baziDicHablar(\'' + e.key.replace(/'/g, "\\'") + '\')">' + (_voz === e.key ? PARAR : BOCINA) + '</button>' +
         '<span class="dic-cat">' + c.icon + '</span>' +
         '<span class="dic-arrow">' + (op ? '−' : '+') + '</span></div>' +
         (op ? '<div class="dic-body">' + e.body + '</div>' : '') +
@@ -365,7 +447,7 @@
   //  INYECCIÓN
   // ═══════════════════════════════════════════════════════════════════
 
-  window.baziOpenDiccionario = function () { render(); navPush('scr-diccionario', EN() ? 'Dictionary' : 'Diccionario'); };
+  window.baziOpenDiccionario = function () { render(); vigilar(); navPush('scr-diccionario', EN() ? 'Dictionary' : 'Diccionario'); };
 
   var CELL = { fn: 'baziOpenDiccionario', icon: '📖', bg: 'rgba(91,204,138,.13)', info: 'diccionario',
     es: 'Diccionario', en: 'Dictionary',
@@ -388,6 +470,8 @@
     '.dic-head{display:flex;align-items:center;gap:9px;padding:12px 13px;cursor:pointer;}',
     '.dic-t{flex:1;min-width:0;font-size:15.2px;line-height:1.35;color:var(--cream);font-weight:700;}',
     '.dic-cat{flex:0 0 auto;font-size:14px;opacity:.65;}',
+      '.dic-voz{flex:0 0 auto;width:38px;height:38px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--border);border-radius:9px;background:var(--soft-bg);color:var(--gold);cursor:pointer;}',
+      '.dic-voz.on{background:var(--gold);color:var(--bg);border-color:var(--gold);}',
     '.dic-arrow{flex:0 0 auto;font-size:19px;color:var(--gold);line-height:1;width:14px;text-align:center;}',
     '.dic-body{padding:0 13px 13px;font-size:14.6px;line-height:1.62;color:var(--cream);opacity:.9;}',
     '.dic-body strong{color:var(--gold);}',

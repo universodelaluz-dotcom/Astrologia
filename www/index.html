@@ -4,14 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" id="themeColor" content="#150a2e">
-    <title>Tu Carta BaZi</title>
+    <title>DragonShen</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="/iconos/icon-192.png">
     <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Tu Carta BaZi">
+    <meta name="apple-mobile-web-app-title" content="DragonShen">
+    <script src="/idiomas/pt.js"></script>
+    <script src="/idiomas/fr.js"></script>
+    <script src="/idiomas/de.js"></script>
+    <script src="/idiomas/it.js"></script>
+    <script src="/traductor.js"></script>
     <script defer src="/brujula.js"></script>
     <script defer src="/infocards.js"></script>
     <script defer src="/lunar.js"></script>
@@ -37,6 +42,8 @@
     <!-- Al final de los módulos: agrupa en áreas los tiles que todos añadieron. -->
     <script defer src="/secciones.js"></script>
     <script defer src="/sync.js"></script>
+    <script defer src="/apoyo.js"></script>
+    <script defer src="/portada.js"></script>
     <script defer src="/medir.js"></script>
     <script defer src="/premium.js"></script>
     <!-- Al final: su hoja de estilo tiene que ganarle a la de los módulos. -->
@@ -920,6 +927,9 @@
             letter-spacing: .7px; text-transform: uppercase; cursor: pointer;
         }
         .settings-choice.active { background: var(--red); color: #fff; font-weight: 700; }
+        /* Siete opciones de idioma no caben junto al texto: van debajo, en rejilla. */
+        .settings-row.settings-row-lang { flex-direction: column; align-items: stretch; }
+        .settings-row-lang .settings-segment { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; border-radius: 16px; }
         .settings-about { color: var(--dim); font: 14.5px/1.75 Georgia, serif; }
         .settings-toggle { position:relative; width:46px; height:26px; flex-shrink:0; }
         .settings-toggle input { opacity:0; width:0; height:0; position:absolute; }
@@ -1451,6 +1461,8 @@
         .privacy-h { color:var(--gold); font:700 14px/1 'Cinzel',serif; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
         .privacy-p { font:14.5px/1.75 Georgia,serif; color:var(--dim); }
     </style>
+    <link rel="stylesheet" href="/estilo.css">
+    <link rel="stylesheet" href="/portada.css">
 </head>
 <body>
 
@@ -1460,7 +1472,7 @@
         <svg width="8" height="14" viewBox="0 0 8 14" fill="none"><path d="M7 1L1 7L7 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span id="barBackLabel">Volver</span>
     </button>
-    <div class="bar-title" id="barTitle">Tu Carta BaZi</div>
+    <div class="bar-title" id="barTitle">DragonShen</div>
     <button class="bar-home" id="barHome" onclick="returnHome()" aria-label="Nueva carta" style="display:none;">
         <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M7 1L1 7L7 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span id="barHomeLabel">Nueva carta</span>
@@ -1471,7 +1483,7 @@
     </button>
 </header>
 <div id="updateBanner">
-    <div class="update-text"><strong>Nueva versión disponible</strong>Toca para actualizar y disfrutar las mejoras.</div>
+    <div class="update-text"><strong>Nueva versión disponible</strong><span data-i18n="update.sub">Toca para actualizar y disfrutar las mejoras.</span></div>
     <button class="update-btn" onclick="openUpdate()">Actualizar</button>
     <button class="update-dismiss" onclick="dismissUpdate()" aria-label="Cerrar">✕</button>
 </div>
@@ -1483,7 +1495,7 @@
     <div class="screen root active" id="scr-home">
         <div class="home-hero">
             <div class="home-logo-frame">
-                <img class="home-logo" src="Logo/Portada.png" alt="Tu Carta BaZi · Zodiaco chino">
+                <img class="home-logo" src="Logo/Portada.png" alt="DragonShen · Zodiaco chino">
             </div>
             <div class="home-sub" data-i18n="home.sub">Cuatro Pilares del Destino</div>
         </div>
@@ -1533,11 +1545,11 @@
             <div class="form-time">
                 <div class="fg">
                     <label>Hora</label>
-                    <button class="sel-btn ph" id="bhourBtn" onclick="openPicker('bhour')">— — — —</button>
+                    <button class="sel-btn ph" id="bhourBtn" onclick="openPicker('bhour')">Elegir</button>
                 </div>
                 <div class="fg">
                     <label>Minutos</label>
-                    <button class="sel-btn ph" id="bminBtn" onclick="openPicker('bmin')">— — — —</button>
+                    <button class="sel-btn ph" id="bminBtn" onclick="openPicker('bmin')">Elegir</button>
                 </div>
             </div>
             <div class="gender-row">
@@ -1659,7 +1671,7 @@
                 <div class="nav-cell-icon" style="background:rgba(120,180,240,.12);"><img class="nav-cell-icon-img" src="iconos/icono-compatibilidad.png" alt=""></div>
                 <div class="nav-cell-text">
                     <div class="nav-cell-title" id="comparativaNavTitle">Comparativa <button class="info-btn" onclick="event.stopPropagation();showInfo('comparativa')" aria-label="Más información">?</button></div>
-                    <div class="nav-cell-sub" id="comparativaNavSub">¿En qué te pareces a otra persona?</div>
+                    <div class="nav-cell-sub" id="comparativaNavSub" data-i18n="res.comparison.sub">¿En qué te pareces a otra persona?</div>
                 </div>
                 <div class="nav-cell-arrow">›</div>
             </div>
@@ -1765,16 +1777,11 @@
 
         <div class="card settings-group">
             <div class="settings-group-title" data-i18n="settings.lang.group">Idioma · Language</div>
-            <div class="settings-row">
+            <div class="settings-row settings-row-lang">
                 <div class="settings-copy">
-                    <div class="settings-label" data-i18n="settings.lang.label">Idioma / Language</div>
                     <div class="settings-help" data-i18n="settings.lang.help">Detectado por el teléfono o elige manualmente.</div>
                 </div>
-                <div class="settings-segment" role="group">
-                    <button class="settings-choice" data-lang-choice="auto" onclick="setLang('auto')">Auto</button>
-                    <button class="settings-choice" data-lang-choice="es" onclick="setLang('es')">ES</button>
-                    <button class="settings-choice" data-lang-choice="en" onclick="setLang('en')">EN</button>
-                </div>
+                <div class="idi-caja" id="idiCaja" role="radiogroup"></div>
             </div>
         </div>
 
@@ -1801,15 +1808,16 @@
 
         <div class="card" id="premiumSettingsCard">
             <div class="sec-title">Premium</div>
-            <div class="settings-about" id="premiumSettingsText">Desbloquea todas las funciones de la app con un solo pago de por vida, o compra el PDF completo de una carta.</div>
-            <button class="settings-choice" style="margin-top:14px;width:100%;padding:12px;border-color:var(--gold);color:var(--gold);" onclick="baziOpenBuy && baziOpenBuy()">✦ Desbloquear todo · $149 USD</button>
-            <button class="settings-danger" style="margin-top:10px;color:var(--dim);border-color:var(--border);" onclick="baziOpenRestore && baziOpenRestore()">Restaurar compra</button>
+            <div class="settings-about" id="premiumSettingsText" data-i18n="premium.text">Desbloquea todas las funciones de la app con un solo pago de por vida, o compra el PDF completo de una carta.</div>
+            <button class="settings-choice" style="margin-top:14px;width:100%;padding:12px;border-color:var(--gold);color:var(--gold);" data-i18n="premium.unlock" onclick="baziOpenBuy && baziOpenBuy()">✦ Desbloquear todo · $149 USD</button>
+            <button class="settings-danger" style="margin-top:10px;color:var(--dim);border-color:var(--border);" data-i18n="premium.restore" onclick="baziOpenRestore && baziOpenRestore()">Restaurar compra</button>
         </div>
 
         <div class="card">
             <div class="sec-title" data-i18n="settings.about.sec">Acerca de</div>
-            <div id="settingsAboutText" class="settings-about"><strong>Tu Carta BaZi</strong><br>Una herramienta de astrología china para explorar los Cuatro Pilares del Destino, los cinco elementos, ciclos de fortuna y compatibilidad.</div>
-            <div class="settings-version" style="margin-top:14px;" data-i18n="settings.version">VERSIÓN 2.1.5</div>
+            <div id="settingsAboutText" class="settings-about"><strong>DragonShen</strong><br>Una herramienta de astrología china para explorar los Cuatro Pilares del Destino, los cinco elementos, ciclos de fortuna y compatibilidad.</div>
+            <div class="settings-version" style="margin-top:14px;" id="settingsVersion">Versión 2.2.0 · compilación 39</div>
+            <button id="welcomeBtn" class="settings-danger" style="margin-top:14px;color:var(--dim);border-color:var(--border);" onclick="baziBienvenida()">Ver la bienvenida</button>
             <button id="privacyBtn" class="settings-danger" style="margin-top:14px;color:var(--dim);border-color:var(--border);" onclick="navPush('scr-privacy',t('privacy.title'))">Política de privacidad</button>
         </div>
     </div>
@@ -1887,10 +1895,10 @@
             </div>
             <div class="form-time">
                 <div class="fg"><label>Hora</label>
-                    <button class="sel-btn ph" id="b2hourBtn" onclick="openPicker('b2hour')">— — — —</button>
+                    <button class="sel-btn ph" id="b2hourBtn" onclick="openPicker('b2hour')">--</button>
                 </div>
                 <div class="fg"><label>Minutos</label>
-                    <button class="sel-btn ph" id="b2minBtn" onclick="openPicker('b2min')">— — — —</button>
+                    <button class="sel-btn ph" id="b2minBtn" onclick="openPicker('b2min')">--</button>
                 </div>
             </div>
             <button class="btn" onclick="calcCompatibility()">✦ &nbsp;Calcular Compatibilidad&nbsp; ✦</button>
@@ -1933,10 +1941,10 @@
             </div>
             <div class="form-time">
                 <div class="fg"><label>Hora</label>
-                    <button class="sel-btn ph" id="c2hourBtn" onclick="comparativaManualEdit();openPicker('c2hour')">— — — —</button>
+                    <button class="sel-btn ph" id="c2hourBtn" onclick="comparativaManualEdit();openPicker('c2hour')">--</button>
                 </div>
                 <div class="fg"><label>Minutos</label>
-                    <button class="sel-btn ph" id="c2minBtn" onclick="comparativaManualEdit();openPicker('c2min')">— — — —</button>
+                    <button class="sel-btn ph" id="c2minBtn" onclick="comparativaManualEdit();openPicker('c2min')">--</button>
                 </div>
             </div>
             <button class="btn" onclick="calcComparativa()">✦ &nbsp;Comparar&nbsp; ✦</button>
@@ -1952,11 +1960,11 @@
         <div class="card">
             <div class="privacy-block">
                 <div class="privacy-h" data-i18n-html="privacy.saved.h">Qué información guardamos</div>
-                <div class="privacy-p" data-i18n-html="privacy.saved.p">Tu Carta BaZi usa los datos que tú introduces: nombre, fecha de nacimiento, hora, género, ciudad y país. Se guardan <strong>en tu dispositivo</strong>. Solo en la versión web, y solo si compraste y activas el respaldo, se guarda una copia de tus personas en nuestro servidor, ligada a tu correo de compra.</div>
+                <div class="privacy-p" data-i18n-html="privacy.saved.p">DragonShen usa los datos que tú introduces: nombre, fecha de nacimiento, hora, género, ciudad y país. Se guardan <strong>en tu dispositivo</strong>. Solo en la versión web, y solo si compraste y activas el respaldo, se guarda una copia de tus personas en nuestro servidor, ligada a tu correo de compra.</div>
             </div>
             <div class="privacy-block">
                 <div class="privacy-h" data-i18n-html="privacy.where.h">Dónde se guardan tus datos</div>
-                <div class="privacy-p" data-i18n-html="privacy.where.p">Los datos viven en el almacenamiento local del dispositivo (localStorage); si desinstalas la aplicación o borras los datos del navegador, se eliminan. El respaldo en la nube se puede apagar en Ajustes. Para borrar una copia ya guardada, escríbenos.</div>
+                <div class="privacy-p" data-i18n-html="privacy.where.p">Los datos viven en el almacenamiento local del dispositivo (localStorage); si desinstalas la aplicación o borras los datos del navegador, se eliminan. El respaldo en la nube se puede apagar en Ajustes. Para borrar una copia ya guardada, escríbenos. En Android puedes además conectar tu Google Drive: la app guarda ahí, en tu propia cuenta, una copia de tus personas; nosotros no la vemos.</div>
             </div>
             <div class="privacy-block">
                 <div class="privacy-h" data-i18n-html="privacy.external.h">Servicios externos opcionales</div>
@@ -2138,7 +2146,7 @@ const ELEMENT_ADVICE_EN = {
         high:{badge:'Abundant',signal:'Tendency toward over-analysis, anticipatory anxiety, or difficulty moving from reflection to action. Water without banks overflows.',tips:['Activate physical movement: run, dance, train — whatever lights internal heat (Fire energy)','Get sun regularly: light activates and gives energy to act','Commit to concrete actions before analyzing further','Expand your social life: connection breaks self-absorption','Use red, orange, or warm tones in your environment','Practice "do it now": action first, adjustment later']}
     }
 };
-function _ea(){ return _lang==='en'?ELEMENT_ADVICE_EN:ELEMENT_ADVICE; }
+function _ea(){ return _lang!=='es'?ELEMENT_ADVICE_EN:ELEMENT_ADVICE; }
 
 function buildElementGuide(counts) {
     const ELS = ['Madera','Fuego','Tierra','Metal','Agua'];
@@ -2251,7 +2259,7 @@ const MASTER_INFO_EN = [
     ['The Ocean (壬)','Like the vast ocean — you are deep, ambitious, and full of resources. Boundless strategic vision.','Depth · Strategy · Ambition'],
     ['Gentle Rain (癸)','Like gentle rain — you arrive with calm and nurture silently. Intuitive and deeply empathetic.','Intuition · Empathy · Wisdom']
 ];
-function _mi(){ return _lang==='en'?MASTER_INFO_EN:MASTER_INFO; }
+function _mi(){ return _lang!=='es'?MASTER_INFO_EN:MASTER_INFO; }
 
 // ═══════════════════════════════════════════════════════
 //  PERFILES LOCALES
@@ -2355,21 +2363,19 @@ function renderProfiles() {
         const dp = {si:di%10,bi:di%12};
         const date = p.yearOnly ? `${p.y} · ${t('profile.year-only')}` : `${p.d}/${p.m}/${p.y}`;
         const place=[p.city,p.country].filter(Boolean).join(', ');
-        return `<div class="profile-card${p.id===_activeProfileId?' active':''}">
-            <div class="profile-card-top">
-                <div class="profile-summary">
-                    <div class="profile-avatar"><img src="assets/${BRANCH_IMG[yp.bi]}.png" alt=""></div>
-                    <div style="min-width:0;">
-                        <div class="profile-name">${safeText(profileLabel(p))}${p.id===_activeProfileId?` · ${t('profile.active')}`:''}</div>
-                        <div class="profile-meta">${safeText(relationName(p.relation||'Otro'))} · ${date}${place?`<br>${safeText(place)}`:''}<br>${animalName(BRANCH_ANIMAL[yp.bi])} · ${elementName(STEM_EL[yp.si])} · ${t('profile.master')} ${elementName(STEM_EL[dp.si])}</div>
-                    </div>
-                </div>
-            </div>
-            <div class="profile-actions">
-                <button class="small-btn primary" onclick="loadProfile('${p.id}')">${t('profile.open')}</button>
-                <button class="small-btn" onclick="editProfile('${p.id}')">${t('profile.edit')}</button>
-                <button class="small-btn danger" aria-label="${t('profile.delete-label')} ${safeText(profileLabel(p))}" onclick="deleteProfile('${p.id}')">✕</button>
-            </div>
+        const act = p.id===_activeProfileId;
+        const ico = (n,sz) => window.baziIcono ? window.baziIcono(n,sz) : '';
+        return `<div class="pr-row${act?' active':''}">
+            <button type="button" class="pr-main" onclick="loadProfile('${p.id}')">
+                <span class="pr-face"><img src="assets/${BRANCH_IMG[yp.bi]}.png" alt="">${act?`<span class="pr-visto">${ico('visto',12)}</span>`:''}</span>
+                <span class="pr-text">
+                    <span class="pr-name">${safeText(profileLabel(p))}</span>
+                    <span class="pr-sub">${safeText(relationName(p.relation||'Otro'))} · ${date}${place?` · ${safeText(place)}`:''}</span>
+                    <span class="pr-sub">${animalName(BRANCH_ANIMAL[yp.bi])} · ${elementName(STEM_EL[yp.si])} · ${t('profile.master')} ${elementName(STEM_EL[dp.si])}</span>
+                </span>
+            </button>
+            <button type="button" class="ic-btn" aria-label="${t('profile.edit')}" onclick="editProfile('${p.id}')">${ico('lapiz',20)}</button>
+            <button type="button" class="ic-btn danger" aria-label="${t('profile.delete-label')} ${safeText(profileLabel(p))}" onclick="deleteProfile('${p.id}')">${ico('basura',20)}</button>
         </div>`;
     }).join('');
 }
@@ -2432,7 +2438,7 @@ function saveCurrentResultProfile() {
     const button=document.getElementById('resultProfileSaveButton');
     if(button){button.textContent='✓ '+t('hero.saved');button.classList.add('saved');button.disabled=true;}
     try{localStorage.setItem('bazi_last',JSON.stringify(saved));}catch(e){}
-    renderProfiles();showToast(t('toast.saved'));
+    renderProfiles();showToast(t('toast.saved'));baziSonido('visto');
 }
 
 function startNewProfile() {
@@ -2450,9 +2456,9 @@ function startNewProfile() {
     document.getElementById('scr-home').scrollTop = 0;
 }
 
-function deleteProfile(id) {
+async function deleteProfile(id) {
     const p = _profiles.find(item => item.id === id);
-    if (!p || !window.confirm(_lang==='en'?`Delete ${profileLabel(p)}'s chart?`:`¿Eliminar la carta de ${profileLabel(p)}?`)) return;
+    if (!p || !(await baziConfirmar(_lang!=='es'?`Delete ${profileLabel(p)}'s chart?`:`¿Eliminar la carta de ${profileLabel(p)}?`))) return;
     _profiles = _profiles.filter(item => item.id !== id);
     if (_activeProfileId === id) _activeProfileId = null;
     try { if (JSON.parse(localStorage.getItem('bazi_last') || 'null')?.id === id) localStorage.removeItem('bazi_last'); } catch(e) {}
@@ -2507,9 +2513,9 @@ function setSound(enabled) {
     updateSoundControls();
 }
 
-function clearSavedData() {
-    const confirmMsg = _lang==='en' ? 'Delete all profiles and saved birth data on this device?' : '¿Borrar todos los perfiles y datos de nacimiento guardados en este dispositivo?';
-    if (!window.confirm(confirmMsg)) return;
+async function clearSavedData() {
+    const confirmMsg = _lang!=='es' ? 'Delete all profiles and saved birth data on this device?' : '¿Borrar todos los perfiles y datos de nacimiento guardados en este dispositivo?';
+    if (!(await baziConfirmar(window.baziTr ? window.baziTr(confirmMsg) : confirmMsg))) return;
     try {
         localStorage.removeItem('bazi_last');
         localStorage.removeItem(PROFILE_KEY);
@@ -2671,7 +2677,7 @@ function signPillar(y,m,d) {
     return pillarOfYear(lunarAdjustedYear(y,m,d));
 }
 function newYearNote(y,m,d,sign,pillar) {
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if(sign.bi!==pillar.bi) return en
         ? `You were born between Chinese New Year and 立春 (Start of Spring). Your popular sign is the ${animalName(BRANCH_ANIMAL[sign.bi])}, but your BaZi Year Pillar is the ${animalName(BRANCH_ANIMAL[pillar.bi])}. Both are correct: they are two different calendars.`
         : `Naciste entre el Año Nuevo chino y 立春 (inicio de la primavera). Tu signo popular es ${BRANCH_ANIMAL[sign.bi]}, pero tu pilar del Año en BaZi es ${BRANCH_ANIMAL[pillar.bi]}. Los dos son correctos: son dos calendarios distintos.`;
@@ -2844,7 +2850,7 @@ function getRobberySha(bi) {
 }
 
 function renderStarsScreen(chart) {
-    const en=_lang==='en';
+    const en=_lang!=='es';
     const kongWang = chart.kongWang || [];
     const _PILAR_ROLE={Año:en?'Year':'Año',Mes:en?'Month':'Mes',Día:en?'Day':'Día',Hora:en?'Hour':'Hora'};
     const pillars = [
@@ -3196,7 +3202,20 @@ const INFO_DICT = {
 //  SISTEMA DE IDIOMA · i18n
 // ═══════════════════════════════════════════════════════
 let _lang = 'es', _langPref = 'auto';
-function detectSystemLang(){ return (navigator.language||'es').toLowerCase().startsWith('en')?'en':'es'; }
+const LANGS = {es:'es-MX', en:'en-US', pt:'pt-BR', fr:'fr-FR', de:'de-DE', it:'it-IT'};
+function detectSystemLang(){
+    const code = (navigator.language||'es').slice(0,2).toLowerCase();
+    return LANGS[code] ? code : 'en';
+}
+function _locale(){ return LANGS[_lang] || LANGS.es; }
+// Texto de la interfaz: idioma elegido → inglés → español.
+function _pick(key){
+    const entry = S[key];
+    if (!entry) return null;
+    const extra = window.I18N_UI && window.I18N_UI[_lang];
+    if (extra && extra[key] != null) return extra[key];
+    return entry[_lang] != null ? entry[_lang] : (entry.en != null ? entry.en : entry.es);
+}
 
 // Bilingual string dictionary
 const S = {
@@ -3288,6 +3307,11 @@ const S = {
 'settings.lang.group':{es:'Idioma · Language',en:'Language · Idioma'},
 'settings.lang.label':{es:'Idioma / Language',en:'Language / Idioma'},
 'settings.lang.help':{es:'Detectado por el teléfono o elige manualmente.',en:'Detected from your phone or choose manually.'},
+'settings.lang.partial':{es:'',en:''},
+'res.comparison.sub':{es:'¿En qué te pareces a otra persona?',en:'How alike are you and another person?'},
+'premium.text':{es:'Desbloquea todas las funciones de la app con un solo pago de por vida, o compra el PDF completo de una carta.',en:'Unlock every feature with a single lifetime payment, or buy the complete PDF of one chart.'},
+'premium.unlock':{es:'✦ Desbloquear todo · $149 USD',en:'✦ Unlock everything · $149 USD'},
+'premium.restore':{es:'Restaurar compra',en:'Restore purchase'},
 'settings.calc.group':{es:'Cálculo',en:'Calculation'},
 'settings.solar.label':{es:'Hora solar verdadera',en:'True Solar Time'},
 'settings.solar.help':{es:'Corrige la hora natal según las coordenadas del lugar de nacimiento.',en:'Corrects birth time using birth place coordinates.'},
@@ -3297,7 +3321,7 @@ const S = {
 'settings.cleared':{es:'Datos guardados eliminados.',en:'Saved data deleted.'},
 'settings.about.sec':{es:'Acerca de',en:'About'},
 'settings.about.text':{es:'Una herramienta de astrología china para explorar los Cuatro Pilares del Destino, los cinco elementos, ciclos de fortuna y compatibilidad.',en:'A Chinese astrology tool to explore the Four Pillars of Destiny, five elements, luck cycles and compatibility.'},
-'settings.version':{es:'VERSIÓN 2.1.5',en:'VERSION 2.1.5'},
+'settings.version':{es:'VERSIÓN 2.1.8',en:'VERSION 2.1.8'},
 'settings.privacy.link':{es:'Política de privacidad',en:'Privacy policy'},
 'privacy.title':{es:'Política de privacidad',en:'Privacy Policy'},
 'ob.skip':{es:'Saltar',en:'Skip'},
@@ -3312,7 +3336,7 @@ const S = {
 'ob.s3.body':{es:'Ingresa tu fecha y revela tu carta al instante. La hora afina tu pilar de la Hora. El lugar corrige al tiempo solar. Empieza con lo que tienes.',en:'Enter your date and reveal your chart instantly. The time refines your Hour pillar. The place corrects to solar time. Start with what you have.'},
 'rating.title':{es:'¿Cómo vas con la app?',en:"How's the app going for you?"},
 'rating.sub':{es:'Tu opinión nos ayuda a mejorar y a llegar a más personas.',en:'Your opinion helps us improve and reach more people.'},
-'rating.yes':{es:'Me encanta  ♥',en:'I love it  ♥'},
+'rating.yes':{es:'Calificar',en:'Rate'},
 'rating.no':{es:'Todavía no, quizás después',en:'Not yet, maybe later'},
 'update.title':{es:'Nueva versión disponible',en:'New version available'},
 'update.sub':{es:'Toca para actualizar y disfrutar las mejoras.',en:'Tap to update and enjoy the improvements.'},
@@ -3388,13 +3412,13 @@ const S = {
 'update.available':{es:'Actualización disponible',en:'Update available'},
 'rating.title':{es:'¿Cómo vas con la app?',en:'How\'s the app?'},
 'rating.sub':{es:'Tu opinión nos ayuda a mejorar y a llegar a más personas.',en:'Your feedback helps us improve and reach more people.'},
-'rating.yes':{es:'Me encanta  ♥',en:'Love it  ♥'},
+'rating.yes':{es:'Calificar',en:'Rate'},
 'rating.no':{es:'Todavía no, quizás después',en:'Not yet, maybe later'},
 'update.background':{es:'Descarga las mejoras en segundo plano.',en:'Download improvements in the background.'},
 'privacy.saved.h':{es:'Qué información guardamos',en:'What information we store'},
-'privacy.saved.p':{es:'Tu Carta BaZi usa los datos que tú introduces: nombre, fecha de nacimiento, hora, género, ciudad y país. Se guardan <strong>en tu dispositivo</strong>. Solo en la versión web, y solo si compraste y activas el respaldo, se guarda una copia de tus personas en nuestro servidor, ligada a tu correo de compra.',en:'Tu Carta BaZi uses the data you enter: name, birth date, time, gender, city and country. It is stored <strong>on your device</strong>. Only on the web version, and only if you bought the app and use the backup, a copy of your people is kept on our server, linked to your purchase email.'},
+'privacy.saved.p':{es:'DragonShen usa los datos que tú introduces: nombre, fecha de nacimiento, hora, género, ciudad y país. Se guardan <strong>en tu dispositivo</strong>. Solo en la versión web, y solo si compraste y activas el respaldo, se guarda una copia de tus personas en nuestro servidor, ligada a tu correo de compra.',en:'DragonShen uses the data you enter: name, birth date, time, gender, city and country. It is stored <strong>on your device</strong>. Only on the web version, and only if you bought the app and use the backup, a copy of your people is kept on our server, linked to your purchase email.'},
 'privacy.where.h':{es:'Dónde se guardan tus datos',en:'Where your data is stored'},
-'privacy.where.p':{es:'Los datos viven en el almacenamiento local del dispositivo (localStorage); si desinstalas la aplicación o borras los datos del navegador, se eliminan. El respaldo en la nube se puede apagar en Ajustes. Para borrar una copia ya guardada, escríbenos.',en:'Data lives in your device\'s local storage; uninstalling the app or clearing browser data removes it. Cloud backup can be turned off in Settings. To delete a copy already stored, write to us.'},
+'privacy.where.p':{es:'Los datos viven en el almacenamiento local del dispositivo (localStorage); si desinstalas la aplicación o borras los datos del navegador, se eliminan. El respaldo en la nube se puede apagar en Ajustes. Para borrar una copia ya guardada, escríbenos. En Android puedes además conectar tu Google Drive: la app guarda ahí, en tu propia cuenta, una copia de tus personas; nosotros no la vemos.',en:'Data lives in your device\'s local storage; uninstalling the app or clearing browser data removes it. Cloud backup can be turned off in Settings. To delete a copy already stored, write to us. On Android you can also connect your Google Drive: the app saves a copy of your people there, in your own account; we cannot see it.'},
 'privacy.external.h':{es:'Servicios externos opcionales',en:'Optional external services'},
 'privacy.external.p':{es:'Si activas la opción de <em>Hora solar verdadera</em> en Configuración, la app consulta OpenStreetMap Nominatim (nominatim.openstreetmap.org) y TimeAPI (timeapi.io) para convertir la ciudad que escribes en coordenadas geográficas. Solo se envía el texto de la ciudad y el país. No se transmiten datos personales de nacimiento.',en:'If you enable <em>True Solar Time</em> in Settings, the app uses OpenStreetMap Nominatim (nominatim.openstreetmap.org) and TimeAPI (timeapi.io) to convert the city you enter into geographic coordinates. Only the city and country text is sent. Personal birth data is not transmitted.'},
 'privacy.third.h':{es:'Terceros y publicidad',en:'Third parties and advertising'},
@@ -3406,7 +3430,7 @@ const S = {
 'privacy.contact.h':{es:'Contacto',en:'Contact'},
 'privacy.contact.p':{es:'Para cualquier duda sobre tus datos escríbenos a <strong>alainsh@gmail.com</strong>',en:'For questions about your data, email us at <strong>alainsh@gmail.com</strong>'},
 'privacy.updated':{es:'Última actualización: diciembre 2026',en:'Last updated: December 2026'},
-'app.title':{es:'Tu Carta BaZi',en:'My BaZi Chart'},
+'app.title':{es:'DragonShen',en:'DragonShen'},
 'home.sub':{es:'Cuatro Pilares del Destino',en:'Four Pillars of Destiny'},
 'hero.year-only':{es:'Solo año',en:'Year only'},
 'hero.no-hour':{es:'Hora no especificada',en:'Hour not specified'},
@@ -3571,16 +3595,16 @@ const S = {
 };
 
 function t(key, vars) {
-    const entry = S[key];
-    let str = entry ? (entry[_lang] != null ? entry[_lang] : entry.es) : key;
+    const found = _pick(key);
+    let str = found != null ? found : key;
     if (vars) str = str.replace(/\{(\w+)\}/g, (_, k) => vars[k] != null ? vars[k] : '');
     return str;
 }
 
 const ELEMENT_NAMES_EN = {Madera:'Wood',Fuego:'Fire',Tierra:'Earth',Metal:'Metal',Agua:'Water'};
 const ANIMAL_NAMES_EN = {Rata:'Rat',Buey:'Ox',Tigre:'Tiger',Conejo:'Rabbit',Dragón:'Dragon',Serpiente:'Snake',Caballo:'Horse',Cabra:'Goat',Mono:'Monkey',Gallo:'Rooster',Perro:'Dog',Cerdo:'Pig'};
-function elementName(name){ return _lang === 'en' ? (ELEMENT_NAMES_EN[name] || name) : name; }
-function animalName(name){ return _lang === 'en' ? (ANIMAL_NAMES_EN[name] || name) : name; }
+function elementName(name){ return _lang !== 'es' ? (ELEMENT_NAMES_EN[name] || name) : name; }
+function animalName(name){ return _lang !== 'es' ? (ANIMAL_NAMES_EN[name] || name) : name; }
 function relationName(name){ return name === 'Yo' ? t('profile.yo') : (name === 'Otro' ? t('profile.otro') : name); }
 
 function setLang(pref) {
@@ -3590,10 +3614,14 @@ function setLang(pref) {
     document.querySelectorAll('[data-lang-choice]').forEach(b =>
         b.classList.toggle('active', b.dataset.langChoice === pref));
     applyTranslations();
+    if (window.baziTrRefresh) window.baziTrRefresh();
+    if (window.baziRefreshReminders) window.baziRefreshReminders();
+    if (window.baziPintaIdioma) window.baziPintaIdioma();
 }
 
 function initLang() {
     _langPref = localStorage.getItem('bazi_lang') || 'auto';
+    if (_langPref !== 'auto' && !LANGS[_langPref]) _langPref = 'auto';
     _lang = _langPref === 'auto' ? detectSystemLang() : _langPref;
     document.querySelectorAll('[data-lang-choice]').forEach(b =>
         b.classList.toggle('active', b.dataset.langChoice === _langPref));
@@ -3612,10 +3640,11 @@ function applyTranslations() {
     const txt = (el, key) => { if (el) el.textContent = t(key); };
     const ph = (el, key) => { if (el) el.placeholder = t(key); };
 
+    document.documentElement.lang = _lang;
+
     // data-i18n elements
     $$('[data-i18n]').forEach(el => {
-        const entry = S[el.dataset.i18n];
-        if (entry) el.textContent = entry[_lang] != null ? entry[_lang] : entry.es;
+        if (S[el.dataset.i18n]) el.textContent = t(el.dataset.i18n);
     });
 
     // Home
@@ -3633,6 +3662,11 @@ function applyTranslations() {
         'Hora':'form.hour','Hour':'form.hour',
         'Minutos':'form.min','Minutes':'form.min',
     };
+    // Se reconoce la etiqueta en cualquier idioma, no solo en el que estaba.
+    Object.values(labelMap).forEach(key => {
+        Object.values(S[key]).forEach(v => { labelMap[v] = key; });
+        Object.values(window.I18N_UI || {}).forEach(d => { if (d[key]) labelMap[d[key]] = key; });
+    });
     $$('.fg label').forEach(label => {
         const key = labelMap[label.textContent.trim()];
         if (key) label.textContent = t(key);
@@ -3926,9 +3960,9 @@ const GOD_FAMILIES_EN = {
         watch:'overanalysis or dependence on perfect preparation'}
 };
 
-function _tgi(){ return _lang==='en'?TEN_GOD_INFO_EN:TEN_GOD_INFO; }
-function _gf(){ return _lang==='en'?GOD_FAMILIES_EN:GOD_FAMILIES; }
-function _id(){ return _lang==='en'?INFO_DICT_EN:INFO_DICT; }
+function _tgi(){ return _lang!=='es'?TEN_GOD_INFO_EN:TEN_GOD_INFO; }
+function _gf(){ return _lang!=='es'?GOD_FAMILIES_EN:GOD_FAMILIES; }
+function _id(){ return _lang!=='es'?INFO_DICT_EN:INFO_DICT; }
 
 function hiddenStemWeights(length) {
     if (length===1) return [1];
@@ -4012,7 +4046,7 @@ function pillarHTML(label, p, extra, dmSi=null, kongWang=[]) {
         const si = getLifeStage(dmSi, p.bi);
         const str = LIFE_STAGE_STR[si];
         const sc = lifeStageColor(str);
-        lifeBadge = `<div class="p-life-stage" style="color:${sc};display:flex;align-items:center;justify-content:center;gap:3px;" title="${(_lang==='en'?LIFE_STAGE_EN:LIFE_STAGE_ES)[si]}">${LIFE_STAGE_NAMES[si]}${ib('life-stage')}</div>`;
+        lifeBadge = `<div class="p-life-stage" style="color:${sc};display:flex;align-items:center;justify-content:center;gap:3px;" title="${(_lang!=='es'?LIFE_STAGE_EN:LIFE_STAGE_ES)[si]}">${LIFE_STAGE_NAMES[si]}${ib('life-stage')}</div>`;
     }
     return `<div class="pillar">
         <div class="p-label" style="display:flex;align-items:center;justify-content:center;gap:3px;">${label}${isVoid?'<span class="p-void-mark" onclick="event.stopPropagation();showInfo(\'kongwang\')">空</span>':''}${ib(infoKey)}</div>
@@ -4041,7 +4075,7 @@ let _lunarBi=0;
 function setZodiacMode(mode, withSound=false) {
     if (withSound) playUISound(3);
     const bi=_lunarBi;
-    const aName=BRANCH_ANIMAL[bi],aInfo=(_lang==='en'?ANIMAL_INFO_EN:ANIMAL_INFO)[aName],yc=EC[BRANCH_EL[bi]];
+    const aName=BRANCH_ANIMAL[bi],aInfo=(_lang!=='es'?ANIMAL_INFO_EN:ANIMAL_INFO)[aName],yc=EC[BRANCH_EL[bi]];
     const aDisplay=animalName(aName);
     document.getElementById('zodiacContent').innerHTML=`
         <div class="zodiac-hero">
@@ -4063,8 +4097,8 @@ const CYCLE_STEM_DESC=['Los vientos del Árbol Mayor soplan hacia el crecimiento
 const CYCLE_BRANCH_DESC=['子 La Rata activa la inteligencia y la astucia. El agua subterránea fluye: recursos ocultos salen a la luz.','丑 El Buey consolida con paciencia lo sembrado. Un período lento pero de profunda acumulación material.','寅 El Tigre despierta el impulso vital. Audacia, expansión y nuevos horizontes caracterizan este terreno.','卯 El Conejo abre puertas sociales. Diplomacia, conexiones y florecimiento creativo dominan el período.','辰 El Dragón marca transición poderosa. Recursos acumulados y cambios de ciclo mayores emergen aquí.','巳 La Serpiente aporta inteligencia aguda y transformación silenciosa. Ideal para estrategia y aprendizaje.','午 El Caballo trae energía en su punto máximo: visibilidad, logros y reconocimiento público prominente.','未 La Cabra afina la sensibilidad y el vínculo emocional. Período de nutrición, arte y relaciones cercanas.','申 El Mono aporta agilidad y cambios estructurales. Adaptabilidad e ingenio son las claves del período.','酉 El Gallo exige precisión y cosecha los frutos del esfuerzo. Perfeccionamiento y reconocimiento meritorio.','戌 El Perro invita a la reflexión profunda y la lealtad. Período de cierre de ciclos y construcción de legado.','亥 El Cerdo marca el descanso y la sabiduría acumulada. Regeneración, espiritualidad y preparación del siguiente ciclo.'];
 const CYCLE_STEM_DESC_EN=['The winds of the Great Tree blow toward growth and expansion. This is a period of great ambitions, where projects with deep roots emerge. The 甲 energy drives integrity and leadership: it is time to plant seeds that will bear fruit decades later.','The Creeping Vine finds its way with grace and tenacity. This cycle brings adaptability and a sinuous creativity — not brute force, but the intelligence to work around obstacles. Relationships flourish and art finds its voice.','The Summer Sun illuminates this period with visibility and recognition. What was once hidden comes to light. The 丙 energy attracts public opportunities, social expansion, and a warmth that inspires those around you.','The Candle Flame brings luminous introspection and practical wisdom. This cycle favors deep learning, spirituality, and intimate relationships. Attention to detail and emotional sensitivity are your greatest assets.','The Mountain consolidates. This is a period of stability, accumulation, and building solid foundations. The 戊 energy favors material goods, family, and responsibility. Nothing moves fast, but everything built here lasts.','Fertile Earth nurtures with patience. This cycle invites you to cultivate relationships, projects, and resources with care. The 己 energy is subtle but powerful: what you sow in this period germinates abundantly if tended with consistency.','The Steel Sword brings clarity and decisiveness. Periods of structural change, necessary cuts, and deep renewal. The 庚 energy leaves no room for ambiguity — what does not work is removed, what is valuable is sharpened.','The Jade Jewel refines and purifies. This cycle demands perfection and attracts recognition in highly specialized fields. The 辛 energy polishes character: the challenges of this period turn you into something more valuable.','The Ocean expands without visible limits. This cycle brings strategic vision, travel, international contacts, and an ambition that knows no borders. The 壬 energy flows toward power and influence — navigate it with wisdom.','Gentle Rain soaks deep and nurtures in silence. This period favors introspection, emotional healing, and spiritual development. The 癸 energy brings accumulated wisdom to the surface — what you learn here transcends the visible.'];
 const CYCLE_BRANCH_DESC_EN=['子 The Rat activates intelligence and cunning. Underground water flows: hidden resources come to light.','丑 The Ox consolidates with patience what has been sown. A slow but deeply material accumulation period.','寅 The Tiger awakens vital impulse. Audacity, expansion, and new horizons characterize this terrain.','卯 The Rabbit opens social doors. Diplomacy, connections, and creative flourishing dominate the period.','辰 The Dragon marks a powerful transition. Accumulated resources and major cycle changes emerge here.','巳 The Snake brings sharp intelligence and silent transformation. Ideal for strategy and learning.','午 The Horse brings energy at its peak: visibility, achievements, and prominent public recognition.','未 The Goat refines sensitivity and emotional bonds. A period of nurturing, art, and close relationships.','申 The Monkey brings agility and structural changes. Adaptability and ingenuity are the keys of the period.','酉 The Rooster demands precision and harvests the fruits of effort. Refinement and meritorious recognition.','戌 The Dog invites deep reflection and loyalty. A period of closing cycles and building legacy.','亥 The Pig marks rest and accumulated wisdom. Regeneration, spirituality, and preparation for the next cycle.'];
-function _csd(){ return _lang==='en'?CYCLE_STEM_DESC_EN:CYCLE_STEM_DESC; }
-function _cbd(){ return _lang==='en'?CYCLE_BRANCH_DESC_EN:CYCLE_BRANCH_DESC; }
+function _csd(){ return _lang!=='es'?CYCLE_STEM_DESC_EN:CYCLE_STEM_DESC; }
+function _cbd(){ return _lang!=='es'?CYCLE_BRANCH_DESC_EN:CYCLE_BRANCH_DESC; }
 const EL_GENERATES={Madera:'Fuego',Fuego:'Tierra',Tierra:'Metal',Metal:'Agua',Agua:'Madera'};
 const EL_CONTROLS={Madera:'Tierra',Fuego:'Metal',Tierra:'Agua',Metal:'Madera',Agua:'Fuego'};
 let _lcCycles=[],_dmSi=0,_selectedCycle=-1;
@@ -4126,7 +4160,7 @@ function renderCurrentCycle(lc,age,dmIdx,approxAge){
         <div class="current-cycle-top">
             <div class="current-cycle-chars"><span style="color:${sc.txt};">${STEMS[c.si]}</span><span style="color:${bc.txt};">${BRANCHES[c.bi]}</span></div>
             <div class="current-cycle-copy">
-                <div class="current-cycle-name">${animalName(BRANCH_ANIMAL[c.bi])} ${_lang==='en'?'of':'de'} ${elementName(STEM_EL[c.si])}</div>
+                <div class="current-cycle-name">${animalName(BRANCH_ANIMAL[c.bi])} ${_lang!=='es'?'of':'de'} ${elementName(STEM_EL[c.si])}</div>
                 <div class="current-cycle-age">${t('cycle.n',{n:idx+1})} · ${t('cycle.ages',{a:c.ageStart,b:c.ageEnd})} · ${t('cycle.now')} ${approxAge?t('cycle.approx')+' ':''}${age}</div>
             </div>
         </div>
@@ -4211,8 +4245,8 @@ function scoreLabel(pct) {
 function renderLuckCycles(lc, dmIdx, currentAge = null) {
     _lcCycles = lc.cycles; _dmSi = dmIdx; _selectedCycle = -1;
     const dmEl = STEM_EL[dmIdx];
-    let ageStr = _lang==='en' ? `${lc.startYears} year${lc.startYears !== 1 ? 's' : ''}` : `${lc.startYears} año${lc.startYears !== 1 ? 's' : ''}`;
-    if (lc.startMonths > 0) ageStr += _lang==='en' ? ` ${lc.startMonths} month${lc.startMonths !== 1 ? 's' : ''}` : ` ${lc.startMonths} mes${lc.startMonths !== 1 ? 'es' : ''}`;
+    let ageStr = _lang!=='es' ? `${lc.startYears} year${lc.startYears !== 1 ? 's' : ''}` : `${lc.startYears} año${lc.startYears !== 1 ? 's' : ''}`;
+    if (lc.startMonths > 0) ageStr += _lang!=='es' ? ` ${lc.startMonths} month${lc.startMonths !== 1 ? 's' : ''}` : ` ${lc.startMonths} mes${lc.startMonths !== 1 ? 'es' : ''}`;
 
     // ── Scores
     const scores = lc.cycles.map(c => cycleScore(c, dmEl));
@@ -4269,7 +4303,7 @@ function renderLuckCycles(lc, dmIdx, currentAge = null) {
 
     return `
         <div class="luck-header">
-            <div class="luck-dir" style="display:flex;align-items:center;gap:6px;">${t('res.luck')} · 大运 ${ib('ciclos-fortuna')}<span style="margin-left:4px;color:var(--dim);font-weight:400;">· ${lc.forward ? '顺 '+t('luck.forward') : '逆 '+t('luck.retrograde')} ${ib('fortuna-proretrg')} · ${_lang==='en'?'Starts after':'Inicio después de'} ${ageStr}</span></div>
+            <div class="luck-dir" style="display:flex;align-items:center;gap:6px;">${t('res.luck')} · 大运 ${ib('ciclos-fortuna')}<span style="margin-left:4px;color:var(--dim);font-weight:400;">· ${lc.forward ? '顺 '+t('luck.forward') : '逆 '+t('luck.retrograde')} ${ib('fortuna-proretrg')} · ${_lang!=='es'?'Starts after':'Inicio después de'} ${ageStr}</span></div>
         </div>
         <div style="margin:12px 0 4px;">
             <div style="font-size:12.5px;color:var(--dim);letter-spacing:1px;margin-bottom:6px;">${t('luck.panorama')} · ${t('luck.best-cycle')} ${lc.cycles[bestIdx].ageStart}–${lc.cycles[bestIdx].ageEnd}</div>
@@ -4356,7 +4390,7 @@ function energyScoreColor(score) {
 }
 
 function energyScoreWord(score) {
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if (score >= 80) return en?'Excellent':'Excelente';
     if (score >= 66) return en?'Favorable':'Favorable';
     if (score >= 52) return en?'Balanced':'Equilibrada';
@@ -4416,11 +4450,11 @@ function renderEnergyDayDetail() {
         return;
     }
     const date=new Date(day.y,day.m-1,day.d,12);
-    const dateLabel=new Intl.DateTimeFormat(_lang==='en'?'en-US':'es-MX',{weekday:'long',day:'numeric',month:'long'}).format(date);
+    const dateLabel=new Intl.DateTimeFormat(_locale(),{weekday:'long',day:'numeric',month:'long'}).format(date);
     const metrics=[['overall',t('filter.overall')],['money',t('filter.money')],['health',t('filter.health')],['love',t('filter.love')]];
     const strongest=metrics.slice(1).reduce((a,b)=>day[b[0]]>day[a[0]]?b:a);
     const weak=metrics.slice(1).reduce((a,b)=>day[b[0]]<day[a[0]]?b:a);
-    const _enDay=_lang==='en';
+    const _enDay=_lang!=='es';
     const advice=_enDay?{
         money:'Good pulse for organizing resources, negotiating or moving forward on a material decision.',
         health:'The day supports recovery, sustainable habits and caring for your energy.',
@@ -4452,20 +4486,20 @@ function renderEnergyCalendar() {
     const moneyBest=energyBest(_energyDays,'money'),healthBest=energyBest(_energyDays,'health'),loveBest=energyBest(_energyDays,'love');
     const firstOffset=(new Date(year,month-1,1).getDay()+6)%7;
     const now=new Date(), currentMonth=year===now.getFullYear()&&month===now.getMonth()+1;
-    const monthName=new Intl.DateTimeFormat(_lang==='en'?'en-US':'es-MX',{month:'long',year:'numeric'}).format(_energyMonth);
+    const monthName=new Intl.DateTimeFormat(_locale(),{month:'long',year:'numeric'}).format(_energyMonth);
     const filterLabels={overall:t('filter.overall'),money:t('filter.money'),health:t('filter.health'),love:t('filter.love')};
     const filterIcons={overall:'✦',money:'◈',health:'✚',love:'♡'};
     const cells=Array.from({length:firstOffset},()=>'<button class="energy-day empty" tabindex="-1"></button>').join('')+_energyDays.map(day=>{
         const score=day[_energyFilter],color=energyScoreColor(score);
         const isToday=currentMonth&&day.d===now.getDate();
         const classes=['energy-day',isToday?'today':'',day.key===best.key?'best':'',day.key===worst.key?'worst':'',day.key===_selectedEnergyKey?'selected':''].filter(Boolean).join(' ');
-        return `<button class="${classes}" data-key="${day.key}" style="--day-color:${color};" onclick="selectEnergyDay('${day.key}')" aria-label="${_lang==='en'?'Day':'Día'} ${day.d}, ${filterLabels[_energyFilter]} ${score}%"><span class="energy-day-num">${day.d}</span><span class="energy-day-score" style="color:${color};">${score}%</span><span class="energy-day-dot"></span></button>`;
+        return `<button class="${classes}" data-key="${day.key}" style="--day-color:${color};" onclick="selectEnergyDay('${day.key}')" aria-label="${_lang!=='es'?'Day':'Día'} ${day.d}, ${filterLabels[_energyFilter]} ${score}%"><span class="energy-day-num">${day.d}</span><span class="energy-day-score" style="color:${color};">${score}%</span><span class="energy-day-dot"></span></button>`;
     }).join('');
     const monthSummary=monthlyAstroSummary(_currentChart,year,month)||{overall:best.overall,money:moneyBest.money,health:healthBest.health,love:loveBest.love};
     const gaugeDefs=[['overall',monthSummary.overall,t('filter.overall'),'✦'],['money',monthSummary.money,t('filter.money'),'◈'],['health',monthSummary.health,t('filter.health'),'✚'],['love',monthSummary.love,t('filter.love'),'♡']];
     host.innerHTML=`<div class="energy-month-nav">
             <button class="energy-month-btn" onclick="changeEnergyMonth(-1)" aria-label="Mes anterior">‹</button>
-            <div class="energy-month-label"><div class="energy-month-name">${monthName}</div><div class="energy-month-sub">${currentMonth?(_lang==='en'?'Current month · ':'Mes actual · '):''}${safeText(_currentChart.name)}</div></div>
+            <div class="energy-month-label"><div class="energy-month-name">${monthName}</div><div class="energy-month-sub">${currentMonth?(_lang!=='es'?'Current month · ':'Mes actual · '):''}${safeText(_currentChart.name)}</div></div>
             <button class="energy-month-btn" onclick="changeEnergyMonth(1)" aria-label="Mes siguiente">›</button>
         </div>
         <div class="energy-month-gauges">${gaugeDefs.map(([key,val,label,icon])=>{const color=energyScoreColor(val);return `<button class="energy-gauge" onclick="setEnergyFilter('${key}')">
@@ -4477,7 +4511,7 @@ function renderEnergyCalendar() {
                 <span class="energy-strip-icon" style="color:#5bcc8a;">✦</span>
                 <span class="energy-strip-day">${t('energy.day')} ${best.d}</span>
                 <span class="energy-strip-pct" style="color:#5bcc8a;">${best.overall}%</span>
-                <span class="energy-strip-label">${_lang==='en'?'Best':'Mejor'}</span>
+                <span class="energy-strip-label">${_lang!=='es'?'Best':'Mejor'}</span>
             </button>
             <button class="energy-strip-item" onclick="selectEnergyDay('${moneyBest.key}')">
                 <span class="energy-strip-icon" style="color:var(--gold);">◈</span>
@@ -4501,12 +4535,12 @@ function renderEnergyCalendar() {
                 <span class="energy-strip-icon" style="color:#f05f6d;">△</span>
                 <span class="energy-strip-day">${t('energy.day')} ${worst.d}</span>
                 <span class="energy-strip-pct" style="color:#f05f6d;">${worst.overall}%</span>
-                <span class="energy-strip-label">${_lang==='en'?'Lowest':'Más baja'}</span>
+                <span class="energy-strip-label">${_lang!=='es'?'Lowest':'Más baja'}</span>
             </button>
         </div>
         <div class="energy-filters-row"><div class="energy-filters">${Object.entries(filterLabels).map(([key,label])=>`<button class="energy-filter ${_energyFilter===key?'active':''}" onclick="setEnergyFilter('${key}')"><span class="energy-filter-icon">${filterIcons[key]}</span><span>${label}</span></button>`).join('')}</div>${ib('energia-areas')}</div>
-        <div class="card calendar-card"><div class="calendar-weekdays">${_lang==='en'?'<span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>':'<span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>'}</div><div class="energy-calendar-grid">${cells}</div>
-            <div class="energy-legend"><span><i style="background:#5bcc8a;"></i>${_lang==='en'?'Excellent':'Excelente'}</span><span><i style="background:#5aaaf0;"></i>${_lang==='en'?'Favorable':'Favorable'}</span><span><i style="background:#bd8cff;"></i>${_lang==='en'?'Balanced':'Equilibrada'}</span><span><i style="background:#f05f6d;"></i>${_lang==='en'?'Low':'Baja'}</span></div>
+        <div class="card calendar-card"><div class="calendar-weekdays">${_lang!=='es'?'<span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>':'<span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>'}</div><div class="energy-calendar-grid">${cells}</div>
+            <div class="energy-legend"><span><i style="background:#5bcc8a;"></i>${_lang!=='es'?'Excellent':'Excelente'}</span><span><i style="background:#5aaaf0;"></i>${_lang!=='es'?'Favorable':'Favorable'}</span><span><i style="background:#bd8cff;"></i>${_lang!=='es'?'Balanced':'Equilibrada'}</span><span><i style="background:#f05f6d;"></i>${_lang!=='es'?'Low':'Baja'}</span></div>
         </div>
         <div class="card energy-detail" id="energyDayDetail"></div>`;
     renderEnergyDayDetail();
@@ -4541,7 +4575,7 @@ function solarTermInstant(year,index){
 
 function annualTenGod(dmSi,otherSi){
     const dmEl=STEM_EL[dmSi],otherEl=STEM_EL[otherSi],samePol=STEM_POL[dmSi]===STEM_POL[otherSi];
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if(dmEl===otherEl) return {cn:samePol?'比肩':'劫财',name:samePol?(en?'Peer':'Compañero'):(en?'Rival':'Competencia'),group:'peer'};
     if(EL_GENERATES[dmEl]===otherEl) return {cn:samePol?'食神':'伤官',name:samePol?(en?'Serene Expression':'Expresión serena'):(en?'Direct Expression':'Expresión directa'),group:'output'};
     if(EL_CONTROLS[dmEl]===otherEl) return {cn:samePol?'偏财':'正财',name:samePol?(en?'Indirect Wealth':'Riqueza indirecta'):(en?'Direct Wealth':'Riqueza directa'),group:'wealth'};
@@ -4772,7 +4806,7 @@ function annualOverallScore(months){
 }
 
 function annualFavorability(score){
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if(score>=80)return {label:en?'Very favorable':'Muy favorable',copy:en?'A cycle with broad momentum to advance and seize opportunities.':'Un ciclo con impulso amplio para avanzar y aprovechar oportunidades.'};
     if(score>=66)return {label:en?'Favorable':'Favorable',copy:en?'The year offers good general ground, with especially productive months.':'El a\u00f1o ofrece buen terreno general, con meses especialmente aprovechables.'};
     if(score>=52)return {label:en?'Balanced':'Equilibrado',copy:en?'A mixed year: advancing at a steady pace and choosing the right moments will be key.':'Un a\u00f1o mixto: avanzar con ritmo y elegir bien los momentos ser\u00e1 clave.'};
@@ -4801,7 +4835,7 @@ function annualInsight(months,key,score){
     const favorable=months.filter(month=>month[key]>=66).length;
     const supportCount=months.reduce((sum,month)=>sum+month.supports.length,0);
     const conflictCount=months.reduce((sum,month)=>sum+month.conflicts.length,0);
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if(key==='overall')return {
         copy:en?`The average of the 12 months gives ${score}%. There are ${favorable} months with a favorable pulse; combinations and supports total ${supportCount}, versus ${conflictCount} relevant frictions.`
             :`El promedio de los 12 meses da ${score}%. Hay ${favorable} meses con pulso favorable; las combinaciones y apoyos suman ${supportCount}, frente a ${conflictCount} fricciones relevantes.`,
@@ -4836,7 +4870,7 @@ function annualInsight(months,key,score){
 }
 
 function annualDateLabel(date,withTime=false){
-    return new Intl.DateTimeFormat(_lang==='en'?'en-US':'es-MX',withTime?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short'}).format(date).replace('.','');
+    return new Intl.DateTimeFormat(_locale(),withTime?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short'}).format(date).replace('.','');
 }
 
 function annualCurrentIndex(year){
@@ -4847,7 +4881,7 @@ function annualCurrentIndex(year){
 }
 
 function annualMonthlyAdvice(month,key){
-    const score=month[key], en=_lang==='en';
+    const score=month[key], en=_lang!=='es';
     if(key==='overall'){
         if(score>=80)return en?'A very favorable month to advance, decide, and seize opportunities without forcing the pace.':'Mes muy favorable para avanzar, decidir y aprovechar oportunidades sin forzar el ritmo.';
         if(score>=66)return en?'Good ground to move forward with intention and resolve important matters.':'Buen terreno para avanzar con intención y resolver asuntos importantes.';
@@ -4873,7 +4907,7 @@ function annualMonthlyAdvice(month,key){
 }
 
 function annualMonthlyOverview(month){
-    const en=_lang==='en';
+    const en=_lang!=='es';
     const areas=en?[['money',t('filter.money')],['relationships',t('filter.love')],['health',t('filter.health')]]:
                    [['money','Dinero'],['relationships','Amor'],['health','Salud']];
     const strongest=areas.reduce((a,b)=>month[b[0]]>month[a[0]]?b:a);
@@ -4888,8 +4922,8 @@ function renderAnnualDetail(){
     if(!host||!m)return;
     const sc=EC[m.stemEl],bc=EC[m.branchEl];
     const metrics=[['overall',t('filter.overall')],['money',t('filter.money')],['relationships',t('filter.love')],['health',t('filter.health')]];
-    const termName=_lang==='en'?(m.term.nameEn||m.term.name):m.term.name;
-    const _stemElDisp=_lang==='en'?({Madera:'Wood',Fuego:'Fire',Tierra:'Earth',Metal:'Metal',Agua:'Water'}[m.stemEl]||m.stemEl):m.stemEl;
+    const termName=_lang!=='es'?(m.term.nameEn||m.term.name):m.term.name;
+    const _stemElDisp=_lang!=='es'?({Madera:'Wood',Fuego:'Fire',Tierra:'Earth',Metal:'Metal',Agua:'Water'}[m.stemEl]||m.stemEl):m.stemEl;
     host.innerHTML=`<div class="annual-detail-top">
             <div><div class="annual-detail-term">${t('annual.selected-month')} · ${termName}</div><div class="annual-detail-name">${animalName(BRANCH_ANIMAL[m.pillar.bi])} · ${_stemElDisp}</div><div class="annual-detail-sub">${annualDateLabel(m.start,true)} – ${annualDateLabel(m.end,true)} · ${t('annual.bazi-energy')}</div></div>
             <div class="annual-detail-chars"><span style="color:${sc.txt};">${STEMS[m.pillar.si]}</span><span style="color:${bc.txt};">${BRANCHES[m.pillar.bi]}</span></div>
@@ -4926,7 +4960,7 @@ function renderAnnualReview(){
     const filterLabels={overall:t('filter.overall'),money:t('filter.money'),relationships:t('filter.love'),health:t('filter.health')};
     const filterIcons={overall:'✦',money:'◈',relationships:'♡',health:'✚'};
     const bars=_annualMonths.map(m=>{
-        const score=m[_annualFilter],color=energyScoreColor(score),short=new Intl.DateTimeFormat(_lang==='en'?'en-US':'es-MX',{month:'short'}).format(m.start).replace('.','');
+        const score=m[_annualFilter],color=energyScoreColor(score),short=new Intl.DateTimeFormat(_locale(),{month:'short'}).format(m.start).replace('.','');
         return `<button class="annual-bar-button ${m.index===_annualSelected?'selected':''}" onclick="selectAnnualMonth(${m.index})" aria-label="${short}, ${filterLabels[_annualFilter]} ${score}%">
             <span class="annual-bar-score">${score}</span><span class="annual-bar-track"><span class="annual-bar-fill" style="--bar-height:${score}%;--bar-color:${color};"></span></span><span class="annual-bar-month">${short}</span><span class="annual-bar-branch">${BRANCHES[m.pillar.bi]}</span></button>`;
     }).join('');
@@ -5104,9 +5138,9 @@ function renderTalentMap(){
         const note=share>=30?t('talent.watch.high',{w:f.watch}):share<10?t('talent.watch.low'):t('talent.watch.mid');
         return `<div class="talent-card"><div class="talent-card-head"><div class="talent-card-title">${i===0?'✦ ':''}${f.talent}</div><div class="talent-card-score">${share}%</div></div><div class="talent-card-copy">${f.copy}</div><div class="talent-card-detail">${f.detail}</div><div class="talent-card-watch">${note}</div></div>`;
     }).join('');
-    const radarSubtitle=_lang==='en'?'How you express your abilities':'Tu forma de expresar capacidades';
-    const practiceTitle=_lang==='en'?'How it translates in practice':'Cómo se traduce en la práctica';
-    const methodNote=_lang==='en'?'This map organizes signals from the natal chart; it does not measure intelligence, professional aptitude, or actual performance. A low-presence energy can be cultivated, and a very high one also needs balance.':'Este mapa organiza señales de la carta natal; no mide inteligencia, aptitud profesional ni desempeño real. Una energía poco presente puede cultivarse, y una muy presente también necesita equilibrio.';
+    const radarSubtitle=_lang!=='es'?'How you express your abilities':'Tu forma de expresar capacidades';
+    const practiceTitle=_lang!=='es'?'How it translates in practice':'Cómo se traduce en la práctica';
+    const methodNote=_lang!=='es'?'This map organizes signals from the natal chart; it does not measure intelligence, professional aptitude, or actual performance. A low-presence energy can be cultivated, and a very high one also needs balance.':'Este mapa organiza señales de la carta natal; no mide inteligencia, aptitud profesional ni desempeño real. Una energía poco presente puede cultivarse, y una muy presente también necesita equilibrio.';
     host.innerHTML=`<div class="card gods-hero"><div class="gods-kicker">${t('talent.kicker')}</div><div class="gods-master" style="color:${dmCol.txt};">${STEMS[_currentChart.dp.si]}</div><div class="gods-master-name" style="display:flex;align-items:center;justify-content:center;gap:7px;">${t('talent.title')} ${ib('mapa-talentos')}</div><div class="gods-master-copy">${t('talent.copy')}</div></div>
         <div class="card talent-radar-card"><div class="sec-title">${radarSubtitle} ${ib('talento-radar')}</div><svg class="talent-radar" viewBox="0 0 320 275" role="img"><polygon class="talent-radar-grid" points="${radarPolygon(95)}"/><polygon class="talent-radar-grid" points="${radarPolygon(71.25)}"/><polygon class="talent-radar-grid" points="${radarPolygon(47.5)}"/><polygon class="talent-radar-grid" points="${radarPolygon(23.75)}"/>${axes}<polygon class="talent-radar-shape" points="${shape}"/>${labels}</svg></div>
         <div class="card"><div class="sec-title">${practiceTitle}</div><div class="talent-list">${cards}</div></div>
@@ -5116,7 +5150,7 @@ function renderTalentMap(){
 function openTenGods(){
     if(!_currentChart){showToast(t('toast.no-chart'));return;}
     if(_currentChart.profile?.yearOnly){showToast(t('toast.year-only-gods'));return;}
-    renderTenGods();navPush('scr-ten-gods',_lang==='en'?'Ten Gods':'Diez Dioses');
+    renderTenGods();navPush('scr-ten-gods',_lang!=='es'?'Ten Gods':'Diez Dioses');
 }
 
 function openTalentMap(){
@@ -5151,7 +5185,7 @@ const DAILY_GUIDANCE_EN = {
     pressure:{title:'A day of focus',message:'The day may feel demanding, but it also sharpens your priorities. Go step by step and protect your energy.',favor:'Setting limits, clearing pending tasks, and simplifying.',care:'Avoid reacting from pressure or exhaustion.'},
     peer:{title:'A resonant day',message:'Today\'s energy mirrors your own: it boosts your identity, your alliances, and healthy competition.',favor:'Collaborating, leading, and revisiting something personal.',care:'Don\'t compare your pace with others.'}
 };
-function _dg(){ return _lang==='en'?DAILY_GUIDANCE_EN:DAILY_GUIDANCE; }
+function _dg(){ return _lang!=='es'?DAILY_GUIDANCE_EN:DAILY_GUIDANCE; }
 
 function dailyRelation(dayEl, masterEl) {
     if (dayEl === masterEl) return 'peer';
@@ -5170,7 +5204,7 @@ function buildDailyReading(chart) {
     const energyDay=buildEnergyDay(chart,y,m,d);
     const dp=energyDay.dp, dayEl=energyDay.stemEl, masterEl=STEM_EL[chart.dp.si];
     const type=dailyRelation(dayEl, masterEl), guide=_dg()[type];
-    const fmt=new Intl.DateTimeFormat(_lang==='en'?'en-US':'es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+    const fmt=new Intl.DateTimeFormat(_locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
     return {y,m,d,dp,dayEl,masterEl,type,guide,score:energyDay.overall,money:energyDay.money,health:energyDay.health,love:energyDay.love,prioritySigns:energyDay.prioritySigns,dateLabel:fmt.charAt(0).toUpperCase()+fmt.slice(1),animal:energyDay.animal};
 }
 
@@ -5182,11 +5216,11 @@ function renderDaily() {
     const r=_dailyReading, col=EC[r.dayEl], name=safeText(_currentChart.name);
     preview.innerHTML=`<div class="daily-preview-kicker">${t('daily.kicker')}</div>
         <div class="daily-preview-title">${t('daily.title')}</div>
-        <div class="daily-preview-sub">${animalName(r.animal)} ${_lang==='en'?'of':'de'} ${elementName(r.dayEl)} · ${t('daily.energy')} ${r.score}% · ${t('daily.tap')}</div>`;
+        <div class="daily-preview-sub">${animalName(r.animal)} ${_lang!=='es'?'of':'de'} ${elementName(r.dayEl)} · ${t('daily.energy')} ${r.score}% · ${t('daily.tap')}</div>`;
     card.innerHTML=`<div class="daily-hero">
             <div class="daily-date">${r.dateLabel}</div>
             <div class="daily-symbol" style="color:${col.txt};text-shadow:0 0 24px ${col.txt}55;">${STEMS[r.dp.si]}${BRANCHES[r.dp.bi]}</div>
-            <div class="daily-name">${animalName(r.animal)} ${_lang==='en'?'of':'de'} ${elementName(r.dayEl)}</div>
+            <div class="daily-name">${animalName(r.animal)} ${_lang!=='es'?'of':'de'} ${elementName(r.dayEl)}</div>
             <div class="daily-affinity">
                 <div class="affinity-ring" style="--score-angle:${r.score*3.6}deg;--accent:${col.txt};">
                     <div class="affinity-inner">
@@ -5222,7 +5256,7 @@ function showToast(message) {
 }
 
 function canvasWrap(ctx,text,x,y,maxWidth,lineHeight,maxLines=6) {
-    const words=String(text).split(/\s+/); let line='', lines=[];
+    const words=String(window.baziTr ? window.baziTr(String(text)) : text).split(/\s+/); let line='', lines=[];
     for (const word of words) {
         const test=line?line+' '+word:word;
         if (ctx.measureText(test).width>maxWidth && line) { lines.push(line); line=word; }
@@ -5259,7 +5293,7 @@ async function buildShareCanvas(kind) {
         const col=EC[r.dayEl];
         ctx.fillStyle=col.txt; ctx.shadowColor=col.txt; ctx.shadowBlur=30; ctx.font='900 210px "Noto Serif SC",serif'; ctx.fillText(STEMS[r.dp.si]+BRANCHES[r.dp.bi],540,535); ctx.shadowBlur=0;
         const img=await loadCardImage(`assets/${BRANCH_IMG[r.dp.bi]}.png`); if(img) ctx.drawImage(img,340,600,400,400);
-        ctx.fillStyle='#f0e8ff'; ctx.font='700 52px Cinzel,Georgia,serif'; ctx.fillText(`${animalName(r.animal)} ${_lang==='en'?'of':'de'} ${elementName(r.dayEl)}`,540,1055);
+        ctx.fillStyle='#f0e8ff'; ctx.font='700 52px Cinzel,Georgia,serif'; ctx.fillText(`${animalName(r.animal)} ${_lang!=='es'?'of':'de'} ${elementName(r.dayEl)}`,540,1055);
         ctx.fillStyle='#bd8cff'; ctx.font='600 31px Cinzel,Georgia,serif'; ctx.fillText(`${_currentChart.name} · ${t('daily.energy')} ${r.score}%`,540,1112);
         ctx.fillStyle='#f0e8ff'; ctx.font='38px Georgia,serif'; canvasWrap(ctx,r.guide.message,540,1215,840,54,5);
         ctx.fillStyle='#c0a8e0'; ctx.font='29px Georgia,serif'; canvasWrap(ctx,t('daily.favor').toUpperCase()+' · '+r.guide.favor,540,1535,820,43,3);
@@ -5281,11 +5315,11 @@ async function buildShareCanvas(kind) {
         const col=EC[STEM_EL[c.dp.si]], animalCol=EC[BRANCH_EL[c.sp.bi]];
         ctx.fillStyle=col.txt; ctx.shadowColor=col.txt; ctx.shadowBlur=28; ctx.font='900 190px "Noto Serif SC",serif'; ctx.fillText(STEMS[c.dp.si],540,510); ctx.shadowBlur=0;
         const img=await loadCardImage(`assets/${BRANCH_IMG[c.sp.bi]}.png`); if(img) ctx.drawImage(img,325,560,430,430);
-        ctx.fillStyle=animalCol.txt; ctx.font='700 58px Cinzel,Georgia,serif'; ctx.fillText(`${animalName(BRANCH_ANIMAL[c.sp.bi])} ${_lang==='en'?'of':'de'} ${elementName(STEM_EL[c.sp.si])}`,540,1055);
+        ctx.fillStyle=animalCol.txt; ctx.font='700 58px Cinzel,Georgia,serif'; ctx.fillText(`${animalName(BRANCH_ANIMAL[c.sp.bi])} ${_lang!=='es'?'of':'de'} ${elementName(STEM_EL[c.sp.si])}`,540,1055);
         ctx.fillStyle='#f0e8ff'; ctx.font='700 42px Cinzel,Georgia,serif'; ctx.fillText(`${t('card.day-master')} · ${_mi()[c.dp.si][0]}`,540,1125);
-        const els=_lang==='en'?['Wood','Fire','Earth','Metal','Water']:['Madera','Fuego','Tierra','Metal','Agua']; let yy=1250;
+        const els=_lang!=='es'?['Wood','Fire','Earth','Metal','Water']:['Madera','Fuego','Tierra','Metal','Agua']; let yy=1250;
         ctx.textAlign='left';
-        for(const el of els){ const esEl=_lang==='en'?{Wood:'Madera',Fire:'Fuego',Earth:'Tierra',Metal:'Metal',Water:'Agua'}[el]:el; const pct=c.counts[esEl]; ctx.fillStyle='#c0a8e0'; ctx.font='25px Cinzel,Georgia,serif'; ctx.fillText(el,145,yy); ctx.fillStyle='rgba(255,255,255,.09)'; ctx.fillRect(325,yy-22,600,22); ctx.fillStyle=EC[esEl].txt; ctx.fillRect(325,yy-22,600*pct/100,22); yy+=76; }
+        for(const el of els){ const esEl=_lang!=='es'?{Wood:'Madera',Fire:'Fuego',Earth:'Tierra',Metal:'Metal',Water:'Agua'}[el]:el; const pct=c.counts[esEl]; ctx.fillStyle='#c0a8e0'; ctx.font='25px Cinzel,Georgia,serif'; ctx.fillText(el,145,yy); ctx.fillStyle='rgba(255,255,255,.09)'; ctx.fillRect(325,yy-22,600,22); ctx.fillStyle=EC[esEl].txt; ctx.fillRect(325,yy-22,600*pct/100,22); yy+=76; }
         ctx.textAlign='center'; ctx.fillStyle='#bd8cff'; ctx.font='29px Georgia,serif'; ctx.fillText(`${t('card.dominant')} · ${elementName(c.dom)} ${ECHR[c.dom]}`,540,1655);
     }
     return canvas;
@@ -5317,7 +5351,7 @@ async function shareGeneratedCard(kind,title,text) {
     } catch(e) { if(e && e.name==='AbortError') return; showToast(t('toast.share-fail')); }
 }
 
-function shareChart(){ if(!_currentChart){showToast(t('toast.no-chart2'));return;} shareGeneratedCard('chart',t('share.chart.title'),`${_currentChart.name}: ${animalName(BRANCH_ANIMAL[_currentChart.sp.bi])} ${_lang==='en'?'of':'de'} ${elementName(STEM_EL[_currentChart.sp.si])}`); }
+function shareChart(){ if(!_currentChart){showToast(t('toast.no-chart2'));return;} shareGeneratedCard('chart',t('share.chart.title'),`${_currentChart.name}: ${animalName(BRANCH_ANIMAL[_currentChart.sp.bi])} ${_lang!=='es'?'of':'de'} ${elementName(STEM_EL[_currentChart.sp.si])}`); }
 function shareDaily(){ if(!_dailyReading)renderDaily(); shareGeneratedCard('daily',t('share.daily.card'),t('share.daily.card-sub')); }
 function shareCompatibility(){ if(!_lastCompat){showToast(t('toast.compat-first'));return;} shareGeneratedCard('compat',t('share.compat.card'),`${_lastCompat.nameA} + ${_lastCompat.nameB}: ${_lastCompat.pct}%`); }
 
@@ -5352,13 +5386,14 @@ function _pdfStripHtml(html){
         .replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 function _pdfWrap(ctx,text,maxW){
-    const out=[]; const paras=String(text).split('\n');
+    const out=[]; const paras=String(text).split('\n').map(p => window.baziTr ? window.baziTr(p) : p);
     for(const para of paras){
         if(para===''){ out.push(''); continue; }
         const words=para.split(/\s+/); let line='';
         for(const wd of words){ const t=line?line+' '+wd:wd; if(ctx.measureText(t).width>maxW && line){ out.push(line); line=wd; } else line=t; }
         if(line) out.push(line);
     }
+    if(window.baziTrHecho) out.forEach(window.baziTrHecho);
     return out;
 }
 
@@ -6003,7 +6038,7 @@ function _pdfFinalize(doc){
         _pdfWatermark(ctx,.075);
         ctx.strokeStyle=P_LINE; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(PML,PDFH-PMB+6); ctx.lineTo(PDFW-PMR,PDFH-PMB+6); ctx.stroke();
         ctx.textAlign='left'; ctx.fillStyle=P_FAINT; ctx.font='19px Georgia,serif';
-        ctx.fillText((doc.name?doc.name+' · ':'')+'Tu Carta BaZi · 四柱八字',PML,PDFH-PMB+38);
+        ctx.fillText((doc.name?doc.name+' · ':'')+'DragonShen · 四柱八字',PML,PDFH-PMB+38);
         ctx.textAlign='right'; ctx.fillStyle=P_GOLD2; ctx.font='600 19px Cinzel,Georgia,serif';
         ctx.fillText((i+2)+' / '+total,PDFW-PMR,PDFH-PMB+38);
         ctx.textAlign='left';
@@ -6059,18 +6094,18 @@ async function exportChartPDF(action='download'){
     buttons.forEach(btn=>btn.classList.add('busy'));
     showToast(t('toast.pdf-gen'));
     try{
-        const canvases=await buildChartPdfPages(_currentChart);
+        const canvases=await baziTrPdf(()=>buildChartPdfPages(_currentChart));
         const pages=canvases.map(cv=>({bytes:_pdfDataURLToBytes(cv.toDataURL('image/jpeg',.93)),w:cv.width,h:cv.height}));
         const blob=_buildPdfBlob(pages);
         const safe=(_currentChart.name||'BaZi').replace(/[^\p{L}\p{N} _-]/gu,'').trim().replace(/\s+/g,'-')||'BaZi';
-        const filename='Mi-Carta-BaZi-'+safe+'.pdf';
+        const filename=({en:'My-BaZi-Chart',pt:'Meu-Mapa-BaZi',fr:'Mon-Theme-BaZi',de:'Mein-BaZi-Chart',it:'La-Mia-Carta-BaZi'}[_lang]||'Mi-Carta-BaZi')+'-'+safe+'.pdf';
         const isNative=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();
         const plugins=window.Capacitor&&window.Capacitor.Plugins;
         if(isNative&&plugins&&plugins.Filesystem){
             const base64=await _blobToBase64(blob);
             if(action==='share'&&plugins.Share){
                 const saved=await plugins.Filesystem.writeFile({path:filename,data:base64,directory:'CACHE'});
-                await plugins.Share.share({title:'Mi Carta BaZi',text:'Mi Carta BaZi completa · 四柱八字',files:[saved.uri],dialogTitle:'Compartir tu Carta BaZi en PDF'});
+                await plugins.Share.share({title:(_lang==='es' ? 'Mi Carta BaZi' : (({pt:'Meu Mapa BaZi',fr:'Mon thème BaZi',de:'Mein BaZi-Chart',it:'La mia carta BaZi'}[_lang]||'My BaZi Chart'))),text:(_lang==='es' ? 'Mi Carta BaZi completa · 四柱八字' : (({pt:'Meu mapa BaZi completo · 四柱八字',fr:'Mon thème BaZi complet · 四柱八字',de:'Mein vollständiges BaZi-Chart · 四柱八字',it:'La mia carta BaZi completa · 四柱八字'}[_lang]||'My full BaZi chart · 四柱八字'))),files:[saved.uri],dialogTitle:(_lang==='es' ? 'Compartir tu Carta BaZi en PDF' : (({pt:'Compartilhar seu mapa BaZi em PDF',fr:'Partager votre thème BaZi en PDF',de:'Dein BaZi-Chart als PDF teilen',it:'Condividi la tua carta BaZi in PDF'}[_lang]||'Share your BaZi chart as PDF')))});
                 showToast(t('toast.pdf-shared'));
             }else{
                 await plugins.Filesystem.writeFile({path:filename,data:base64,directory:'DOCUMENTS',recursive:true});
@@ -6079,7 +6114,7 @@ async function exportChartPDF(action='download'){
         } else {
             const file=new File([blob],filename,{type:'application/pdf'});
             if(action==='share'&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-                await navigator.share({title:'Mi Carta BaZi',text:'Mi Carta BaZi completa · 四柱八字',files:[file]});
+                await navigator.share({title:(_lang==='es' ? 'Mi Carta BaZi' : (({pt:'Meu Mapa BaZi',fr:'Mon thème BaZi',de:'Mein BaZi-Chart',it:'La mia carta BaZi'}[_lang]||'My BaZi Chart'))),text:(_lang==='es' ? 'Mi Carta BaZi completa · 四柱八字' : (({pt:'Meu mapa BaZi completo · 四柱八字',fr:'Mon thème BaZi complet · 四柱八字',de:'Mein vollständiges BaZi-Chart · 四柱八字',it:'La mia carta BaZi completa · 四柱八字'}[_lang]||'My full BaZi chart · 四柱八字'))),files:[file]});
                 showToast(t('toast.pdf-shared'));
             } else {
                 _downloadPdfInBrowser(blob,filename);
@@ -6166,7 +6201,7 @@ function _setPkVal(field, val) {
     if (!btn) return;
     const found = (_pkOpts[field] || []).find(o => String(o.v) === String(val));
     if (found) { btn.textContent = found.l; btn.classList.toggle('ph', val === ''); }
-    else { btn.textContent = '— '+_pkTitle(field)+' —'; btn.classList.add('ph'); }
+    else { btn.textContent = _pkTitle(field); btn.classList.add('ph'); }
 }
 
 function openPicker(field) {
@@ -6211,13 +6246,14 @@ function closePicker(withSound=false) {
 }
 
 function buildSelects() {
-    const MES = _lang==='en'
-        ? ['January','February','March','April','May','June','July','August','September','October','November','December']
-        : ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const MES = Array.from({length:12}, (_,i) => {
+        const n = new Intl.DateTimeFormat(_locale(), {month:'long'}).format(new Date(2026, i, 15));
+        return n.charAt(0).toUpperCase() + n.slice(1);
+    });
     const days   = Array.from({length:31}, (_,i) => ({v:i+1, l:String(i+1)}));
     const months = MES.map((n,i) => ({v:i+1, l:n}));
-    const hours  = [{v:'',l:'— — — —'}, ...Array.from({length:24}, (_,i) => ({v:i, l:String(i)}))];
-    const mins   = [{v:'',l:'— — — —'}, ...Array.from({length:60}, (_,i) => ({v:i, l:':'+String(i).padStart(2,'0')}))];
+    const hours  = [{v:'',l:'--'}, ...Array.from({length:24}, (_,i) => ({v:i, l:String(i)}))];
+    const mins   = [{v:'',l:'--'}, ...Array.from({length:60}, (_,i) => ({v:i, l:':'+String(i).padStart(2,'0')}))];
     ['bday','b2day','c2day'].forEach(f   => { _pkOpts[f] = days;   });
     ['bmonth','b2month','c2month'].forEach(f => { _pkOpts[f] = months; });
     ['bhour','b2hour','c2hour'].forEach(f => { _pkOpts[f] = hours; });
@@ -6330,7 +6366,7 @@ async function geocodeCity() {
 function updateCoordsDisplay(state) {
     const el = document.getElementById('coordsDisplay');
     if (!el) return;
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if (!state)                el.innerHTML = '';
     else if (state==='loading')   el.innerHTML = `<span class="coords-warn">${en?'Looking up city…':'Buscando ciudad…'}</span>`;
     else if (state==='notfound')  el.innerHTML = `<span class="coords-err">${en?'City not found':'Ciudad no encontrada'}</span>`;
@@ -6459,8 +6495,8 @@ function calculate(override, returnTarget, translationOnly=false){
     const cyPos=((lunarAdjustedYear(y,m,d)-4)%60+60)%60;
     document.getElementById('annualSign').innerHTML=`
         <div class="annual-sign-kicker">${t('annual-sign.kicker')}</div>
-        <div class="annual-sign-title" style="color:${EC_yp.txt};">${animalName(BRANCH_ANIMAL[sp.bi])} ${_lang==='en'?'of':'de'} ${elementName(STEM_EL[sp.si])}</div>
-        <div class="annual-sign-meta"><span class="annual-sign-cn">${STEMS[sp.si]}${BRANCHES[sp.bi]}</span> · ${elementName(STEM_EL[sp.si])} ${STEM_POL[sp.si]} · ${t('annual-sign.cycle')} ${cyPos+1}/60</div>${nyNote?`<div class="ny-note">${nyNote}</div>`:''}`;
+        <div class="annual-sign-title" style="color:${EC_yp.txt};">${animalName(BRANCH_ANIMAL[sp.bi])} ${_lang!=='es'?'of':'de'} ${elementName(STEM_EL[sp.si])}</div>
+        <div class="annual-sign-meta"><span class="annual-sign-cn">${STEMS[sp.si]}${BRANCHES[sp.bi]}</span> · <span>${elementName(STEM_EL[sp.si])} ${STEM_POL[sp.si]}</span> · ${t('annual-sign.cycle')} ${cyPos+1}/60</div>${nyNote?`<div class="ny-note">${nyNote}</div>`:''}`;
 
     // ── Pillars
     const pw=document.getElementById('pillarsWrap');
@@ -6599,7 +6635,7 @@ function pairIn(pairs, a, b) {
 }
 
 function branchRelation(biA, biB) {
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if (biA === biB) return {kind:'same', score:74, label:en?'Same branch resonance':'Resonancia de la misma rama'};
     if (pairIn(LIU_HE,biA,biB)) return {kind:'combine',score:96,label:en?'六合 six harmonies combination':'六合 combinación de seis armonías'};
     if (SAN_HE.some(t=>t.includes(biA)&&t.includes(biB))) return {kind:'trine',score:87,label:en?'三合 affinity within the same trine':'三合 afinidad dentro del mismo trino'};
@@ -6611,7 +6647,7 @@ function branchRelation(biA, biB) {
 
 function stemRelation(siA, siB) {
     const elA=STEM_EL[siA], elB=STEM_EL[siB];
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if (pairIn(STEM_HE,siA,siB)) return {kind:'combine',score:96,label:en?'天干五合 stem combination':'天干五合 combinación entre tallos'};
     if (pairIn(STEM_CHONG,siA,siB)) return {kind:'clash',score:32,label:en?'Heavenly stem clash':'Choque entre tallos celestes'};
     if (siA===siB) return {kind:'same',score:72,label:en?'Same stem: very similar style':'Mismo tallo: estilo muy parecido'};
@@ -6637,7 +6673,7 @@ function branchLabel(biA, biB) {
 }
 
 function dmRelLabel(elA, elB) {
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if (elA === elB) return en?`Same element — direct resonance`:`Mismo elemento — resonancia directa`;
     if (EL_GENERATES[elA] === elB) return en?`${elA} nurtures ${elB} — you support them`:`${elA} nutre ${elB} — tú la/lo apoyas`;
     if (EL_GENERATES[elB] === elA) return en?`${elB} nurtures ${elA} — they support you`:`${elB} nutre ${elA} — te apoya`;
@@ -6656,7 +6692,7 @@ function dmScore(elA, elB) {
 }
 
 function compatVerdict(pct) {
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if (pct >= 82) return ['♾','var(--gold)',en?'Very high energetic affinity. There are clear supports between both charts, without eliminating the day-to-day work.':'Afinidad energética muy alta. Hay apoyos claros entre ambas cartas, sin que eso elimine el trabajo cotidiano.'];
     if (pct >= 70) return ['♡','#e87090',en?'High affinity. The relationship has natural resources for mutual understanding and repairing differences.':'Afinidad alta. La relación cuenta con recursos naturales para entenderse y reparar sus diferencias.'];
     if (pct >= 57) return ['◈','#5aaaf0',en?'Mixed and constructive compatibility. Support points can offset friction when used consciously.':'Compatibilidad mixta y constructiva. Sus puntos de apoyo pueden compensar las fricciones si se usan con conciencia.'];
@@ -6701,7 +6737,7 @@ function compatibilityProfileMatch(name,d,m,y) {
 function openCompatSavePrompt(name) {
     const overlay=document.getElementById('compatSaveOv'),copy=document.getElementById('compatSaveCopy');
     if(!overlay||!copy)return;
-    copy.textContent=_lang==='en'?`Do you want to save ${name} as a new person in My people?`:`¿Quieres guardar a ${name} como persona nueva en Mis personas?`;
+    copy.textContent=_lang!=='es'?`Do you want to save ${name} as a new person in My people?`:`¿Quieres guardar a ${name} como persona nueva en Mis personas?`;
     overlay.classList.add('open');
 }
 
@@ -6770,7 +6806,7 @@ function calcCompatibility(saveNewProfile) {
         const strength=relationConflictStrength(rel,context);
         if(strength) conflictSignals.push({strength,title,copy});
     }
-    const en=_lang==='en';
+    const en=_lang!=='es';
     addConflict(dayBranchRel,'day',t('compat.f.partner-palace'),`${dayBranchRel.label}: ${en?'may activate tension in intimacy, cohabitation, or commitment expectations.':'puede activar tensión en intimidad, convivencia o expectativas de compromiso.'}`);
     addConflict(monthBranchRel,'month',t('compat.f.daily-rhythm'),`${monthBranchRel.label}: ${en?'may differ in habits, responsibilities, or ways of organizing life.':'pueden diferir en hábitos, responsabilidades o manera de organizar la vida.'}`);
     addConflict(crossAB,'cross',`${nameA}: ${en?'intimacy and daily life of':'intimidad y rutina de'} ${nameB}`,`${crossAB.label}: ${en?'what is intimate may rub against the other person\'s practical demands.':'lo íntimo puede rozar con las demandas prácticas de la otra persona.'}`);
@@ -6986,7 +7022,7 @@ function compStarsSim(sa,sb){
     let inter=0; sa.forEach(s=>{if(sb.has(s))inter++;}); return Math.round(inter/uni.size*100);
 }
 function compSimVerdict(p){
-    const en=_lang==='en';
+    const en=_lang!=='es';
     if(p>=82) return ['#5bcc8a', en?'Kindred spirits — remarkably alike':'Almas afines — se parecen muchísimo'];
     if(p>=66) return ['#8fce6a', en?'Clearly more alike than different':'Claramente más parecidos que distintos'];
     if(p>=50) return ['#bd8cff', en?'A balanced blend of likeness and contrast':'Una mezcla equilibrada de parecidos y contrastes'];
@@ -7000,7 +7036,7 @@ function openComparativa(){
     if(!_currentChart){ showToast(t('toast.no-chart')); return; }
     refreshComparativaSelect();
     const res=document.getElementById('comparativaResult'); if(res) res.style.display='none';
-    navPush('scr-comparativa', _lang==='en'?'Comparison':'Comparativa');
+    navPush('scr-comparativa', _lang!=='es'?'Comparison':'Comparativa');
 }
 function comparativaChartFromProfile(p){
     // Un perfil "solo año" no tiene día/mes: no hay Maestro del Día que comparar
@@ -7012,7 +7048,7 @@ function comparativaChartFromProfile(p){
     return {yp,mp,dp,hp,hourKnown:hk,name:profileLabel(p)};
 }
 function refreshComparativaSelect(){
-    const en=_lang==='en';
+    const en=_lang!=='es';
     const profileOpts=_profiles.map(p=>`<option value="${p.id}">${safeText(profileLabel(p))}</option>`).join('');
     // Persona A — tu carta actual por defecto + todos los perfiles
     const selA=document.getElementById('comparativaSelectA');
@@ -7058,11 +7094,11 @@ function calcComparativa(){
     try{ _calcComparativa(); }
     catch(e){
         console.error('calcComparativa',e);
-        alert(_lang==='en'?'Could not compare these charts. Check both people have a full birth date.':'No se pudo comparar estas cartas. Revisa que ambas personas tengan fecha de nacimiento completa.');
+        alert(_lang!=='es'?'Could not compare these charts. Check both people have a full birth date.':'No se pudo comparar estas cartas. Revisa que ambas personas tengan fecha de nacimiento completa.');
     }
 }
 function _calcComparativa(){
-    const en=_lang==='en';
+    const en=_lang!=='es';
     // ── Persona A: tu carta actual o un perfil elegido
     const aVal=(document.getElementById('comparativaSelectA')||{}).value||'__current';
     let A;
@@ -7367,7 +7403,7 @@ async function exportPersonas() {
     a.click();
     URL.revokeObjectURL(url);
     const n = _profiles.length;
-    const exportMsg = _lang==='en' ? `✓ Saved to Downloads: bazi-people-${fecha}.json (${n} person${n!==1?'s':''})` : `✓ Guardado en Descargas: bazi-personas-${fecha}.json (${n} persona${n!==1?'s':''})`;
+    const exportMsg = _lang!=='es' ? `✓ Saved to Downloads: bazi-people-${fecha}.json (${n} person${n!==1?'s':''})` : `✓ Guardado en Descargas: bazi-personas-${fecha}.json (${n} persona${n!==1?'s':''})`;
     showToast(exportMsg);
 }
 function importPersonas() {
@@ -7387,7 +7423,7 @@ function handleImportFile(e) {
             if (!nuevas.length) { showToast(t('toast.all-exist')); return; }
             _profiles = [..._profiles, ...nuevas];
             persistProfiles(); renderProfiles();
-            const n2=nuevas.length; const importMsg=_lang==='en'?`✓ ${n2} person${n2!==1?'s':''} imported`:`✓ ${n2} persona${n2!==1?'s':''} importada${n2!==1?'s':''}`;
+            const n2=nuevas.length; const importMsg=_lang!=='es'?`✓ ${n2} person${n2!==1?'s':''} imported`:`✓ ${n2} persona${n2!==1?'s':''} importada${n2!==1?'s':''}`;
             showToast(importMsg);
         } catch(e) { showToast(t('toast.invalid-file')); }
     };
@@ -7600,7 +7636,7 @@ refreshCompatProfileSelect();
         <div class="rating-title">¿Cómo vas con la app?</div>
         <div class="rating-sub">Tu opinión nos ayuda a mejorar y a llegar a más personas.</div>
         <div class="rating-btns">
-            <button class="rating-btn-yes" onclick="openRating()">Me encanta &nbsp;♥</button>
+            <button class="rating-btn-yes" onclick="openRating()">Calificar</button>
             <button class="rating-btn-no"  onclick="dismissRating()">Todavía no, quizás después</button>
         </div>
     </div>

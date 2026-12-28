@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   Tu Carta BaZi — Guía Feng Shui Personal (PDF) 风水指南
+   DragonShen — Guía Feng Shui Personal (PDF) 风水指南
    ───────────────────────────────────────────────────────────────────────
    El PDF de la Carta Feng Shui. No es el resumen de la pantalla: es la guía
    completa que alguien se lleva y usa durante un mes — con su perfil de
@@ -27,6 +27,11 @@
 
   function svgToImg(svg, w, h) {
     return new Promise(function (res) {
+      // El texto de los dibujos no pasa por el canvas: se traduce aquí.
+      if (window.baziTr) svg = svg.replace(/(<(?:text|tspan)\b[^>]*>)([^<]+)/g, function (m, tag, txt) {
+        var tr = window.baziTr(txt);
+        return tr === txt ? m : tag + tr.replace(/&(?!\w+;|#)/g, '&amp;').replace(/</g, '&lt;');
+      });
       var s = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" ');
       var img = new Image();
       img.onload = function () { res(img); };
@@ -534,7 +539,7 @@
       _pdfWatermark(ctx, .075);
       ctx.strokeStyle = P_LINE; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PML, PDFH - PMB + 6); ctx.lineTo(PDFW - PMR, PDFH - PMB + 6); ctx.stroke();
       ctx.textAlign = 'left'; ctx.fillStyle = P_FAINT; ctx.font = '19px Georgia,serif';
-      ctx.fillText((doc.name ? doc.name + ' · ' : '') + 'Tu Carta BaZi · 四柱八字', PML, PDFH - PMB + 38);
+      ctx.fillText((doc.name ? doc.name + ' · ' : '') + 'DragonShen · 四柱八字', PML, PDFH - PMB + 38);
       ctx.textAlign = 'right'; ctx.fillStyle = P_GOLD2; ctx.font = '600 19px Cinzel,Georgia,serif';
       ctx.fillText((i + 2) + ' / ' + total, PDFW - PMR, PDFH - PMB + 38);
       ctx.textAlign = 'left';
@@ -981,7 +986,7 @@
     // ── 11 · RETO 30 DÍAS ──
     doc.startChapter('Tu reto de 30 días · ' + x.year, '三十天');
     var w1 = F.dirN(byScore[0].main), w2 = F.dirN(byScore[1].main), g1 = byScore[0].a.es.toLowerCase(), g2 = byScore[1].a.es.toLowerCase();
-    P(doc, 'Un plan diario de 10 a 20 minutos para transformar tu espacio en un mes, ordenado de lo más fácil a lo más profundo. Marca cada casilla al terminar. Está pensado para las dos áreas que más ayuda necesitan en ' + x.year + ': ' + g1 + ' y ' + g2 + '.');
+    P(doc, 'Un plan diario de 10 a 20 minutos para transformar tu espacio en un mes, ordenado de lo más fácil a lo más profundo. Marca cada casilla al terminar. Está pensado para las dos áreas que más ayuda necesitan en ' + x.year + ': ' + g1 + ' + ' + g2 + '.');
     var weeks = [
       ['Semana 1 · Despeja', ['Día 1: la entrada y la puerta principal. Barre, limpia y quita lo que estorbe.', 'Día 2: el centro de la casa. Nada pesado, roto ni acumulado.', 'Día 3: el rincón ' + w1 + ' (' + g1 + '). Limpia a fondo y tira lo que no uses.', 'Día 4: cajones y closets, 15 minutos. Dona lo que no usas hace un año.', 'Día 5: baño. Revisa tapas, puertas, fugas y pon tu planta o luz.', 'Día 6: cocina. Limpia la estufa y revisa la caducidad de lo guardado.', 'Día 7: descanso. Camina por tu casa y anota tres cosas que se sienten pesadas.']],
       ['Semana 2 · Orienta', ['Día 8: marca los nueve rincones con cinta usando la brújula.', 'Día 9: gira la cama hacia ' + dd('ty') + ', ' + dd('yn') + ' o ' + dd('fw') + ' si puedes.', 'Día 10: acomoda el escritorio mirando ' + dd('sq') + ' o ' + dd('fw') + ' con pared atrás.', 'Día 11: sillón principal y mesa del comedor.', 'Día 12: quien cocina, mirando ' + dd('sq') + '.', 'Día 13: revisa la puerta de entrada: luz, tapete y libre de estorbos.', 'Día 14: descanso. Anota cómo te sientes.']],

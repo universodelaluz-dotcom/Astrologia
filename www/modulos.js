@@ -1,12 +1,12 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   Tu Carta BaZi — Módulos avanzados
+   DragonShen — Módulos avanzados
    Se auto-inyecta sobre la app principal sin modificar index.html.
    Depende de los globales del script principal (STEM_EL, EC, _currentChart…)
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
-  var EN = function () { return (typeof _lang !== 'undefined' && _lang === 'en'); };
+  var EN = function () { return (typeof _lang !== 'undefined' && _lang !== 'es'); };
   var $ = function (id) { return document.getElementById(id); };
   var chart = function () { return (typeof _currentChart !== 'undefined') ? _currentChart : null; };
   function elName(el) { return (typeof elementName === 'function') ? elementName(el) : el; }
@@ -1173,7 +1173,7 @@
 
   function notifTitle() {
     var day = todayScore(); var en = EN();
-    if (!day) return 'Tu Carta BaZi';
+    if (!day) return 'DragonShen';
     // Con carta del mazo, el título lleva el pulso y el cuerpo el consejo.
     if (topCard()) return (en ? 'Your pulse today: ' : 'Tu pulso de hoy: ') + day.overall + '/100';
     return (en ? 'Today is ' : 'Hoy es ') + STEMS[day.dp.si] + BRANCHES[day.dp.bi] + ' · ' + animalName(day.animal);
@@ -1190,17 +1190,18 @@
       var perm = ask ? await LN.requestPermissions() : await LN.checkPermissions();
       if (!perm || perm.display !== 'granted') return false;
       try { await LN.cancel({ notifications: NOTIF_IDS }); } catch (e) { }
+      if (window.baziTrReady) await window.baziTrReady();
       var c = chart(), en = EN(), list = [];
       for (var i = 0; list.length < 14; i++) {
         var at = new Date(); at.setDate(at.getDate() + i); at.setHours(hour, 0, 0, 0);
         if (at.getTime() <= Date.now()) continue;
-        var title = 'Tu Carta BaZi', body = en ? 'Open to see today\'s energy.' : 'Abre para ver la energía de hoy.';
+        var title = 'DragonShen', body = en ? 'Open to see today\'s energy.' : 'Abre para ver la energía de hoy.';
         if (c) {
           var day = buildEnergyDay(c, at.getFullYear(), at.getMonth() + 1, at.getDate());
           title = (en ? 'Your pulse today: ' : 'Tu pulso de hoy: ') + day.overall + '/100';
           body = typeof window.baziDayTip === 'function' ? window.baziDayTip(c, day, at) : pulseHeadline(day, en);
         }
-        list.push({ id: 8801 + list.length, title: title, body: body, schedule: { at: at, allowWhileIdle: true } });
+        list.push({ id: 8801 + list.length, title: (window.baziTr ? window.baziTr(title) : title), body: (window.baziTr ? window.baziTr(body) : body), schedule: { at: at, allowWhileIdle: true } });
       }
       await LN.schedule({ notifications: list });
       return true;
@@ -1248,10 +1249,11 @@
 
   // Deja el texto de hoy donde el service worker pueda leerlo sin recalcular
   // la carta (el SW no tiene acceso al motor BaZi).
-  function stashDailyText() {
+  async function stashDailyText() {
     if (!('caches' in window) || !chart()) return;
+    if (window.baziTrReady) await window.baziTrReady();
     try {
-      var payload = JSON.stringify({ title: notifTitle(), body: notifBody(), day: new Date().toDateString() });
+      var payload = JSON.stringify({ title: (window.baziTr ? window.baziTr(notifTitle()) : notifTitle()), body: (window.baziTr ? window.baziTr(notifBody()) : notifBody()), day: new Date().toDateString() });
       caches.open('bazi-data').then(function (c) {
         c.put('bazi-daily-text', new Response(payload, { headers: { 'Content-Type': 'application/json' } }));
       }).catch(function () { });
@@ -1259,7 +1261,8 @@
   }
 
   // Respaldo universal: si hoy ya pasó la hora y no se ha avisado, avisa al abrir.
-  function catchUpNotification() {
+  async function catchUpNotification() {
+    if (window.baziTrReady) await window.baziTrReady();
     if (!notifOn() || !('Notification' in window) || Notification.permission !== 'granted') return;
     if (capacitorNotifications()) return;               // el nativo ya lo maneja
     var today = new Date().toDateString();
@@ -1268,7 +1271,7 @@
     if (new Date().getHours() < notifHour()) return;
     if (!chart()) return;
     try {
-      new Notification(notifTitle(), { body: notifBody(), icon: '/iconos/icon-192.png', badge: '/iconos/icon-192.png', tag: 'bazi-daily' });
+      new Notification((window.baziTr ? window.baziTr(notifTitle()) : notifTitle()), { body: (window.baziTr ? window.baziTr(notifBody()) : notifBody()), icon: '/iconos/icon-192.png', badge: '/iconos/icon-192.png', tag: 'bazi-daily' });
       localStorage.setItem(LS_NOTIF_LAST, today);
     } catch (e) { }
   }

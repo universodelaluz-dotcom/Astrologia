@@ -11,8 +11,8 @@ const PAYPAL_BASE = PAYPAL_MODE === 'live'
 //  - full: desbloqueo total de la app ("Libre"), de por vida.
 //  - pdf : una carta en PDF de una sola configuración.
 export const PRODUCTS = {
-  full: { price: '149.00', currency: 'USD', description: 'Tu Carta BaZi · App completa (Libre) de por vida' },
-  pdf:  { price: '10.00',  currency: 'USD', description: 'Tu Carta BaZi · Carta completa en PDF (una configuración)' },
+  full: { price: '149.00', currency: 'USD', description: 'DragonShen · App completa (Libre) de por vida' },
+  pdf:  { price: '10.00',  currency: 'USD', description: 'DragonShen · Carta completa en PDF (una configuración)' },
 };
 
 export function getProduct(id) {

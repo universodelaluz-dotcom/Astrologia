@@ -4,6 +4,7 @@
 -keepclassmembers class * { @com.getcapacitor.annotation.CapacitorPlugin *; }
 
 # Plugins
+-keep class com.bazi.astro.** { *; }
 -keep class io.capawesome.capacitorjs.plugins.appupdate.** { *; }
 
 # WebView JS bridge

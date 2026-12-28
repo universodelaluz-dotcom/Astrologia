@@ -1,0 +1,131 @@
+/* Portada y barras, en el mismo lenguaje que AfirmaFlow: morado profundo, tarjetas
+   blancas de esquinas cortas, iconos de línea y pestañas abajo. */
+:root { --po-noche: linear-gradient(180deg, #1d1233 0%, #362262 100%); --po-acento: linear-gradient(135deg, #4a2d8a, #7a4fc4); --po-sombra: 0 1px 3px rgba(35,18,66,.10), 0 6px 18px rgba(35,18,66,.06); }
+:root[data-theme="dark"] { --po-sombra: 0 2px 10px rgba(0,0,0,.35); }
+
+/* ── Barra de arriba ── */
+html body .app-bar { background: var(--po-noche); border: 0; box-shadow: 0 4px 14px rgba(20,8,45,.25); grid-template-columns: 46px minmax(0,1fr) 46px; column-gap: 8px; }
+html body .bar-title { color: #fff; text-shadow: none; font-size: 15px; letter-spacing: 3px; text-transform: uppercase; grid-column: 2; grid-row: 1; }
+html body .bar-title.detail { font-size: 14px; letter-spacing: 1px; text-transform: none; }
+html body .bar-back, html body .bar-home, html body .bar-switch, #barTema { color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; }
+html body .bar-back { grid-column: 1; grid-row: 1; width: 42px; height: 40px; padding: 0; justify-content: center; }
+html body #barBackLabel, html body .bar-home { display: none !important; }
+html body .bar-switch { grid-column: 3; grid-row: 1; max-width: 46px; overflow: hidden; }
+#barTema { display: none; grid-column: 3; grid-row: 1; justify-self: end; width: 42px; height: 40px; place-items: center; cursor: pointer; }
+body.en-raiz #barTema { display: grid; }
+
+/* ── Pestañas de abajo ── */
+#tabs { display: none; flex-shrink: 0; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px)); background: var(--po-noche); position: relative; z-index: 5; }
+body.en-raiz #tabs { display: grid; }
+#tabs button { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 2px; border: 1px solid transparent; border-radius: 8px; background: none; color: rgba(255,255,255,.72); font: 600 11.5px/1.2 system-ui, sans-serif; cursor: pointer; }
+#tabs button.on { color: #fff; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); }
+#tabs span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body #scr-home, html body #scr-results { padding: 18px 16px 28px; }
+
+/* ── Saludo y ficha de la carta ── */
+html body #resultHero { display: flex; flex-direction: column; background: none; border: 0; box-shadow: none; padding: 0; margin: 0 0 14px; text-align: left; }
+#resultHero .result-hero-kicker, #resultHero .result-hero-title, #resultHero .result-profile-label, #resultHero .result-profile-value { display: none; }
+.po-hola { order: -3; color: var(--cream); font: 400 32px/1.15 Georgia, 'Times New Roman', serif; }
+html body #resultHero .result-hero-date { order: -2; margin: 6px 0 14px; color: var(--dim); font: 14px/1.5 system-ui, sans-serif; letter-spacing: 0; opacity: 1; }
+html body #resultHero .result-talismans { order: -1; gap: 0; background: var(--card); border-radius: 10px; box-shadow: var(--po-sombra); overflow: hidden; }
+html body #resultHero .result-talisman { display: grid; grid-template-columns: 50px minmax(0,1fr); column-gap: 10px; align-items: center; align-content: center; text-align: left; padding: 12px; min-height: 0; border: 0 !important; border-radius: 0; background: none; box-shadow: none; }
+html body #resultHero .result-talisman + .result-talisman { border-left: 1px solid var(--border) !important; }
+html body #resultHero .result-talisman-img { grid-row: 1 / span 3; width: 50px; height: 50px; margin: 0; filter: none; }
+html body #resultHero .result-talisman-type { font: 600 10.5px/1.3 system-ui, sans-serif; letter-spacing: .6px; }
+html body #resultHero .result-talisman-name { margin: 2px 0 0; font-size: 17px; text-shadow: none; }
+html body #resultHero .result-talisman-meta { margin: 0; font: 12px/1.35 system-ui, sans-serif; }
+html body #resultHero .result-profile-name { margin: 8px 0 0; padding: 0; background: none; border: 0; box-shadow: none; }
+html body #resultHero .result-profile-head { justify-content: flex-end; }
+html body #resultHero .result-profile-action.saved { display: none; }
+html body #resultHero .result-profile-action { width: 100%; justify-content: center; min-height: 40px; background: var(--card); border: 0; border-radius: 8px; box-shadow: var(--po-sombra); }
+
+/* ── Lectura diaria y pulso ── */
+html body #dailyPreview { background: var(--po-acento); border: 0; border-radius: 10px; box-shadow: var(--po-sombra); margin: 0 0 10px; }
+html body #dailyPreview, html body #dailyPreview * { color: #fff !important; }
+html body #dailyPreview::before, html body #dailyPreview::after { opacity: .12; }
+html body #baziPulse > * { border: 0; border-radius: 10px; box-shadow: var(--po-sombra); background: var(--card); }
+
+/* ── Calificar y compartir ── */
+html body .ap-dos button { background: var(--po-noche); color: #fff; border: 0; border-radius: 8px; box-shadow: var(--po-sombra); }
+html body .ap-dos button svg { color: #fff; }
+
+/* ── Herramientas ── */
+.po-titulo { margin: 18px 0 10px; color: var(--cream); font: 400 21px/1.3 Georgia, 'Times New Roman', serif; }
+html body .gr-grid { gap: 10px; margin-top: 0; }
+html body .gr-card { text-align: left; padding: 14px 12px; border: 0; border-radius: 10px; box-shadow: var(--po-sombra); }
+html body .gr-card:active { transform: scale(.98); }
+html body .gr-ic, html body .gr-h-ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; background: rgba(122,79,196,.13); color: var(--gold); }
+html body .gr-h-ic { margin: 0 auto; }
+html body .gr-cn, html body .gr-c { display: none; }
+html body .gr-n { margin-top: 10px; font: 700 15px/1.3 system-ui, sans-serif; }
+html body .gr-s { margin-top: 3px; font: 12.5px/1.4 system-ui, sans-serif; }
+html body #baziSueltos .nav-cell { border: 0; border-radius: 10px; box-shadow: var(--po-sombra); }
+html body .ap-cuatro button { border: 0; border-radius: 10px; box-shadow: var(--po-sombra); }
+html body #downloadPdfBtn { background: var(--po-noche); border: 0; border-radius: 10px; box-shadow: var(--po-sombra); }
+html body #downloadPdfBtn, html body #downloadPdfBtn * { color: #fff; }
+
+/* Las pestañas van fijas abajo y la pantalla termina donde empiezan. */
+:root { --tabs-h: calc(66px + env(safe-area-inset-bottom, 0px)); }
+html body #tabs { position: fixed; left: 0; right: 0; bottom: 0; height: var(--tabs-h); z-index: 400; align-content: start; }
+html body.en-raiz .viewport { bottom: var(--tabs-h); }
+html body.en-raiz .toast { bottom: calc(var(--tabs-h) + 10px); }
+
+/* ── Pantalla de inicio (datos de nacimiento) ── */
+html body #scr-home { padding: 0 16px 28px; }
+html body #scr-home .home-hero { width: auto; max-width: none; margin: 0 -16px; padding: 14px 24px 58px; background: var(--po-noche); border-radius: 0 0 22px 22px; text-align: center; }
+html body #scr-home .home-logo-frame { width: 172px; height: 172px; margin: 0 auto; border-radius: 50%; }
+html body #scr-home .home-sub { margin-top: 18px; color: #fff; font: 400 21px/1.3 Georgia, 'Times New Roman', serif; letter-spacing: 0; text-transform: none; }
+html body #scr-home > .card { position: relative; margin: -36px 0 12px; padding: 18px 16px; border: 0; border-radius: 12px; box-shadow: 0 10px 28px rgba(35,18,66,.16); }
+html body #scr-home .sec-title { margin-bottom: 16px; color: var(--cream); font: 400 20px/1.3 Georgia, 'Times New Roman', serif; letter-spacing: 0; text-transform: none; text-align: left; border: 0; }
+html body #scr-home .fg label, html body #scr-home .gender-label, html body #scr-home .solar-home-label { font: 600 12px/1.3 system-ui, sans-serif; letter-spacing: .4px; text-transform: none; color: var(--dim); }
+html body #scr-home .form-date { grid-template-columns: minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr); gap: 8px; }
+html body #scr-home .fg .sel-btn, html body #scr-home .fg input { width: 100%; height: 46px; min-height: 46px; padding-top: 0; padding-bottom: 0; border-radius: 8px; font: 15px/1.2 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #scr-home .fg .sel-btn { padding-left: 12px; padding-right: 28px; text-align: left; background-position: right 10px center; }
+html body #scr-home .fg-hint, html body #scr-home .profile-save-hint { font: 12.5px/1.45 system-ui, sans-serif; font-style: normal; }
+html body #scr-home .gender-toggle { border-radius: 8px; }
+html body #scr-home .gender-btn { border-radius: 6px; font: 600 13px/1 system-ui, sans-serif; letter-spacing: 0; text-transform: none; min-height: 36px; }
+html body #scr-home .gender-btn.active { background: var(--po-acento); color: #fff; }
+html body #scr-home .btn { min-height: 52px; border: 0; border-radius: 10px; background: var(--po-acento); color: #fff; font: 700 16px/1.2 system-ui, sans-serif; letter-spacing: .2px; text-transform: none; box-shadow: 0 8px 20px rgba(74,45,138,.35); }
+/* Mis personas y Configuración ya están en las pestañas. */
+html body #scr-home > .settings-entry { display: none; }
+
+/* ══ El mismo lenguaje en Personas, Ajustes y las pantallas internas ══ */
+html body .screen.detail { padding-left: 16px; padding-right: 16px; }
+html body .screen.detail .card,
+html body .screen.detail :is([class$="-card"], [class*="-card "]):not(.gr-card, .tc-card, .mx-card, .kc-card, .ob-card) { border-color: transparent; border-radius: 10px; box-shadow: var(--po-sombra); }
+html body .screen.detail .card { border: 0; padding: 16px 14px; margin-bottom: 12px; }
+html body .zr-card, html body .sx-card, html body .mx-card, html body .annual-summary-card { border-radius: 10px; box-shadow: var(--po-sombra); }
+
+/* Títulos: serif, sin mayúsculas espaciadas */
+html body .screen.detail .sec-title, html body .settings-group-title { color: var(--cream); font: 400 19px/1.35 Georgia, 'Times New Roman', serif; letter-spacing: 0; text-transform: none; text-align: left; }
+html body .screen.detail .sec-title { justify-content: flex-start; }
+html body .settings-group-title { padding: 16px 16px 6px; }
+html body .detail-title { margin: 2px 0 14px; color: var(--cream); font: 400 26px/1.25 Georgia, 'Times New Roman', serif; letter-spacing: 0; text-transform: none; text-align: left; }
+
+/* Listas: cada renglón es su propia tarjeta */
+html body .screen.detail .nav-list { display: flex; flex-direction: column; gap: 10px; background: none; border: 0; box-shadow: none; overflow: visible; }
+html body .screen.detail .nav-list .nav-cell { background: var(--card); border: 0; border-radius: 10px; box-shadow: var(--po-sombra); }
+html body .screen.detail .nav-cell-title { font: 700 15px/1.3 system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+html body .screen.detail .nav-cell-sub { font: 12.5px/1.4 system-ui, sans-serif; letter-spacing: 0; }
+html body .screen.detail .gr-head { text-align: left; padding: 0 0 14px; }
+html body .screen.detail .gr-h-ic { margin: 0 0 8px; }
+html body .screen.detail .gr-h-n { font: 400 26px/1.25 Georgia, 'Times New Roman', serif; }
+html body .screen.detail .gr-h-n span { display: none; }
+html body .screen.detail .gr-h-s { font: 14px/1.5 system-ui, sans-serif; }
+
+/* Controles */
+html body .settings-label { font: 700 15px/1.3 system-ui, sans-serif; letter-spacing: 0; }
+html body .settings-help { font: 12.5px/1.45 system-ui, sans-serif; }
+html body .settings-segment { border-radius: 8px; }
+html body .settings-choice { border-radius: 6px; font: 600 13px/1 system-ui, sans-serif; letter-spacing: 0; text-transform: none; min-height: 36px; }
+html body .settings-choice.active { background: var(--po-acento); color: #fff; }
+html body .screen.detail .btn, html body .screen.detail :is(.kc-btn, .sx-btn, .mx-btn) { background: var(--po-acento); color: #fff; border: 0; border-radius: 10px; font: 700 15.5px/1.2 system-ui, sans-serif; letter-spacing: .2px; text-transform: none; }
+
+/* Personas */
+html body .pr-row { border: 0; border-radius: 10px; background: var(--card); box-shadow: var(--po-sombra); margin-bottom: 10px; }
+html body .pr-row.active { background: var(--card); box-shadow: var(--po-sombra), inset 3px 0 0 var(--gold); }
+
+/* Antetítulos: menos separados, sin gritar */
+html body :is(.annual-sign-kicker, .daily-date, .el-guide-title, .energy-eyebrow, .i-subtitle, .sa-fr-l) { letter-spacing: .8px; }
+html body .screen.detail label { letter-spacing: .3px; text-transform: none; }
+html body .screen.detail .paywall-card, html body .screen.detail .lock-card { border-radius: 10px; }

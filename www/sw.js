@@ -1,14 +1,32 @@
 // Service Worker para cachear assets y permitir uso offline (PWA iOS/Android)
-const CACHE = 'bazi-v4';   // v4: iconos ligeros y app completa sin conexión
+const CACHE = 'bazi-v16';   // v8: los dos PDF en cinco idiomas
 const DATA_CACHE = 'bazi-data';   // texto del recordatorio; sobrevive a cada versión
 const ASSETS = [
   '/',
+  '/apoyo.js',
+  '/portada.js',
+  '/portada.css',
+  '/estilo.css',
   '/brujula.js',
   '/cartashoy.js',
   '/diccionario.js',
   '/fscarta.js',
   '/fspdf.js',
   '/iching.js',
+  '/idiomas/pt.js',
+  '/idiomas/fr.js',
+  '/idiomas/de.js',
+  '/idiomas/it.js',
+  '/lecturas/pt.js',
+  '/lecturas/fr.js',
+  '/lecturas/de.js',
+  '/lecturas/it.js',
+  '/lecturas/pdf-en.js',
+  '/lecturas/pdf-pt.js',
+  '/lecturas/pdf-fr.js',
+  '/lecturas/pdf-de.js',
+  '/lecturas/pdf-it.js',
+  '/traductor.js',
   '/infocards.js',
   '/infocards2.js',
   '/kaucim.js',
@@ -56,7 +74,7 @@ self.addEventListener('periodicsync', e => {
       .then(c => c.match('bazi-daily-text'))
       .then(r => (r ? r.json() : null))
       .then(data => self.registration.showNotification(
-        (data && data.title) || 'Tu Carta BaZi',
+        (data && data.title) || 'DragonShen',
         {
           body: (data && data.body) || 'Abre para ver tu energía de hoy.',
           icon: '/iconos/icon-192.png',
@@ -86,14 +104,19 @@ self.addEventListener('fetch', e => {
   // El HTML y los scripts propios van SIEMPRE primero a la red para que cada
   // deploy sea visible de inmediato; la caché solo entra si no hay conexión.
   const url = new URL(e.request.url);
+  // La licencia y los pagos se consultan siempre al servidor, nunca a la caché.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
   const isOwnScript = url.origin === self.location.origin && url.pathname.endsWith('.js');
   const isDocument = e.request.mode === 'navigate' || e.request.url.endsWith('/index.html');
   if (isDocument || isOwnScript) {
     e.respondWith(
       fetch(e.request)
         .then(resp => {
-          const clone = resp.clone();
-          caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
+          // Un 404 o 500 pasajero no debe pisar la copia buena.
+          if (resp.ok) {
+            const clone = resp.clone();
+            caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
+          }
           return resp;
         })
         .catch(() => caches.match(e.request).then(cached => cached || (isDocument ? caches.match('/') : undefined)))
@@ -106,7 +129,7 @@ self.addEventListener('fetch', e => {
     caches.match(e.request).then(cached => {
       if (cached) return cached;
       return fetch(e.request).then(resp => {
-        if (resp.status === 200 && !e.request.url.includes('fonts.googleapis')) {
+        if (resp.status === 200 && !e.request.url.includes('googleapis')) {
           const clone = resp.clone();
           caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
         }

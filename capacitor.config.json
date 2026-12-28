@@ -1,6 +1,6 @@
 {
   "appId": "com.bazi.astro",
-  "appName": "Bazi App",
+  "appName": "DragonShen",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

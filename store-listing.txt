@@ -1,75 +1,243 @@
-══════════════════════════════════════════
-  TU CARTA BAZI — TEXTOS PARA PLAY STORE
-══════════════════════════════════════════
+DRAGONSHEN — FICHA DE PLAY STORE (diciembre 2026)
+Límites: nombre 30, descripción corta 80, descripción larga 4000.
 
-NOMBRE DE LA APP (máx 50 chars)
-────────────────────────────────
-Tu Carta BaZi — Astrología China
+══════ ESPAÑOL (es-419 / es-ES) ══════
 
-DESCRIPCIÓN CORTA (máx 80 chars)
-─────────────────────────────────
-Descubre tu carta BaZi: destino, talentos y ciclos de vida en 8 caracteres.
+[Nombre]
+DragonShen: Astrología China
 
-DESCRIPCIÓN LARGA (máx 4000 chars)
-────────────────────────────────────
-El BaZi (八字, "ocho caracteres") es el sistema de astrología china más preciso y completo. A partir de tu fecha, hora y lugar de nacimiento, construye una carta única que describe tu naturaleza, tus talentos, tus ciclos de vida y tus relaciones.
+[Descripción corta]
+Horóscopo chino, carta BaZi y Feng Shui para tu día y tu casa.
 
-✦ TU CARTA NATAL COMPLETA
-Calcula los Cuatro Pilares del Destino: Año, Mes, Día y Hora. Cada pilar revela un aspecto distinto de tu energía: tu herencia, tu entorno, tu esencia y tu potencial oculto.
+[Descripción larga]
+El BaZi (八字, "ocho caracteres") es un sistema tradicional de astrología china. Con tu fecha y hora de nacimiento, la app arma tu carta y te la explica con palabras sencillas.
 
-✦ LOS CINCO ELEMENTOS
-Descubre el equilibrio de Madera, Fuego, Tierra, Metal y Agua en tu carta. Entiende qué elementos te fortalecen, cuáles te drenan y cómo equilibrar tu energía en el día a día.
+TU CARTA
+• Los cuatro pilares: año, mes, día y hora
+• Tu signo y tu Maestro del Día
+• Los cinco elementos, los diez dioses y tu mapa de talentos
+• Estrellas y señales, y Zi Wei
 
-✦ MAPA DE TALENTOS
-Los Diez Dioses de tu carta se traducen en capacidades concretas: ¿eres mejor creando o ejecutando? ¿Liderando o analizando? Un radar visual muestra dónde fluye tu energía con más naturalidad.
+TU TIEMPO
+• La energía de hoy y un recordatorio diario opcional
+• Calendario con dinero, salud y amor
+• Panorama del año y ciclos de diez años
 
-✦ CICLOS DE FORTUNA Y PANORAMA ANUAL
-Cada 10 años tu carta entra en un ciclo distinto. La app calcula tus Da Yun (grandes ciclos) y te muestra mes a mes cómo la energía del año interactúa con tu carta — sin predicciones vacías, con cálculos reales.
+ADEMÁS
+• Compatibilidad de pareja, familia y equipo
+• Carta Feng Shui para tu casa, con brújula
+• Rostro y mano, I Ching y varillas del templo
+• Diccionario con los términos explicados
+• Informe en PDF
 
-✦ COMPATIBILIDAD
-Compara tu carta con la de tu pareja, familia o amigos. Analiza la dinámica entre los elementos y los Diez Dioses para entender cómo se complementan o tensionan sus energías.
+TUS DATOS
+• Se guardan en tu teléfono. Sin crear cuenta y sin anuncios.
+• Copia opcional en tu propio Google Drive o en un archivo.
 
-✦ ENERGÍA DEL DÍA
-Cada día tiene su propia energía según el calendario chino. La app calcula qué tan alineado está ese día con tu carta y te da una guía práctica para aprovecharlo.
+Gratis y completa. Los donativos son opcionales. Disponible en español, inglés, portugués, francés, alemán e italiano.
 
-✦ ESTRELLAS Y SEÑALES (神煞)
-Las estrellas chinas tradicionales revelan patrones especiales en tu carta: el Noble del Cielo, la Estrella Académica, el Caballo Mensajero, el Palio del Cielo y más.
+El contenido es cultural y de entretenimiento; no sustituye asesoría médica, psicológica, legal ni financiera.
 
-✦ MÚLTIPLES PERFILES
-Guarda las cartas de toda tu familia y amigos. Consulta cualquier carta con un toque, sin volver a introducir los datos.
+══════ ENGLISH (en-US) ══════
 
-✦ HORA SOLAR VERDADERA
-Activa la corrección de hora solar: la app localiza tu ciudad de nacimiento, obtiene las coordenadas reales y corrige la hora al tiempo solar verdadero (真太阳时) — tal como lo hacen los astrólogos profesionales.
+[Nombre]
+DragonShen: Chinese Astrology
 
-✦ 100% PRIVADO
-Todos tus datos se guardan únicamente en tu dispositivo. Sin cuentas. Sin servidores. Sin publicidad.
+[Descripción corta]
+Chinese horoscope, BaZi chart and Feng Shui for your day and your home.
 
-──────────────────────────────────
-CATEGORÍA SUGERIDA
-──────────────────────────────────
-Estilo de vida (Lifestyle)
+[Descripción larga]
+BaZi (八字, "eight characters") is a traditional system of Chinese astrology. From your birth date and time, the app builds your chart and explains it in plain words.
 
-ETIQUETAS / KEYWORDS SUGERIDAS
-───────────────────────────────
-bazi, carta natal china, astrología china, cuatro pilares, ocho caracteres, horóscopo chino, destino, talentos, compatibilidad, feng shui, diez dioses, cinco elementos
+YOUR CHART
+• The four pillars: year, month, day and hour
+• Your sign and your Day Master
+• Five elements, ten gods and your talent map
+• Stars and signals, and Zi Wei
 
-CLASIFICACIÓN DE CONTENIDO
-───────────────────────────
-Everyone (Todos) — sin violencia, sin contenido adulto, sin compras
+YOUR TIMING
+• Today’s energy and an optional daily reminder
+• Calendar with money, health and love
+• Yearly overview and ten-year cycles
 
-URL POLÍTICA DE PRIVACIDAD
-───────────────────────────
-https://universodelaluz-dotcom.github.io/Astrologia/privacy.html
-(activar GitHub Pages en Settings → Pages → rama main → carpeta /docs)
+ALSO
+• Compatibility for couples, family and teams
+• Feng Shui chart for your home, with compass
+• Face and hand reading, I Ching and temple sticks
+• Dictionary with every term explained
+• PDF report
 
-══════════════════════════════════════════
-  LO QUE AÚN NECESITAS HACER MANUALMENTE
-══════════════════════════════════════════
-1. Abrir Play Console → crear nueva app → pegar estos textos
-2. Subir screenshots (mínimo 2 de teléfono)
-3. Subir feature graphic 1024×500 px
-4. Llenar formulario Data Safety (lo que recopila la app: nada que se comparta)
-5. Completar el cuestionario de Content Rating
-6. Activar GitHub Pages en el repo para que la URL de privacidad funcione
-7. Diseñar ícono final 512×512 px para Play Store (el XML vectorial que hice
-   es para el launcher de Android, el Store pide un PNG plano de 512×512)
+YOUR DATA
+• Stored on your phone. No account and no ads.
+• Optional copy in your own Google Drive or in a file.
+
+Free and complete. Donations are optional. Available in Spanish, English, Portuguese, French, German and Italian.
+
+Content is cultural and for entertainment; it does not replace medical, psychological, legal or financial advice.
+
+══════ PORTUGUÊS (pt-BR) ══════
+
+[Nombre]
+DragonShen: Astrologia Chinesa
+
+[Descripción corta]
+Horóscopo chinês, mapa BaZi e Feng Shui para o seu dia e sua casa.
+
+[Descripción larga]
+O BaZi (八字, "oito caracteres") é um sistema tradicional de astrologia chinesa. Com sua data e hora de nascimento, o app monta seu mapa e explica com palavras simples.
+
+SEU MAPA
+• Os quatro pilares: ano, mês, dia e hora
+• Seu signo e seu Mestre do Dia
+• Cinco elementos, dez deuses e mapa de talentos
+• Estrelas e sinais, e Zi Wei
+
+SEU TEMPO
+• A energia de hoje e um lembrete diário opcional
+• Calendário com dinheiro, saúde e amor
+• Panorama do ano e ciclos de dez anos
+
+E MAIS
+• Compatibilidade de casal, família e equipe
+• Mapa Feng Shui da sua casa, com bússola
+• Rosto e mão, I Ching e varetas do templo
+• Dicionário com os termos explicados
+• Relatório em PDF
+
+SEUS DADOS
+• Ficam no seu telefone. Sem conta e sem anúncios.
+• Cópia opcional no seu próprio Google Drive ou em arquivo.
+
+Grátis e completo. Doações são opcionais. Disponível em espanhol, inglês, português, francês, alemão e italiano.
+
+O conteúdo é cultural e de entretenimento; não substitui orientação médica, psicológica, jurídica ou financeira.
+
+══════ FRANÇAIS (fr-FR) ══════
+
+[Nombre]
+DragonShen: Astro Chinoise
+
+[Descripción corta]
+Horoscope chinois, thème BaZi et Feng Shui pour vos journées et la maison.
+
+[Descripción larga]
+Le BaZi (八字, « huit caractères ») est un système traditionnel d’astrologie chinoise. À partir de votre date et heure de naissance, l’appli établit votre thème et l’explique simplement.
+
+VOTRE THÈME
+• Les quatre piliers : année, mois, jour et heure
+• Votre signe et votre Maître du Jour
+• Cinq éléments, dix dieux et carte des talents
+• Étoiles et signes, et Zi Wei
+
+VOTRE TEMPS
+• L’énergie du jour et un rappel quotidien facultatif
+• Calendrier argent, santé et amour
+• Bilan de l’année et cycles de dix ans
+
+AUSSI
+• Compatibilité couple, famille et équipe
+• Thème Feng Shui de la maison, avec boussole
+• Visage et main, Yi King et bâtonnets du temple
+• Dictionnaire des termes
+• Rapport en PDF
+
+VOS DONNÉES
+• Elles restent sur votre téléphone. Sans compte et sans publicité.
+• Copie facultative sur votre Google Drive ou dans un fichier.
+
+Gratuite et complète. Les dons sont facultatifs. Disponible en espagnol, anglais, portugais, français, allemand et italien.
+
+Contenu culturel et de divertissement ; il ne remplace aucun avis médical, psychologique, juridique ou financier.
+
+══════ DEUTSCH (de-DE) ══════
+
+[Nombre]
+DragonShen: China-Astrologie
+
+[Descripción corta]
+Chinesisches Horoskop, BaZi-Chart und Feng Shui für deinen Tag und Zuhause.
+
+[Descripción larga]
+BaZi (八字, „acht Zeichen“) ist ein traditionelles System der chinesischen Astrologie. Aus Geburtsdatum und -zeit erstellt die App dein Chart und erklärt es in einfachen Worten.
+
+DEIN CHART
+• Die vier Säulen: Jahr, Monat, Tag und Stunde
+• Dein Zeichen und dein Tagesmeister
+• Fünf Elemente, zehn Götter und Talentkarte
+• Sterne und Zeichen sowie Zi Wei
+
+DEINE ZEIT
+• Die Energie von heute und eine optionale Erinnerung
+• Kalender mit Geld, Gesundheit und Liebe
+• Jahresüberblick und Zehnjahreszyklen
+
+AUSSERDEM
+• Kompatibilität für Paare, Familie und Team
+• Feng-Shui-Chart für dein Zuhause, mit Kompass
+• Gesicht und Hand, I Ging und Tempelstäbchen
+• Wörterbuch aller Begriffe
+• PDF-Bericht
+
+DEINE DATEN
+• Sie bleiben auf deinem Telefon. Ohne Konto und ohne Werbung.
+• Optionale Kopie in deinem Google Drive oder als Datei.
+
+Kostenlos und vollständig. Spenden sind freiwillig. Auf Spanisch, Englisch, Portugiesisch, Französisch, Deutsch und Italienisch.
+
+Die Inhalte dienen Kultur und Unterhaltung und ersetzen keine medizinische, psychologische, rechtliche oder finanzielle Beratung.
+
+══════ ITALIANO (it-IT) ══════
+
+[Nombre]
+DragonShen: Astrologia Cinese
+
+[Descripción corta]
+Oroscopo cinese, carta BaZi e Feng Shui per la tua giornata e la casa.
+
+[Descripción larga]
+Il BaZi (八字, "otto caratteri") è un sistema tradizionale di astrologia cinese. Con la tua data e ora di nascita, l’app crea la tua carta e la spiega con parole semplici.
+
+LA TUA CARTA
+• I quattro pilastri: anno, mese, giorno e ora
+• Il tuo segno e il tuo Maestro del Giorno
+• Cinque elementi, dieci dèi e mappa dei talenti
+• Stelle e segnali, e Zi Wei
+
+IL TUO TEMPO
+• L’energia di oggi e un promemoria quotidiano facoltativo
+• Calendario con denaro, salute e amore
+• Panorama dell’anno e cicli di dieci anni
+
+INOLTRE
+• Compatibilità di coppia, famiglia e squadra
+• Carta Feng Shui della casa, con bussola
+• Viso e mano, I Ching e bastoncini del tempio
+• Dizionario dei termini
+• Rapporto in PDF
+
+I TUOI DATI
+• Restano sul tuo telefono. Senza account e senza pubblicità.
+• Copia facoltativa nel tuo Google Drive o in un file.
+
+Gratis e completa. Le donazioni sono facoltative. Disponibile in spagnolo, inglese, portoghese, francese, tedesco e italiano.
+
+Contenuto culturale e di intrattenimento; non sostituisce pareri medici, psicologici, legali o finanziari.
+
+══════ DATOS DE LA CONSOLA ══════
+
+Categoría: Estilo de vida
+Correo de soporte: alainsh@gmail.com
+Política de privacidad: https://universodelaluz-dotcom.github.io/Astrologia/privacy.html
+Anuncios: No
+Compras dentro de la app: Sí (donativos: donativo_5, donativo_10, donativo_20, donativo_50)
+Público objetivo: 13 años o más
+Acceso a la app: todo disponible sin iniciar sesión
+
+Seguridad de los datos (propuesta, revísala antes de enviarla):
+• La ciudad y el país de nacimiento salen del teléfono solo con "Hora solar verdadera" (OpenStreetMap y TimeAPI):
+  Información personal > Otra información; opcional; para funciones de la app; procesada de forma efímera; cifrada en tránsito.
+• La copia en Google Drive va a la cuenta del propio usuario y la inicia él.
+• Sin publicidad, sin analítica en Android y sin cuenta.
+• Borrado: eliminar personas, borrar datos de la app o desinstalar; la copia de Drive se borra en Drive.
+
+Imágenes: carpeta play-listing/<idioma>/ (teléfono 1080x1920 y gráfico 1024x500). Icono: "ico 512.png".

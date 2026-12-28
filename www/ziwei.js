@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var EN = function () { return (typeof _lang !== 'undefined' && _lang === 'en'); };
+  var EN = function () { return (typeof _lang !== 'undefined' && _lang !== 'es'); };
   var $ = function (id) { return document.getElementById(id); };
   var chart = function () { return (typeof _currentChart !== 'undefined') ? _currentChart : null; };
   function IB(k) { return (typeof ib === 'function') ? ib(k) : ''; }

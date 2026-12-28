@@ -22,7 +22,7 @@
   'use strict';
 
   var _forceEs = false;
-  var EN = function () { return !_forceEs && (typeof _lang !== 'undefined' && _lang === 'en'); };
+  var EN = function () { return !_forceEs && (typeof _lang !== 'undefined' && _lang !== 'es'); };
   var $ = function (id) { return document.getElementById(id); };
   var chart = function () { return (typeof _currentChart !== 'undefined') ? _currentChart : null; };
   function IB(k) { return (typeof ib === 'function') ? ib(k) : ''; }
@@ -770,7 +770,8 @@
     if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) { } }
     if (typeof _pdfPreloadImages === 'function') await _pdfPreloadImages();
     _forceEs = true;
-    try { return await window.BaziFSPdf.build(window.BaziFSC.contextFor(x.year)); }
+    var armar = function () { return window.BaziFSPdf.build(window.BaziFSC.contextFor(x.year)); };
+    try { return await (typeof baziTrPdf === 'function' ? baziTrPdf(armar) : armar()); }
     finally { _forceEs = false; }
   }
 
@@ -787,10 +788,12 @@
       var pages = canvases.map(function (cv) { return { bytes: _pdfDataURLToBytes(cv.toDataURL('image/jpeg', .80)), w: cv.width, h: cv.height }; });
       var blob = _buildPdfBlob(pages);
       var safe = (chart().name || 'BaZi').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-') || 'BaZi';
-      var filename = 'Carta-Feng-Shui-' + safe + '.pdf';
+      var filename = ({ en: 'Feng-Shui-Guide', pt: 'Guia-Feng-Shui', fr: 'Guide-Feng-Shui', de: 'Feng-Shui-Leitfaden', it: 'Guida-Feng-Shui' }[window._lang || (typeof _lang !== 'undefined' ? _lang : 'es')] || 'Carta-Feng-Shui') + '-' + safe + '.pdf';
       var isNative = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
       var plugins = window.Capacitor && window.Capacitor.Plugins;
       var title = en ? 'My Feng Shui Chart' : 'Mi Carta Feng Shui';
+      var tl = typeof _lang !== 'undefined' ? _lang : 'es';
+      title = ((window.I18N_PDF || {})[tl] || {})['Mi Carta Feng Shui'] || title;
       if (isNative && plugins && plugins.Filesystem) {
         var b64 = await _blobToBase64(blob);
         if (action === 'share' && plugins.Share) {

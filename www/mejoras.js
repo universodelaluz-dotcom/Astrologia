@@ -5,7 +5,7 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
-  var EN = function () { return _lang === 'en'; };
+  var EN = function () { return _lang !== 'es'; };
 
   // Variantes por tipo de día. La primera de cada tipo es la de DAILY_GUIDANCE.
   // Cada entrada: [mensaje, a favor, cuidado] en español y en inglés.
@@ -116,7 +116,7 @@
       box.innerHTML = head + '<button class="small-btn primary mj-wide" onclick="baziOpenBuy()">🔒 ' + (en ? 'Unlock the weekly view' : 'Desbloquear la vista semanal') + '</button>';
       return;
     }
-    var fmt = new Intl.DateTimeFormat(en ? 'en-US' : 'es-MX', { weekday: 'short' });
+    var fmt = new Intl.DateTimeFormat(_locale(), { weekday: 'short' });
     var days = [];
     for (var i = 0; i < 7; i++) {
       var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i);
@@ -124,7 +124,7 @@
     }
     var best = days.reduce(function (a, b) { return b.e.overall > a.e.overall ? b : a; });
     var low = days.reduce(function (a, b) { return b.e.overall < a.e.overall ? b : a; });
-    var long = new Intl.DateTimeFormat(en ? 'en-US' : 'es-MX', { weekday: 'long', day: 'numeric' });
+    var long = new Intl.DateTimeFormat(_locale(), { weekday: 'long', day: 'numeric' });
     box.innerHTML = head + '<div class="mj-week">' + days.map(function (x) {
       return '<div class="mj-day' + (x === best ? ' best' : '') + '"><span>' + fmt.format(x.date).replace('.', '') + '</span><b style="color:' +
         energyScoreColor(x.e.overall) + '">' + x.e.overall + '</b><img src="assets/' + BRANCH_IMG[x.e.dp.bi] + '.png" alt="' + animalName(x.e.animal) + '"></div>';

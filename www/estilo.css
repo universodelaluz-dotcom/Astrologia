@@ -1,0 +1,89 @@
+/* Ajustes de diseño: aire abajo, botones sin forma de salchicha, Mis personas y apoyo. */
+
+/* Aire al final de todas las pantallas interiores (antes varias terminaban pegadas al borde). */
+html body .screen.detail { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+html body #scr-compat.screen.detail { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+html body #scr-home, html body #scr-results { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+
+/* Nada de píldoras: botones y etiquetas con esquinas suaves y rectas. */
+html body button.btn, html body .gender-toggle, html body .gender-toggle button,
+html body .result-profile-action, html body .settings-choice, html body .settings-segment,
+html body .fs-btn, html body .tc-lock-b, html body .tc-restart, html body .tc-tab i, html body .tc-lv,
+html body .mj-chip, html body .dic-chip, html body .fc-pill, html body .fc-gchip, html body .fc-el,
+html body .lg-chip, html body .lg-el, html body .lg-obj, html body .ob-pill, html body .ob-star,
+html body .ob-f, html body .ob-el, html body .zw-ming-star, html body .kc-grade, html body .pr-an,
+html body .tm-pair-tag, html body .ys-strength, html body .ys-role-tag, html body .ys-tag-you,
+html body .energy-tag, html body .el-guide-badge, html body .luck-el-pill, html body .toast { border-radius: 8px; }
+html body .kc-blk.up { border-radius: 10px; }
+html body .bar-back, html body .bar-home, html body .bar-switch { border-radius: 9px; }
+html body .pr-an { border-radius: 6px; }
+html body .settings-toggle-track { border-radius: 7px; }
+html body .settings-toggle-track::before, html body .settings-toggle-track::after { border-radius: 5px; }
+
+/* ── Mis personas ── */
+html body .profiles-list { gap: 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+html body .profiles-list:empty { display: none; }
+.pr-row { display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 0; border-top: 1px solid var(--border); }
+.pr-row:first-child { border-top: 0; }
+.pr-row.active { background: rgba(158,110,224,.09); box-shadow: inset 3px 0 0 var(--gold); }
+.pr-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 0 8px 12px; background: none; border: 0; text-align: left; color: inherit; font-family: inherit; cursor: pointer; }
+.pr-main:active { opacity: .65; }
+.pr-face { position: relative; flex-shrink: 0; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: rgba(158,110,224,.1); }
+.pr-face img { width: 42px; height: 42px; object-fit: contain; }
+.pr-visto { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 6px; background: #2f9e63; color: #fff; display: grid; place-items: center; border: 2px solid var(--card); }
+.pr-text { min-width: 0; display: block; }
+.pr-name { display: block; color: var(--cream); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.pr-sub { display: block; color: var(--dim); font: 13px/1.45 Georgia, serif; }
+.ic-btn { flex-shrink: 0; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--dim); cursor: pointer; }
+.ic-btn:active { background: var(--soft-bg); }
+.ic-btn.danger { color: #e0626c; }
+html body .backup-section { display: none; } /* la copia manual vive ahora en Ajustes, junto a Google Drive */
+
+/* ── Hoja inferior: confirmar (vistos y tachas) y donativos ── */
+.hoja-velo { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; }
+.hoja { width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-bottom: 0; border-radius: 16px 16px 0 0; padding: 20px 18px calc(66px + env(safe-area-inset-bottom, 0px)); }
+.hoja h3 { margin: 0 0 8px; color: var(--cream); font: 700 17px/1.4 'Cinzel', Georgia, serif; }
+.hoja p { margin: 0 0 14px; color: var(--dim); font: 14.5px/1.5 Georgia, serif; }
+.hoja-par { display: flex; gap: 10px; }
+.bt { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--soft-bg); color: var(--cream); font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.bt:active { opacity: .7; }
+.bt:disabled { opacity: .45; }
+.bt.si { background: #2f9e63; border-color: #2f9e63; color: #fff; }
+.bt.peligro { background: #c43a48; border-color: #c43a48; color: #fff; }
+.don-nivel { width: 100%; margin-top: 8px; justify-content: space-between; text-align: left; font-weight: 400; }
+.don-nivel b { white-space: nowrap; }
+.don-nivel i { font-style: normal; font-size: 22px; }
+.don-nivel span { flex: 1; font: 13.5px/1.4 Georgia, serif; }
+
+/* ── Compartir, calificar, donar, soporte ── */
+.ap-cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+.ap-cuatro button { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 2px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--cream); font-family: inherit; font-size: 12.5px; cursor: pointer; }
+.ap-cuatro button svg { color: var(--gold); }
+.ap-cuatro button:active { transform: scale(.97); }
+.ap-cuatro span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-fila { display: flex; gap: 8px; margin-top: 10px; }
+.ap-nota { margin-top: 10px; color: var(--dim); font: 13.5px/1.5 Georgia, serif; }
+.ap-estado { margin-top: 8px; color: var(--gold); font: 13.5px/1.5 Georgia, serif; min-height: 1px; }
+
+/* La barra de navegación de Android va encima de la app: el aviso flotante sube. */
+html body .toast { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+
+/* Calificar y compartir: visibles, con los mismos tonos y bordes que las tarjetas. */
+.ap-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 14px 0 0; }
+.ap-dos button { min-width: 0; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--cream); font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1.25; cursor: pointer; }
+.ap-dos button svg { flex-shrink: 0; color: var(--gold); }
+.ap-dos button:active { transform: scale(.98); }
+
+/* Sin anclaje de desplazamiento: el bloque se agrega arriba y la pantalla debe empezar en él. */
+html body #scr-home, html body #scr-results { overflow-anchor: none; }
+#scr-results > .ap-dos { margin: 0 0 12px; }
+/* Texto sobre el morado: el color del fondo contrasta en claro (casi blanco) y en oscuro (casi negro). */
+html body .rating-btn-yes, html body .ob-btn-next, html body .tc-lock-b, html body .ny-badge, html body .zw-badge, html body .fx-primary, html body .fc-go, html body .fc-how-n { color: var(--bg) !important; }
+
+/* Idioma: tarjetas en dos columnas dentro de Ajustes (como AfirmaFlow). */
+.idi-caja { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.idi-caja button { min-width: 0; min-height: 46px; display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--cream); font-family: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.idi-caja button:first-child { grid-column: 1 / -1; }
+.idi-caja button i { font-style: normal; font-size: 20px; line-height: 1; }
+.idi-caja button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idi-caja button[aria-checked="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); color: var(--gold); }

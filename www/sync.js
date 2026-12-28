@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var EN = function () { return (typeof _lang !== 'undefined' && _lang === 'en'); };
+  var EN = function () { return (typeof _lang !== 'undefined' && _lang !== 'es'); };
   var $ = function (id) { return document.getElementById(id); };
 
   var LS_TOKEN = 'bazi.sync.token';
@@ -196,6 +196,9 @@
   ].join('');
 
   function boot() {
+    // En la app de Android no hay compra: la copia va a Google Drive o a archivo (apoyo.js).
+    var C = window.Capacitor;
+    if (C && C.isNativePlatform && C.isNativePlatform()) return;
     if (!$('bazi-sync-css')) {
       var s = document.createElement('style'); s.id = 'bazi-sync-css'; s.textContent = CSS; document.head.appendChild(s);
     }
