@@ -5,9 +5,9 @@ Archivo a subir: `DragonShen-2.2.0.aab` (versión 2.2.0, código 39). Paquete: `
 ## 1. Cuidar la firma (antes que nada)
 
 - Copia `bazi-release.jks` fuera de esta computadora (memoria USB o gestor de contraseñas).
-- Las contraseñas de la firma están escritas en `android/app/build.gradle`, y ese archivo **ya es público** en GitHub.
-  El `.jks` no está publicado, así que nadie puede firmar solo con la contraseña. Aun así conviene:
-  cambiar la contraseña del `.jks` y sacarla del archivo (puedo hacerlo).
+- La contraseña de la firma ya es nueva y está en `android/keystore.properties` (no se sube a git).
+  Guárdala en tu gestor de contraseñas junto con la copia del `.jks`: sin las dos no puedes actualizar la app.
+  La contraseña anterior sigue visible en el historial de GitHub, pero ya no abre tu archivo.
 
 ## 2. Probar en el teléfono
 

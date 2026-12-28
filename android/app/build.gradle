@@ -16,12 +16,16 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Las contraseñas viven en android/keystore.properties, que no se sube a git.
+    def firma = new Properties()
+    def archivoFirma = rootProject.file('keystore.properties')
+    if (archivoFirma.exists()) archivoFirma.withInputStream { firma.load(it) }
     signingConfigs {
         release {
             storeFile file('bazi-release.jks')
-            storePassword 'bazi2024'
-            keyAlias 'bazi'
-            keyPassword 'bazi2024'
+            storePassword firma['storePassword']
+            keyAlias firma['keyAlias'] ?: 'bazi'
+            keyPassword firma['keyPassword']
             v1SigningEnabled true
             v2SigningEnabled true
         }

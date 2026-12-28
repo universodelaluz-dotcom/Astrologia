@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "npx serve -p 3000 www",
-    "build:android": "npx cap sync android && npx cap build android --keystorepath android/app/release-key.jks --keystorepassword bazi2024 --keystorealias bazi --keypassword bazi2024 --androidreleasetype APK"
+    "build:android": "npx cap sync android && cd android && gradlew assembleRelease bundleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.1",
