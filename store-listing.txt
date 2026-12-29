@@ -7,9 +7,12 @@ Límites: nombre 30, descripción corta 80, descripción larga 4000.
 DragonShen: Astrología China
 
 [Descripción corta]
-Horóscopo chino, carta BaZi y Feng Shui para tu día y tu casa.
+Tu horóscopo chino 2027, carta BaZi y Feng Shui para tu día y tu casa.
 
 [Descripción larga]
+🐐 VIENE EL 2027, AÑO DE LA CABRA DE FUEGO
+¿Cómo te va a tocar? Arma tu carta con tu fecha de nacimiento y revisa tu horóscopo chino 2027 mes por mes: energía general, dinero, salud y amor.
+
 El BaZi (八字, "ocho caracteres") es un sistema tradicional de astrología china. Con tu fecha y hora de nacimiento, la app arma tu carta y te la explica con palabras sencillas.
 
 TU CARTA
@@ -31,10 +34,16 @@ ADEMÁS
 • Informe en PDF
 
 TUS DATOS
-• Se guardan en tu teléfono. Sin crear cuenta y sin anuncios.
+• Se guardan en tu teléfono. Sin crear cuenta. La versión gratis muestra anuncios; los planes de pago los quitan.
 • Copia opcional en tu propio Google Drive o en un archivo.
 
-Gratis y completa. Los donativos son opcionales. Disponible en español, inglés, portugués, francés, alemán e italiano.
+GRATIS Y CON PLANES
+• Gratis: tus cuatro pilares, tu signo y la energía de hoy.
+• Con plan mensual, anual o Completo (un solo pago): todas las pantallas, incluido el panorama 2027.
+• Cartas en PDF: se compran aparte por persona. Completo las incluye y el anual trae una BaZi y una Feng Shui cada año.
+• El mensual y el anual se renuevan solos hasta que los canceles en Google Play.
+
+Disponible en español, inglés, portugués, francés, alemán e italiano.
 
 El contenido es cultural y de entretenimiento; no sustituye asesoría médica, psicológica, legal ni financiera.
 
@@ -44,9 +53,12 @@ El contenido es cultural y de entretenimiento; no sustituye asesoría médica, p
 DragonShen: Chinese Astrology
 
 [Descripción corta]
-Chinese horoscope, BaZi chart and Feng Shui for your day and your home.
+Your 2027 Chinese horoscope, BaZi chart and Feng Shui for your day and home.
 
 [Descripción larga]
+🐐 2027 IS COMING: THE YEAR OF THE FIRE GOAT
+How will it treat you? Build your chart from your birth date and check your 2027 Chinese horoscope month by month: overall energy, money, health and love.
+
 BaZi (八字, "eight characters") is a traditional system of Chinese astrology. From your birth date and time, the app builds your chart and explains it in plain words.
 
 YOUR CHART
@@ -68,10 +80,16 @@ ALSO
 • PDF report
 
 YOUR DATA
-• Stored on your phone. No account and no ads.
+• Stored on your phone. No account. The free version shows ads; paid plans remove them.
 • Optional copy in your own Google Drive or in a file.
 
-Free and complete. Donations are optional. Available in Spanish, English, Portuguese, French, German and Italian.
+FREE AND PLANS
+• Free: your four pillars, your sign and today’s energy.
+• With a monthly, yearly or Complete (one-time) plan: every screen, including the 2027 overview.
+• PDF charts: sold separately per person. Complete includes them; yearly gives one BaZi and one Feng Shui each year.
+• Monthly and yearly renew automatically until you cancel in Google Play.
+
+Available in Spanish, English, Portuguese, French, German and Italian.
 
 Content is cultural and for entertainment; it does not replace medical, psychological, legal or financial advice.
 
@@ -81,9 +99,12 @@ Content is cultural and for entertainment; it does not replace medical, psycholo
 DragonShen: Astrologia Chinesa
 
 [Descripción corta]
-Horóscopo chinês, mapa BaZi e Feng Shui para o seu dia e sua casa.
+Seu horóscopo chinês 2027, mapa BaZi e Feng Shui para seu dia e sua casa.
 
 [Descripción larga]
+🐐 VEM AÍ 2027, O ANO DA CABRA DE FOGO
+Como ele será para você? Monte seu mapa com sua data de nascimento e veja seu horóscopo chinês 2027 mês a mês: energia geral, dinheiro, saúde e amor.
+
 O BaZi (八字, "oito caracteres") é um sistema tradicional de astrologia chinesa. Com sua data e hora de nascimento, o app monta seu mapa e explica com palavras simples.
 
 SEU MAPA
@@ -105,10 +126,16 @@ E MAIS
 • Relatório em PDF
 
 SEUS DADOS
-• Ficam no seu telefone. Sem conta e sem anúncios.
+• Ficam no seu telefone. Sem conta. A versão grátis mostra anúncios; os planos pagos os removem.
 • Cópia opcional no seu próprio Google Drive ou em arquivo.
 
-Grátis e completo. Doações são opcionais. Disponível em espanhol, inglês, português, francês, alemão e italiano.
+GRÁTIS E PLANOS
+• Grátis: seus quatro pilares, seu signo e a energia de hoje.
+• Com plano mensal, anual ou Completo (pagamento único): todas as telas, incluindo o panorama 2027.
+• Mapas em PDF: comprados à parte por pessoa. O Completo os inclui e o anual traz um BaZi e um Feng Shui por ano.
+• O mensal e o anual se renovam até você cancelar no Google Play.
+
+Disponível em espanhol, inglês, português, francês, alemão e italiano.
 
 O conteúdo é cultural e de entretenimento; não substitui orientação médica, psicológica, jurídica ou financeira.
 
@@ -118,9 +145,12 @@ O conteúdo é cultural e de entretenimento; não substitui orientação médica
 DragonShen: Astro Chinoise
 
 [Descripción corta]
-Horoscope chinois, thème BaZi et Feng Shui pour vos journées et la maison.
+Horoscope chinois 2027, thème BaZi et Feng Shui pour vous et la maison.
 
 [Descripción larga]
+🐐 2027 ARRIVE : L’ANNÉE DE LA CHÈVRE DE FEU
+Que vous réserve-t-elle ? Créez votre thème avec votre date de naissance et découvrez votre horoscope chinois 2027 mois par mois : énergie, argent, santé et amour.
+
 Le BaZi (八字, « huit caractères ») est un système traditionnel d’astrologie chinoise. À partir de votre date et heure de naissance, l’appli établit votre thème et l’explique simplement.
 
 VOTRE THÈME
@@ -142,10 +172,16 @@ AUSSI
 • Rapport en PDF
 
 VOS DONNÉES
-• Elles restent sur votre téléphone. Sans compte et sans publicité.
+• Elles restent sur votre téléphone. Sans compte. La version gratuite affiche des publicités ; les formules payantes les suppriment.
 • Copie facultative sur votre Google Drive ou dans un fichier.
 
-Gratuite et complète. Les dons sont facultatifs. Disponible en espagnol, anglais, portugais, français, allemand et italien.
+GRATUIT ET OFFRES
+• Gratuit : vos quatre piliers, votre signe et l’énergie du jour.
+• Avec l’offre mensuelle, annuelle ou Complet (paiement unique) : tous les écrans, dont le bilan 2027.
+• Thèmes PDF : vendus à part par personne. Complet les inclut ; l’annuelle offre un BaZi et un Feng Shui par an.
+• Les offres mensuelle et annuelle se renouvellent jusqu’à résiliation dans Google Play.
+
+Disponible en espagnol, anglais, portugais, français, allemand et italien.
 
 Contenu culturel et de divertissement ; il ne remplace aucun avis médical, psychologique, juridique ou financier.
 
@@ -155,9 +191,12 @@ Contenu culturel et de divertissement ; il ne remplace aucun avis médical, psyc
 DragonShen: China-Astrologie
 
 [Descripción corta]
-Chinesisches Horoskop, BaZi-Chart und Feng Shui für deinen Tag und Zuhause.
+Dein China-Horoskop 2027, BaZi-Chart und Feng Shui für Alltag und Zuhause.
 
 [Descripción larga]
+🐐 2027 KOMMT: DAS JAHR DER FEUER-ZIEGE
+Was bringt es dir? Erstelle dein Chart aus deinem Geburtsdatum und sieh dein China-Horoskop 2027 Monat für Monat: Energie, Geld, Gesundheit und Liebe.
+
 BaZi (八字, „acht Zeichen“) ist ein traditionelles System der chinesischen Astrologie. Aus Geburtsdatum und -zeit erstellt die App dein Chart und erklärt es in einfachen Worten.
 
 DEIN CHART
@@ -179,10 +218,16 @@ AUSSERDEM
 • PDF-Bericht
 
 DEINE DATEN
-• Sie bleiben auf deinem Telefon. Ohne Konto und ohne Werbung.
+• Sie bleiben auf deinem Telefon. Ohne Konto. Die kostenlose Version zeigt Werbung; Bezahlpläne entfernen sie.
 • Optionale Kopie in deinem Google Drive oder als Datei.
 
-Kostenlos und vollständig. Spenden sind freiwillig. Auf Spanisch, Englisch, Portugiesisch, Französisch, Deutsch und Italienisch.
+GRATIS UND PLÄNE
+• Gratis: deine vier Säulen, dein Zeichen und die Energie von heute.
+• Mit Monats-, Jahresplan oder Komplett (einmalig): alle Ansichten, auch der Überblick 2027.
+• PDF-Charts: pro Person extra. Komplett enthält sie; der Jahresplan bringt je ein BaZi- und Feng-Shui-PDF pro Jahr.
+• Monats- und Jahresplan verlängern sich, bis du sie in Google Play kündigst.
+
+Auf Spanisch, Englisch, Portugiesisch, Französisch, Deutsch und Italienisch.
 
 Die Inhalte dienen Kultur und Unterhaltung und ersetzen keine medizinische, psychologische, rechtliche oder finanzielle Beratung.
 
@@ -192,9 +237,12 @@ Die Inhalte dienen Kultur und Unterhaltung und ersetzen keine medizinische, psyc
 DragonShen: Astrologia Cinese
 
 [Descripción corta]
-Oroscopo cinese, carta BaZi e Feng Shui per la tua giornata e la casa.
+Oroscopo cinese 2027, carta BaZi e Feng Shui per la tua giornata e la casa.
 
 [Descripción larga]
+🐐 ARRIVA IL 2027, L’ANNO DELLA CAPRA DI FUOCO
+Come andrà per te? Crea la tua carta con la data di nascita e scopri il tuo oroscopo cinese 2027 mese per mese: energia, denaro, salute e amore.
+
 Il BaZi (八字, "otto caratteri") è un sistema tradizionale di astrologia cinese. Con la tua data e ora di nascita, l’app crea la tua carta e la spiega con parole semplici.
 
 LA TUA CARTA
@@ -216,10 +264,16 @@ INOLTRE
 • Rapporto in PDF
 
 I TUOI DATI
-• Restano sul tuo telefono. Senza account e senza pubblicità.
+• Restano sul tuo telefono. Senza account. La versione gratuita mostra pubblicità; i piani a pagamento la rimuovono.
 • Copia facoltativa nel tuo Google Drive o in un file.
 
-Gratis e completa. Le donazioni sono facoltative. Disponibile in spagnolo, inglese, portoghese, francese, tedesco e italiano.
+GRATIS E PIANI
+• Gratis: i tuoi quattro pilastri, il tuo segno e l’energia di oggi.
+• Con il piano mensile, annuale o Completo (pagamento unico): tutte le schermate, compreso il panorama 2027.
+• Carte PDF: si comprano a parte per persona. Completo le include; l’annuale dà una BaZi e una Feng Shui all’anno.
+• Mensile e annuale si rinnovano finché non li annulli su Google Play.
+
+Disponibile in spagnolo, inglese, portoghese, francese, tedesco e italiano.
 
 Contenuto culturale e di intrattenimento; non sostituisce pareri medici, psicologici, legali o finanziari.
 
@@ -228,16 +282,16 @@ Contenuto culturale e di intrattenimento; non sostituisce pareri medici, psicolo
 Categoría: Estilo de vida
 Correo de soporte: alainsh@gmail.com
 Política de privacidad: https://universodelaluz-dotcom.github.io/Astrologia/privacy.html
-Anuncios: No
-Compras dentro de la app: Sí (donativos: donativo_5, donativo_10, donativo_20, donativo_50)
+Anuncios: Sí (banner de AdMob en la versión gratis)
+Compras dentro de la app: Sí (planes mensual, anual y Completo; cartas en PDF; donativos)
 Público objetivo: 13 años o más
-Acceso a la app: todo disponible sin iniciar sesión
+Acceso a la app: sin iniciar sesión; parte de las pantallas requiere plan
 
 Seguridad de los datos (propuesta, revísala antes de enviarla):
 • La ciudad y el país de nacimiento salen del teléfono solo con "Hora solar verdadera" (OpenStreetMap y TimeAPI):
   Información personal > Otra información; opcional; para funciones de la app; procesada de forma efímera; cifrada en tránsito.
 • La copia en Google Drive va a la cuenta del propio usuario y la inicia él.
-• Sin publicidad, sin analítica en Android y sin cuenta.
+• Banner de AdMob en la versión gratis (identificador de publicidad); sin analítica en Android y sin cuenta.
 • Borrado: eliminar personas, borrar datos de la app o desinstalar; la copia de Drive se borra en Drive.
 
 Imágenes: carpeta play-listing/<idioma>/ (teléfono 1080x1920 y gráfico 1024x500). Icono: "ico 512.png".

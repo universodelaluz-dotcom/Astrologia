@@ -4,4 +4,6 @@
     <string name="title_activity_main">DragonShen</string>
     <string name="package_name">com.bazi.astro</string>
     <string name="custom_url_scheme">com.bazi.astro</string>
+    <!-- ID de la app DragonShen en AdMob. -->
+    <string name="admob_app_id">ca-app-pub-5924619734264769~4503495283</string>
 </resources>

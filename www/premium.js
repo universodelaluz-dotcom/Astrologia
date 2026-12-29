@@ -4,7 +4,8 @@
    - $10  USD  → PDF completo de UNA configuración.
    Bloquea TODAS las funciones excepto los 4 Pilares.
    Vanilla JS, sin bundler: se carga con <script defer src="premium.js">.
-   En el APK nativo (Capacitor) NO bloquea nada.
+   En el APK nativo los candados son los mismos, pero quien cobra y decide es
+   planes.js (Google Play).
    ============================================================ */
 (function () {
   'use strict';
@@ -74,8 +75,8 @@
   function setEmail(e) { lsSet(LS_EMAIL, e); }
 
   function isPremium() {
-    // En el APK nativo todo está desbloqueado (esta capa es solo para la web).
-    if (isNative) return true;
+    // En el APK nativo manda lo comprado en Google Play (planes.js).
+    if (isNative) return !window.baziPlanes || window.baziPlanes.todo();
     return !!state.premium;
   }
   window.baziIsPremium = isPremium;
@@ -97,6 +98,7 @@
     try { return JSON.parse(lsGet(LS_PDF_PAID) || '[]'); } catch (e) { return []; }
   }
   function isPdfPaidForCurrent() {
+    if (isNative) return !window.baziPlanes || window.baziPlanes.pdfLibre();
     if (isPremium()) return true;
     var k = currentChartKey();
     // Las compras anteriores se guardaron sin hora ni minutos: se siguen respetando.
@@ -112,7 +114,7 @@
 
   // ---- Verificación de licencia en el servidor ---------------------------
   function refreshStatus() {
-    if (isNative) { state.premium = true; state.ready = true; applyGates(); return Promise.resolve(); }
+    if (isNative) { state.ready = true; applyGates(); return Promise.resolve(); }
     // Respaldo local inmediato mientras el server responde.
     if (lsGet(LS_PREMIUM) === '1') state.premium = true;
     var email = getEmail();
@@ -210,6 +212,8 @@
   var paypalRenderState = 'idle';
 
   function baziOpenModal(mode) {
+    // En Android no hay PayPal: los candados llevan a la pantalla de planes.
+    if (isNative) { if (window.baziPlanes) window.baziPlanes.abrir(); return; }
     injectStylesAndModal();
     currentMode = mode || 'full';
     var modal = $('bazi-premium-modal');
@@ -432,6 +436,8 @@
     if (typeof window.exportChartPDF === 'function') {
       window._baziRealExportPDF = window.exportChartPDF;
       window.exportChartPDF = function (action) {
+        var self = this;
+        if (isNative && window.baziPlanes) return window.baziPlanes.pdf('c', function () { return window._baziRealExportPDF.call(self, action); });
         if (isPdfPaidForCurrent()) { return window._baziRealExportPDF.call(this, action); }
         pendingPdfAction = action || 'download';
         baziOpenModal('pdf');
@@ -456,7 +462,7 @@
     // Botón de PDF ($10 por carta si no es premium)
     var pdfBtn = document.getElementById('downloadPdfBtn');
     if (pdfBtn) {
-      var pdfLocked = !isPremium();
+      var pdfLocked = !isPdfPaidForCurrent();
       var pb = pdfBtn.querySelector('.bazi-lock-badge');
       if (pdfLocked && !pb) { pdfBtn.style.position = pdfBtn.style.position || 'relative'; var b3 = document.createElement('span'); b3.className = 'bazi-lock-badge'; b3.textContent = '🔒'; pdfBtn.appendChild(b3); }
       else if (!pdfLocked && pb) pb.remove();
@@ -480,9 +486,9 @@
   function boot() {
     injectStylesAndModal();
     hideNativeOnlyOnWeb();
-    // Google Play no admite ofrecer aquí un cobro ajeno: en Android la tarjeta no existe.
-    if (isNative && $('premiumSettingsCard')) $('premiumSettingsCard').style.setProperty('display', 'none', 'important');
     installGates();
+    // Google Play no admite un cobro ajeno: en Android la tarjeta muestra los planes de Play.
+    if (isNative && window.baziPlanes) window.baziPlanes.iniciar();
     refreshStatus();
     // Reaplica candados tras render de la app (perfiles/resultados que crean tiles).
     setTimeout(applyGates, 400);

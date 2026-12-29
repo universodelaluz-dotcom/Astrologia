@@ -151,7 +151,9 @@ public class DonativosPlugin extends Plugin {
             QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(),
             (result, purchases) -> {
                 for (Purchase p : purchases) {
-                    if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) consume(p);
+                    // Solo donativos: consumir un plan o una carta se lo quitaría a quien lo pagó.
+                    if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED
+                        && p.getProducts().get(0).startsWith("donativo_")) consume(p);
                 }
             });
     }

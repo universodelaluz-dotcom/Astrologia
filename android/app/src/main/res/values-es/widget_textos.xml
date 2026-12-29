@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_nombre">Energía de hoy</string>
+    <string name="widget_descripcion">Tu día de un vistazo</string>
+    <string name="widget_abre">Abre DragonShen para ver tu día.</string>
+</resources>

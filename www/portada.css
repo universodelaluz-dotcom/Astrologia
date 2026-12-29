@@ -134,3 +134,9 @@ html body .pr-row.active { background: var(--card); box-shadow: var(--po-sombra)
 html body :is(.annual-sign-kicker, .daily-date, .el-guide-title, .energy-eyebrow, .i-subtitle, .sa-fr-l) { letter-spacing: .8px; }
 html body .screen.detail label { letter-spacing: .3px; text-transform: none; }
 html body .screen.detail .paywall-card, html body .screen.detail .lock-card { border-radius: 10px; }
+
+/* Hueco del banner de la versión gratis (anuncios.js). */
+html body.con-anuncio #tabs { bottom: var(--ad-h); height: 66px; padding-bottom: 7px; }
+html body.con-anuncio.en-raiz .viewport { bottom: calc(66px + var(--ad-h)); }
+html body.con-anuncio.en-raiz .toast { bottom: calc(76px + var(--ad-h)); }
+.ad-opciones { margin-top: 10px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: none; color: var(--cream); font: 14px/1.3 Georgia, serif; cursor: pointer; }

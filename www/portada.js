@@ -40,7 +40,7 @@
     personas: function () { openProfiles(); },
     ajustes: function () { navPush('scr-settings', t('home.settings.title')); }
   };
-  window.baziTab = function (k) { if (window.baziSonido) baziSonido('toque'); TABS[k](); marcar(); };
+  window.baziTab = function (k) { if (window.baziSonido) baziSonido('toque'); if (window.baziVibra) baziVibra(); TABS[k](); marcar(); };
 
   function marcar() {
     var raiz = typeof _detailStack !== 'undefined' && !_detailStack.length;

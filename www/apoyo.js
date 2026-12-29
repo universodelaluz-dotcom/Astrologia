@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '2.2.0', BUILD = '41';
+  var VERSION = '2.2.0', BUILD = '43';
   var CORREO = 'alainsh@gmail.com';
   var TIENDA = 'https://play.google.com/store/apps/details?id=com.bazi.astro';
 
@@ -83,6 +83,12 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
   }
+  // Microvibración al moverse por la app: entrar o salir de un menú y cambiar de pestaña.
+  window.baziVibra = function () {
+    var c = window.Capacitor;
+    if (c && c.isNativePlatform && c.isNativePlatform() && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { } }
+  };
+
   window.baziSonido = function (cual) {
     try {
       if (typeof _soundEnabled !== 'undefined' && !_soundEnabled) return;
@@ -144,7 +150,7 @@
         : navigator.clipboard.writeText(texto + ' ' + TIENDA).then(function () { aviso(L('copiado')); });
     Promise.resolve(p).catch(function () { });
   }
-  function calificar() { try { localStorage.setItem('bazi_rated', '1'); } catch (e) { } window.open(TIENDA, '_system'); }
+  function calificar() { try { localStorage.setItem('bazi_rated', '1'); } catch (e) { } window.open(TIENDA, '_system'); pintarDos(); }
   function soporte() {
     window.open('mailto:' + CORREO + '?subject=' + encodeURIComponent('DragonShen ' + VERSION + ' (' + BUILD + ')'), '_system');
   }
@@ -195,12 +201,16 @@
         box = document.createElement('div'); box.className = 'ap-dos';
         sc.insertBefore(box, sc.querySelector(':scope > .ap-cuatro'));
       }
-      box.innerHTML = ['calificar', 'compartir'].map(function (k) {
+      // En la portada, "Calificar" solo se muestra mientras no lo hayan tocado; en Ajustes se queda.
+      var cuales = localStorage.getItem('bazi_rated') ? ['compartir'] : ['calificar', 'compartir'];
+      box.style.gridTemplateColumns = cuales.length === 1 ? '1fr' : '';
+      box.innerHTML = cuales.map(function (k) {
         return '<button type="button" onclick="baziApoyo(\'' + k + '\')">' + window.baziIcono(ACCIONES[k][1], 20) + '<span>' + L(k === 'calificar' ? 'calificaTitulo' : 'comparteTitulo') + '</span></button>';
       }).join('');
     });
     colocarDos();
   }
+  window.baziPintarDos = pintarDos;
   // En la carta van justo debajo de la lectura diaria y del pulso, que se agregan después.
   function colocarDos() {
     var sc = $('scr-results'), box = sc && sc.querySelector(':scope > .ap-dos'), ancla = $('baziPulse') || $('dailyPreview');
@@ -261,7 +271,7 @@
     return buscar(conVentana).then(function (id) {
       var sep = 'bazi' + Date.now();
       var meta = JSON.stringify(id ? {} : { name: ARCHIVO });
-      var datos = JSON.stringify({ app: 'bazi', fecha: new Date().toISOString(), profiles: _profiles });
+      var datos = JSON.stringify({ app: 'bazi', fecha: new Date().toISOString(), profiles: _profiles, pagados: window.baziPlanes ? window.baziPlanes.pagados() : [] });
       var body = '--' + sep + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta +
         '\r\n--' + sep + '\r\nContent-Type: application/json\r\n\r\n' + datos + '\r\n--' + sep + '--';
       return drive('https://www.googleapis.com/upload/drive/v3/files' + (id ? '/' + id : '') + '?uploadType=multipart&fields=id',
@@ -280,6 +290,7 @@
           if (p && p.id && !ya[p.id]) { _profiles.push(p); n++; }
         });
         if (n) { persistProfiles(); renderProfiles(); }
+        if (window.baziPlanes) window.baziPlanes.sumarPagados(d.pagados);
         return n;
       });
     });
@@ -322,6 +333,179 @@
       '<div class="ap-nota">' + L('manual') + '</div><div class="ap-fila">' + bt(L('exportar'), 'exportPersonas()') + bt(L('importar'), 'importPersonas()') + '</div>';
   }
 
+  // ── Ayuda: preguntas frecuentes ───────────────────────────────────────
+  var TITULO_AYUDA = ['Ayuda', 'Help', 'Ajuda', 'Aide', 'Hilfe', 'Aiuto'];
+  var FAQ = [
+   [
+    [
+     "¿Cómo hago mi carta?",
+     "Toca «Nueva carta» abajo, escribe fecha, hora y lugar de nacimiento y calcula."
+    ],
+    [
+     "How do I make my chart?",
+     "Tap “New chart” at the bottom, enter birth date, time and place, then calculate."
+    ],
+    [
+     "Como faço o meu mapa?",
+     "Toque em “Novo mapa” embaixo, informe data, hora e local de nascimento e calcule."
+    ],
+    [
+     "Comment créer mon thème ?",
+     "Touchez « Nouveau » en bas, saisissez date, heure et lieu de naissance, puis calculez."
+    ],
+    [
+     "Wie erstelle ich mein Chart?",
+     "Tippe unten auf „Neu“, gib Geburtsdatum, -zeit und -ort ein und berechne."
+    ],
+    [
+     "Come creo la mia carta?",
+     "Tocca «Nuova» in basso, inserisci data, ora e luogo di nascita e calcola."
+    ]
+   ],
+   [
+    [
+     "No sé a qué hora nací",
+     "Deja la hora vacía: se usa el mediodía. El pilar de la hora puede no ser exacto."
+    ],
+    [
+     "I don’t know my birth time",
+     "Leave it empty: noon is used. The hour pillar may not be exact."
+    ],
+    [
+     "Não sei a que horas nasci",
+     "Deixe em branco: usa-se o meio-dia. O pilar da hora pode não ser exato."
+    ],
+    [
+     "Je ne connais pas mon heure de naissance",
+     "Laissez-la vide : midi est utilisé. Le pilier de l’heure peut être inexact."
+    ],
+    [
+     "Ich kenne meine Geburtszeit nicht",
+     "Lass das Feld leer: Es gilt 12 Uhr. Die Stundensäule ist dann evtl. ungenau."
+    ],
+    [
+     "Non so a che ora sono nato",
+     "Lascia vuoto: si usa mezzogiorno. Il pilastro dell’ora può non essere esatto."
+    ]
+   ],
+   [
+    [
+     "¿Qué significa algo de mi carta?",
+     "Toca los botones «?» de cada sección: explican cada término en palabras sencillas."
+    ],
+    [
+     "What does something in my chart mean?",
+     "Tap the “?” buttons in each section: they explain every term in plain words."
+    ],
+    [
+     "O que significa algo no meu mapa?",
+     "Toque nos botões “?” de cada seção: explicam cada termo em palavras simples."
+    ],
+    [
+     "Que signifie un élément de mon thème ?",
+     "Touchez les boutons « ? » de chaque section : ils expliquent chaque terme simplement."
+    ],
+    [
+     "Was bedeutet etwas in meinem Chart?",
+     "Tippe auf die „?“-Tasten: Sie erklären jeden Begriff in einfachen Worten."
+    ],
+    [
+     "Cosa significa un elemento della carta?",
+     "Tocca i pulsanti «?» di ogni sezione: spiegano ogni termine in parole semplici."
+    ]
+   ],
+   [
+    [
+     "¿Cómo paso mis datos a otro teléfono?",
+     "Arriba, en «Copia de seguridad», conecta Google Drive o exporta un archivo y ábrelo en el otro teléfono."
+    ],
+    [
+     "How do I move my data to another phone?",
+     "Above, in the backup card, connect Google Drive or export a file and open it on the other phone."
+    ],
+    [
+     "Como passo os meus dados para outro celular?",
+     "Acima, na cópia de segurança, conecte o Google Drive ou exporte um arquivo e abra no outro celular."
+    ],
+    [
+     "Comment transférer mes données ?",
+     "Ci-dessus, dans la sauvegarde, connectez Google Drive ou exportez un fichier et ouvrez-le sur l’autre téléphone."
+    ],
+    [
+     "Wie übertrage ich meine Daten?",
+     "Verbinde oben bei der Sicherung Google Drive oder exportiere eine Datei und öffne sie auf dem anderen Handy."
+    ],
+    [
+     "Come passo i dati a un altro telefono?",
+     "Qui sopra, nel backup, collega Google Drive o esporta un file e aprilo sull’altro telefono."
+    ]
+   ],
+   [
+    [
+     "¿Cómo pongo el aviso diario y el widget?",
+     "El aviso se activa en «Recordatorio diario». Para el widget, mantén presionada la pantalla de inicio, toca «Widgets» y elige DragonShen."
+    ],
+    [
+     "How do I set the daily reminder and widget?",
+     "Turn the reminder on in “Daily reminder”. For the widget, long-press your home screen, tap “Widgets” and pick DragonShen."
+    ],
+    [
+     "Como ativo o lembrete diário e o widget?",
+     "Ative em “Lembrete diário”. Para o widget, segure a tela inicial, toque em “Widgets” e escolha DragonShen."
+    ],
+    [
+     "Comment activer le rappel et le widget ?",
+     "Activez le rappel quotidien. Pour le widget, maintenez l’écran d’accueil, touchez « Widgets » et choisissez DragonShen."
+    ],
+    [
+     "Wie richte ich Erinnerung und Widget ein?",
+     "Aktiviere die tägliche Erinnerung. Für das Widget den Startbildschirm gedrückt halten, „Widgets“ antippen und DragonShen wählen."
+    ],
+    [
+     "Come attivo il promemoria e il widget?",
+     "Attiva il promemoria giornaliero. Per il widget, tieni premuta la schermata Home, tocca «Widget» e scegli DragonShen."
+    ]
+   ],
+   [
+    [
+     "Compré y no me aparece",
+     "En Ajustes toca «Ver planes» y luego «Restaurar compras», con la misma cuenta de Google. Si sigue igual, escribe a Soporte."
+    ],
+    [
+     "I bought it and it isn’t showing",
+     "In Settings tap “See plans”, then “Restore purchases”, with the same Google account. If it still fails, contact Support."
+    ],
+    [
+     "Comprei e não aparece",
+     "Nos Ajustes toque em “Ver planos” e depois em “Restaurar compras”, com a mesma conta Google. Se persistir, fale com o Suporte."
+    ],
+    [
+     "J’ai acheté et rien n’apparaît",
+     "Dans les réglages, touchez « Voir les offres » puis « Restaurer les achats », avec le même compte Google. Sinon, contactez l’aide."
+    ],
+    [
+     "Gekauft, aber nichts zu sehen",
+     "Tippe in den Einstellungen auf „Pläne ansehen“, dann auf „Käufe wiederherstellen“ (gleiches Google-Konto). Sonst schreib der Hilfe."
+    ],
+    [
+     "Ho comprato ma non compare",
+     "Nelle Impostazioni tocca «Vedi i piani» e poi «Ripristina acquisti», con lo stesso account Google. Se non va, scrivi all’Aiuto."
+    ]
+   ]
+  ];
+  function pintarAyuda() {
+    var settings = $('scr-settings'); if (!settings) return;
+    var card = $('ayudaCard');
+    if (!card) {
+      card = document.createElement('div'); card.className = 'card'; card.id = 'ayudaCard';
+      settings.insertBefore(card, $('premiumSettingsCard'));
+    }
+    var i = IDI.indexOf(lang()); if (i < 0) i = 1;
+    card.innerHTML = '<div class="sec-title">' + TITULO_AYUDA[i] + '</div>' + FAQ.map(function (q) {
+      return '<details class="ap-faq"><summary>' + q[i][0] + '</summary><div class="ap-nota">' + q[i][1] + '</div></details>';
+    }).join('') + '<div class="ap-fila">' + bt(L('soporte'), "baziApoyo('soporte')") + '</div>';
+  }
+
   // Copia automática unos segundos después de cada cambio, solo si ya se conectó.
   var espera = null;
   function engancharGuardado() {
@@ -336,10 +520,10 @@
   function iniciar() {
     engancharGuardado();
     var origLang = window.setLang;
-    window.setLang = function () { var r = origLang.apply(this, arguments); pintarApoyo(); pintarCopia(); return r; };
+    window.setLang = function () { var r = origLang.apply(this, arguments); pintarApoyo(); pintarCopia(); pintarAyuda(); return r; };
     var origBack = window.baziHandleBack;
     window.baziHandleBack = function () { return cerrarHoja() ? 'sheet' : origBack.apply(this, arguments); };
-    pintarApoyo(); pintarCopia(); renderProfiles();
+    pintarApoyo(); pintarCopia(); pintarAyuda(); renderProfiles();
     var res = $('scr-results');
     if (res) new MutationObserver(function () {
       colocarDos();

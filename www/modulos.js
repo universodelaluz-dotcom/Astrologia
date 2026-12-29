@@ -1201,12 +1201,39 @@
           title = (en ? 'Your pulse today: ' : 'Tu pulso de hoy: ') + day.overall + '/100';
           body = typeof window.baziDayTip === 'function' ? window.baziDayTip(c, day, at) : pulseHeadline(day, en);
         }
-        list.push({ id: 8801 + list.length, title: (window.baziTr ? window.baziTr(title) : title), body: (window.baziTr ? window.baziTr(body) : body), schedule: { at: at, allowWhileIdle: true } });
+        list.push({ id: 8801 + list.length, title: (window.baziTr ? window.baziTr(title) : title), body: (window.baziTr ? window.baziTr(body) : body), schedule: { at: at, allowWhileIdle: true }, smallIcon: 'ic_stat_dragonshen', iconColor: '#701005' });
       }
       await LN.schedule({ notifications: list });
       return true;
     } catch (e) { return false; }
   }
+  // ── Widget de la pantalla de inicio ────────────────────────────────
+  // Se le dejan 30 días calculados; el widget solo elige el de hoy.
+  async function pintarWidget() {
+    var C = window.Capacitor, W = C && C.Plugins && C.Plugins.Widget;
+    if (!W || !(C.isNativePlatform && C.isNativePlatform())) return;
+    try {
+      if (window.baziTrReady) await window.baziTrReady();
+      var tr = function (s) { return window.baziTr ? window.baziTr(s) : s; };
+      var c = chart(), en = EN(), dias = {};
+      var dos = function (n) { return (n < 10 ? '0' : '') + n; };
+      for (var i = 0; i < 30; i++) {
+        var at = new Date(); at.setHours(12, 0, 0, 0); at.setDate(at.getDate() + i);
+        var y = at.getFullYear(), m = at.getMonth() + 1, d = at.getDate();
+        var di = dayIndex(y, m, d), si = di % 10, bi = di % 12;
+        var dia = { signo: tr(STEMS[si] + BRANCHES[bi] + ' · ' + animalName(BRANCH_ANIMAL[bi])), puntos: '', texto: '' };
+        if (c) {
+          var e = buildEnergyDay(c, y, m, d);
+          dia.puntos = String(e.overall);
+          dia.texto = tr(typeof window.baziDayTip === 'function' ? window.baziDayTip(c, e, at) : pulseHeadline(e, en));
+        }
+        dias[y + '-' + dos(m) + '-' + dos(d)] = dia;
+      }
+      await W.guardar({ dias: dias });
+    } catch (e) { }
+  }
+  window.baziPintarWidget = pintarWidget;
+
   window.baziRefreshReminders = function () {
     if (notifOn()) scheduleNative(notifHour(), false);
   };
@@ -1634,7 +1661,7 @@
       var orig = window.calculate;
       window.calculate = function () {
         var r = orig.apply(this, arguments);
-        try { refreshSubs(); renderPulse(); stashDailyText(); catchUpNotification(); window.baziRefreshReminders(); } catch (e) { }
+        try { refreshSubs(); renderPulse(); stashDailyText(); catchUpNotification(); window.baziRefreshReminders(); pintarWidget(); } catch (e) { }
         return r;
       };
     }
@@ -1647,6 +1674,7 @@
         try {
           injectCellLabels();
           refreshSubs();
+          pintarWidget();
           var notifCard = $('baziNotifCard');
           if (notifCard) { notifCard.remove(); injectNotifSettings(); }
           if ($('scr-yongshen') && $('scr-yongshen').classList.contains('active')) renderYongShen();
@@ -1681,6 +1709,7 @@
     renderPulse();
     catchUpNotification();
     window.baziRefreshReminders();
+    pintarWidget();
     // Que premium.js vuelva a pintar los candados sobre los tiles recién creados
     if (typeof window.baziApplyGates === 'function') window.baziApplyGates();
     else setTimeout(function () { if (typeof window.baziApplyGates === 'function') window.baziApplyGates(); }, 400);

@@ -5,6 +5,12 @@
   "server": {
     "androidScheme": "https"
   },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_dragonshen",
+      "iconColor": "#701005"
+    }
+  },
   "android": {
     "backgroundColor": "#080305"
   }

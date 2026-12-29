@@ -12,6 +12,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DriveAuthPlugin.class);
         registerPlugin(DonativosPlugin.class);
         registerPlugin(VozPlugin.class);
+        registerPlugin(ComprasPlugin.class);
+        registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

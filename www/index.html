@@ -45,7 +45,9 @@
     <script defer src="/apoyo.js"></script>
     <script defer src="/portada.js"></script>
     <script defer src="/medir.js"></script>
+    <script defer src="/planes.js"></script>
     <script defer src="/premium.js"></script>
+    <script defer src="/anuncios.js"></script>
     <!-- Al final: su hoja de estilo tiene que ganarle a la de los módulos. -->
     <script defer src="/tema.js"></script>
     <script>
@@ -1446,15 +1448,14 @@
         .rating-btn-yes { min-height:50px; border-radius:14px; border:none; background:var(--gold); color:#24123f; font:700 15.5px/1 'Cinzel',serif; cursor:pointer; }
         .rating-btn-no  { min-height:44px; border-radius:14px; border:1px solid var(--border); background:none; color:var(--dim); font:15px/1 Georgia,serif; cursor:pointer; }
 
-        /* ═══ UPDATE BANNER ═══ */
-        #updateBanner { display:none; position:fixed; top:calc(var(--bar-h) + var(--sat) + var(--bar-air)); left:0; right:0; width:100%; z-index:500;
-            background:linear-gradient(90deg,rgba(130,200,140,.15),rgba(130,200,140,.08)); border-bottom:1px solid rgba(130,200,140,.3);
-            padding:9px 16px; display:none; align-items:center; gap:10px; }
+        /* ═══ VENTANITA DE ACTUALIZACIÓN ═══ */
+        #updateBanner { position:fixed; inset:0; z-index:8500; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; padding:24px; }
         #updateBanner.show { display:flex; }
-        .update-text { flex:1; font:14px/1.4 Georgia,serif; color:#7acf8a; }
-        .update-text strong { font-family:'Cinzel',serif; font-size:14.5px; display:block; }
-        .update-btn { border:1px solid rgba(130,200,140,.5); background:rgba(130,200,140,.12); color:#7acf8a; border-radius:8px; padding:6px 12px; font:700 13.5px/1 system-ui,sans-serif; cursor:pointer; white-space:nowrap; }
-        .update-dismiss { background:none; border:none; color:var(--dim); font-size:16px; cursor:pointer; padding:4px; }
+        .update-card { width:100%; max-width:340px; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:26px 22px 20px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.45); }
+        .update-text { font:15px/1.6 Georgia,serif; color:var(--dim); margin-bottom:20px; }
+        .update-text strong { display:block; font:700 18px/1.3 'Cinzel',serif; color:var(--cream); margin-bottom:8px; }
+        .update-btn { width:100%; min-height:50px; border-radius:14px; border:none; background:var(--gold); color:var(--card); font:700 15.5px/1 'Cinzel',serif; cursor:pointer; }
+        .update-later { width:100%; min-height:44px; margin-top:10px; border-radius:14px; border:1px solid var(--border); background:none; color:var(--dim); font:15px/1 Georgia,serif; cursor:pointer; }
 
         /* ═══ PRIVACIDAD (pantalla) ═══ */
         .privacy-block { margin-bottom:18px; }
@@ -1482,10 +1483,12 @@
         <svg width="8" height="5" viewBox="0 0 8 5" fill="none" aria-hidden="true"><path d="M1 1l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
 </header>
-<div id="updateBanner">
-    <div class="update-text"><strong>Nueva versión disponible</strong><span data-i18n="update.sub">Toca para actualizar y disfrutar las mejoras.</span></div>
-    <button class="update-btn" onclick="openUpdate()">Actualizar</button>
-    <button class="update-dismiss" onclick="dismissUpdate()" aria-label="Cerrar">✕</button>
+<div id="updateBanner" role="dialog" aria-modal="true">
+    <div class="update-card">
+        <div class="update-text"><strong>Nueva versión disponible</strong><span data-i18n="update.sub">Toca para actualizar y disfrutar las mejoras.</span></div>
+        <button class="update-btn" onclick="openUpdate()">Actualizar</button>
+        <button class="update-later" onclick="dismissUpdate()">Ahora no</button>
+    </div>
 </div>
 
 <!-- ═══ VIEWPORT ═══ -->
@@ -1816,7 +1819,7 @@
         <div class="card">
             <div class="sec-title" data-i18n="settings.about.sec">Acerca de</div>
             <div id="settingsAboutText" class="settings-about"><strong>DragonShen</strong><br>Una herramienta de astrología china para explorar los Cuatro Pilares del Destino, los cinco elementos, ciclos de fortuna y compatibilidad.</div>
-            <div class="settings-version" style="margin-top:14px;" id="settingsVersion">Versión 2.2.0 · compilación 41</div>
+            <div class="settings-version" style="margin-top:14px;" id="settingsVersion">Versión 2.2.0 · compilación 42</div>
             <button id="welcomeBtn" class="settings-danger" style="margin-top:14px;color:var(--dim);border-color:var(--border);" onclick="baziBienvenida()">Ver la bienvenida</button>
             <button id="privacyBtn" class="settings-danger" style="margin-top:14px;color:var(--dim);border-color:var(--border);" onclick="navPush('scr-privacy',t('privacy.title'))">Política de privacidad</button>
         </div>
@@ -1972,7 +1975,7 @@
             </div>
             <div class="privacy-block">
                 <div class="privacy-h" data-i18n-html="privacy.third.h">Terceros y publicidad</div>
-                <div class="privacy-p" data-i18n-html="privacy.third.p">No vendemos tus datos ni hay publicidad. En la versión web los pagos los procesa PayPal (recibimos tu correo de compra) y contamos visitas de forma estadística: país, ciudad aproximada, tipo de dispositivo, origen de la visita y tiempo de uso. La app de Android no envía estas estadísticas.</div>
+                <div class="privacy-p" data-i18n-html="privacy.third.p">No vendemos tus datos. La versión gratis de la app de Android muestra anuncios de Google AdMob, que puede usar el identificador de publicidad del teléfono y datos del dispositivo para mostrarlos y medirlos; cualquier plan de pago los quita. En la versión web no hay anuncios: los pagos los procesa PayPal (recibimos tu correo de compra) y contamos visitas de forma estadística: país, ciudad aproximada, tipo de dispositivo, origen de la visita y tiempo de uso. La app de Android no envía estas estadísticas.</div>
             </div>
             <div class="privacy-block">
                 <div class="privacy-h" data-i18n-html="privacy.minors.h">Menores de edad</div>
@@ -2565,7 +2568,7 @@ function navRoot(name) {
 }
 
 function navPush(screenId, title, withSound = true) {
-    if (withSound) playUISound(3);
+    if (withSound) { playUISound(3); if (window.baziVibra) baziVibra(); }
     const el = document.getElementById(screenId);
     _detailStack.push(screenId);
     el.classList.remove('exiting');
@@ -2581,6 +2584,7 @@ function navPush(screenId, title, withSound = true) {
 function navPop() {
     if (_detailStack.length === 0) return;
     playUISound(2);
+    if (window.baziVibra) baziVibra();
     const topId = _detailStack.pop();
     const el = document.getElementById(topId);
     el.classList.add('exiting');
@@ -2607,6 +2611,7 @@ function handleBarBack() {
 }
 
 function returnHome() {
+    if (window.baziVibra) baziVibra();
     if (_rootScreen !== 'home' || _detailStack.length > 0) playUISound(2);
     if (_rootScreen === 'results' && _resultsReturnTarget === 'profiles') {
         returnToProfilesList();
@@ -3341,6 +3346,7 @@ const S = {
 'update.title':{es:'Nueva versión disponible',en:'New version available'},
 'update.sub':{es:'Toca para actualizar y disfrutar las mejoras.',en:'Tap to update and enjoy the improvements.'},
 'update.btn':{es:'Actualizar',en:'Update'},
+'update.later':{es:'Ahora no',en:'Not now'},
 'pillar.year':{es:'Año · 年',en:'Year · 年'},
 'pillar.month':{es:'Mes · 月',en:'Month · 月'},
 'pillar.day':{es:'Día · 日',en:'Day · 日'},
@@ -3422,7 +3428,7 @@ const S = {
 'privacy.external.h':{es:'Servicios externos opcionales',en:'Optional external services'},
 'privacy.external.p':{es:'Si activas la opción de <em>Hora solar verdadera</em> en Configuración, la app consulta OpenStreetMap Nominatim (nominatim.openstreetmap.org) y TimeAPI (timeapi.io) para convertir la ciudad que escribes en coordenadas geográficas. Solo se envía el texto de la ciudad y el país. No se transmiten datos personales de nacimiento.',en:'If you enable <em>True Solar Time</em> in Settings, the app uses OpenStreetMap Nominatim (nominatim.openstreetmap.org) and TimeAPI (timeapi.io) to convert the city you enter into geographic coordinates. Only the city and country text is sent. Personal birth data is not transmitted.'},
 'privacy.third.h':{es:'Terceros y publicidad',en:'Third parties and advertising'},
-'privacy.third.p':{es:'No vendemos tus datos ni hay publicidad. En la versión web los pagos los procesa PayPal (recibimos tu correo de compra) y contamos visitas de forma estadística: país, ciudad aproximada, tipo de dispositivo, origen de la visita y tiempo de uso. La app de Android no envía estas estadísticas.',en:'We do not sell your data and there is no advertising. On the web version, payments are processed by PayPal (we receive your purchase email) and we count visits statistically: country, approximate city, device type, traffic source and time of use. The Android app does not send these statistics.'},
+'privacy.third.p':{es:'No vendemos tus datos. La versión gratis de la app de Android muestra anuncios de Google AdMob, que puede usar el identificador de publicidad del teléfono y datos del dispositivo para mostrarlos y medirlos; cualquier plan de pago los quita. En la versión web no hay anuncios: los pagos los procesa PayPal (recibimos tu correo de compra) y contamos visitas de forma estadística: país, ciudad aproximada, tipo de dispositivo, origen de la visita y tiempo de uso. La app de Android no envía estas estadísticas.',en:'We do not sell your data. The free version of the Android app shows Google AdMob ads; Google may use the phone’s advertising ID and device data to show and measure them; any paid plan removes them. There are no ads on the web version: payments are processed by PayPal (we receive your purchase email) and we count visits statistically: country, approximate city, device type, traffic source and time of use. The Android app does not send these statistics.'},
 'privacy.minors.h':{es:'Menores de edad',en:'Children'},
 'privacy.minors.p':{es:'La aplicación no está dirigida a menores de 13 años y no recopila deliberadamente información de menores.',en:'The app is not intended for children under 13 and does not knowingly collect information from children.'},
 'privacy.changes.h':{es:'Cambios a esta política',en:'Changes to this policy'},
@@ -3785,6 +3791,7 @@ function applyTranslations() {
     // Update banner
     const ub = $('#updateBanner .update-text strong'); if (ub) ub.textContent = t('update.title');
     txt($('.update-btn'), 'update.btn');
+    txt($('.update-later'), 'update.later');
 
     // Energy calendar static content
     txt($('#scr-energy-calendar .energy-eyebrow'), 'energy.eyebrow');
@@ -7342,6 +7349,7 @@ function _updateSwitchBtn(screenId) {
 }
 
 function openProfileSwitcher() {
+    if (window.baziVibra) baziVibra();
     const list = document.getElementById('switchList');
     if (!list) return;
     list.innerHTML = _profiles.map(p => {
@@ -7490,6 +7498,7 @@ function showRating() {
 
 function openRating() {
     localStorage.setItem('bazi_rated', '1');
+    if (window.baziPintarDos) baziPintarDos();
     document.getElementById('ratingOverlay').classList.remove('show');
     window.open(RATING_STORE_URL, '_system');
 }
@@ -7549,6 +7558,7 @@ function dismissUpdate() {
     if (!App) return;
     App.addListener('backButton', () => {
         // Cerrar modales abiertos primero
+        if (document.getElementById('updateBanner')?.classList.contains('show')) { dismissUpdate(); return; }
         const ratingOpen = document.getElementById('ratingOverlay')?.classList.contains('show');
         if (ratingOpen) { dismissRating(); return; }
         const infoOpen = document.getElementById('infoOverlay')?.style.display !== 'none';
