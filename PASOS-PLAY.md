@@ -54,6 +54,10 @@ Falta revisar que la ficha y la seguridad de datos mencionen las compras.
 ### 3. Prueba cerrada
 Si tu cuenta es personal y posterior a noviembre de 2023: 12 personas durante 14 días antes de producción.
 
+Estado de la compilación (28 dic 2026, noche): el AAB de la versión 43 en
+`android/app/build/outputs/bundle/release/app-release.aab` ya incluye la tarjeta de planes nueva y el widget
+nuevo. Sin subir a Play y sin commit.
+
 ## Cuidar la firma
 
 - Copia `android/app/bazi-release.jks` fuera de esta computadora (memoria USB o gestor de contraseñas).

@@ -45,6 +45,14 @@
     pendiente: ['El pago está pendiente. Se activa solo cuando Google lo confirme.', 'Payment pending. It activates once Google confirms it.', 'Pagamento pendente. Ativa quando o Google confirmar.', 'Paiement en attente. Activation après confirmation de Google.', 'Zahlung ausstehend. Wird nach Googles Bestätigung aktiv.', 'Pagamento in attesa. Si attiva quando Google conferma.'],
     fallo: ['Google Play no pudo completar la operación. Inténtalo más tarde.', "Google Play couldn't complete this. Try again later.", 'O Google Play não conseguiu concluir. Tente mais tarde.', "Google Play n'a pas pu terminer. Réessayez plus tard.", 'Google Play konnte das nicht abschließen. Versuche es später.', 'Google Play non è riuscito a completare. Riprova più tardi.'],
     ajustes: ['Desbloquea toda la app o compra la carta en PDF de una persona.', "Unlock the whole app or buy someone's PDF chart.", 'Desbloqueie o app inteiro ou compre o mapa em PDF de uma pessoa.', "Débloquez toute l'application ou achetez le PDF d'une personne.", 'Schalte die ganze App frei oder kaufe das PDF-Chart einer Person.', 'Sblocca tutta l’app o compra la carta PDF di una persona.'],
+    heroT: ['Tu {a} completo', 'Your whole {a}', 'O seu {a} completo', 'Tout votre {a}', 'Dein ganzes {a}', 'Il tuo {a} completo'],
+    heroS: ['Abre todas las pantallas y mira lo que tu carta dice de ti.', 'Open every screen and see what your chart says about you.', 'Abra todas as telas e veja o que o seu mapa diz sobre você.', 'Ouvrez tous les écrans et découvrez ce que votre thème dit de vous.', 'Öffne alle Ansichten und sieh, was dein Chart über dich sagt.', 'Apri tutte le schermate e scopri cosa dice di te la tua carta.'],
+    v1: ['📅 Calendario y año', '📅 Calendar and year', '📅 Calendário e ano', '📅 Calendrier et année', '📅 Kalender und Jahr', '📅 Calendario e anno'],
+    v2: ['✨ Talentos y diez dioses', '✨ Talents and ten gods', '✨ Talentos e dez deuses', '✨ Talents et dix dieux', '✨ Talente und zehn Götter', '✨ Talenti e dieci dèi'],
+    v3: ['💞 Compatibilidad', '💞 Compatibility', '💞 Compatibilidade', '💞 Compatibilité', '💞 Partnervergleich', '💞 Compatibilità'],
+    v4: ['🚫 Sin anuncios', '🚫 No ads', '🚫 Sem anúncios', '🚫 Sans publicité', '🚫 Keine Werbung', '🚫 Senza pubblicità'],
+    mejor: ['★ Mejor valor', '★ Best value', '★ Melhor valor', '★ Meilleure offre', '★ Bester Wert', '★ Più conveniente'],
+    siempre: ['∞ Para siempre', '∞ Forever', '∞ Para sempre', '∞ À vie', '∞ Für immer', '∞ Per sempre'],
     ver: ['Ver planes', 'See plans', 'Ver planos', 'Voir les offres', 'Pläne ansehen', 'Vedi i piani']
   };
   function lang() { return typeof _lang !== 'undefined' ? _lang : 'es'; }
@@ -220,8 +228,20 @@
     if (mio) pie = '<div class="plan-hecho">✓ ' + L('activo') + '</div>';
     else if (estado.completo) pie = '';
     else pie = '<div class="ap-fila">' + boton(id !== 'completo' && estado.sub ? L('cambiar') : L('elegir'), 'comprar', id, true, !precios[id]) + '</div>';
-    return '<div class="card"><div class="sec-title">' + nombre + '</div><div class="plan-precio">' + precio(id) + (cada ? ' <small>' + cada + '</small>' : '') + '</div>' +
+    var cinta = id === 'plan_anual' ? L('mejor') : id === 'completo' ? L('siempre') : '';
+    var icono = id === 'plan_mensual' ? '🌙' : id === 'plan_anual' ? '🐉' : '👑';
+    return '<div class="card promo ' + id + '">' + (cinta ? '<div class="promo-cinta">' + cinta + '</div>' : '') +
+      '<div class="promo-nombre"><span aria-hidden="true">' + icono + '</span>' + nombre + '</div>' +
+      '<div class="plan-precio">' + precio(id) + (cada ? ' <small>' + cada + '</small>' : '') + '</div>' +
       '<div class="ap-nota">' + detalle + '</div>' + pie + '</div>';
+  }
+
+  // Cabecera promocional: el año que viene a partir de septiembre, si no el actual.
+  function portada() {
+    var h = new Date(), ano = h.getFullYear() + (h.getMonth() >= 8 ? 1 : 0);
+    return '<div class="promo-hero"><img src="iconos/icon-192.png" alt="" width="84" height="84">' +
+      '<div class="promo-titulo">' + L('heroT').replace('{a}', ano) + '</div><p>' + L('heroS') + '</p>' +
+      '<div class="promo-chips">' + ['v1', 'v2', 'v3', 'v4'].map(function (k) { return '<span>' + L(k) + '</span>'; }).join('') + '</div></div>';
   }
 
   var primeroCartas = false;
@@ -232,7 +252,7 @@
       plan('plan_anual', L('anual'), L('anualDe'), L('alAno')) +
       plan('completo', L('completo'), L('completoDe'), '');
     var sobra = estado.completo && estado.sub ? '<div class="card"><div class="plan-hecho">' + L('cancela') + '</div></div>' : '';
-    sc.innerHTML = sobra + (primeroCartas ? cartas() + planes : planes + cartas()) +
+    sc.innerHTML = sobra + (primeroCartas ? cartas() + planes : (todasLasPantallas() ? '' : portada()) + planes + cartas()) +
       '<div class="ap-nota">' + L('renueva') + '</div>' +
       (estado.sub ? '<div class="ap-fila">' + boton(L('administrar'), 'administrar', '') + '</div>' : '') +
       '<div class="ap-fila">' + boton(L('restaurar'), 'restaurar', '') + '</div>';

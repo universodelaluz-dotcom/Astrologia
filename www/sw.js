@@ -1,5 +1,5 @@
 // Service Worker para cachear assets y permitir uso offline (PWA iOS/Android)
-const CACHE = 'bazi-v22';   // v8: los dos PDF en cinco idiomas
+const CACHE = 'bazi-v24';   // v8: los dos PDF en cinco idiomas
 const DATA_CACHE = 'bazi-data';   // texto del recordatorio; sobrevive a cada versión
 const ASSETS = [
   '/',

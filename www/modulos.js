@@ -1224,7 +1224,7 @@
         var dia = { signo: tr(STEMS[si] + BRANCHES[bi] + ' · ' + animalName(BRANCH_ANIMAL[bi])), puntos: '', texto: '' };
         if (c) {
           var e = buildEnergyDay(c, y, m, d);
-          dia.puntos = String(e.overall);
+          dia.puntos = String(e.overall); dia.nivel = tr(energyScoreWord(e.overall)); dia.dinero = e.money; dia.salud = e.health; dia.amor = e.love;
           dia.texto = tr(typeof window.baziDayTip === 'function' ? window.baziDayTip(c, e, at) : pulseHeadline(e, en));
         }
         dias[y + '-' + dos(m) + '-' + dos(d)] = dia;

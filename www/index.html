@@ -2571,6 +2571,7 @@ function navPush(screenId, title, withSound = true) {
     if (withSound) { playUISound(3); if (window.baziVibra) baziVibra(); }
     const el = document.getElementById(screenId);
     _detailStack.push(screenId);
+    el.dataset.titulo = title; // para recuperarlo al volver desde una pantalla encima
     el.classList.remove('exiting');
     el.style.transform = 'translateX(100%)';
     el.classList.add('active');
@@ -2594,7 +2595,9 @@ function navPop() {
         _updateBar(false, t('app.title'), _rootScreen === 'results');
         _updateSwitchBtn(null);
     } else {
-        _updateSwitchBtn(_detailStack[_detailStack.length - 1]);
+        const abajo = _detailStack[_detailStack.length - 1];
+        _updateBar(true, document.getElementById(abajo).dataset.titulo, false);
+        _updateSwitchBtn(abajo);
     }
 }
 
@@ -7492,6 +7495,7 @@ function showRating() {
     const isNative = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
     if (!isNative) return;
     if (localStorage.getItem('bazi_rated')) return;
+    if (_detailStack.includes('scr-planes')) return; // no tapar la pantalla de planes
     const el = document.getElementById('ratingOverlay');
     if (el) el.classList.add('show');
 }

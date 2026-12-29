@@ -96,6 +96,25 @@ html body .bt.principal { background: #6b21a8; border-color: #6b21a8; color: #ff
 .plan-fila > span { flex: 1 1 100%; color: var(--cream); font: 15px/1.4 Georgia, serif; }
 .plan-hecho { flex: 1; margin-top: 10px; color: var(--gold); font: 700 14.5px/1.4 Georgia, serif; }
 .plan-fila .plan-hecho { margin-top: 0; }
+/* Tarjetas promocionales: texto blanco sobre fondos oscuros para que se lea en claro y en oscuro. */
+.promo-hero { position: relative; overflow: hidden; margin-bottom: 16px; padding: 22px 18px 18px; border-radius: 18px; text-align: center; color: #fff; background: radial-gradient(circle at 15% 0%, rgba(255,190,70,.55), transparent 45%), radial-gradient(circle at 100% 30%, rgba(255,60,150,.55), transparent 55%), linear-gradient(160deg, #3b0a6b, #7a1b8f 55%, #a3123f); box-shadow: 0 10px 28px rgba(90,20,130,.35); }
+.promo-hero img { display: block; margin: 0 auto 10px; border-radius: 20px; border: 2px solid rgba(255,214,120,.9); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.promo-titulo { font: 700 27px/1.2 Georgia, serif; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.promo-hero p { margin: 8px 0 14px; font: 15px/1.45 Georgia, serif; }
+.promo-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.promo-chips span { padding: 8px 6px; border-radius: 9px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); font-size: 12.5px; font-weight: 700; line-height: 1.3; }
+html body #scr-planes .card.promo { position: relative; border: 0; border-radius: 18px; color: #fff; box-shadow: 0 8px 22px rgba(40,10,80,.28); }
+html body #scr-planes .card.plan_mensual { background: linear-gradient(135deg, #123c8c, #0f6f7a); }
+html body #scr-planes .card.plan_anual { background: linear-gradient(135deg, #5b16a8, #b0176b); box-shadow: 0 0 0 3px #ffc94d, 0 10px 26px rgba(150,20,120,.4); }
+html body #scr-planes .card.completo { background: linear-gradient(135deg, #7a1024, #9a4a06); }
+html body #scr-planes .promo .plan-precio, html body #scr-planes .promo .plan-precio small, html body #scr-planes .promo .ap-nota, html body #scr-planes .promo .plan-hecho { color: #fff; }
+html body #scr-planes .promo .plan-precio { font-size: 32px; }
+.promo-nombre { display: flex; align-items: center; gap: 9px; font: 700 19px/1.3 Georgia, serif; }
+.promo-nombre span { font-size: 24px; }
+.promo-cinta { display: inline-block; margin-bottom: 10px; padding: 5px 10px; border-radius: 7px; background: #ffd25e; color: #3a1500; font-size: 12.5px; font-weight: 800; letter-spacing: .03em; }
+html body #scr-planes .promo .bt.principal { background: #fff; border-color: #fff; color: #3b0a6b; font-size: 16px; }
+html body #scr-planes .promo.plan_anual .bt.principal { background: #ffd25e; border-color: #ffd25e; color: #3a1500; }
+
 .ap-faq { border-bottom: 1px solid var(--border); padding: 4px 0; }
 .ap-faq summary { cursor: pointer; padding: 10px 0; color: var(--cream); font-size: 15px; line-height: 1.4; }
 .ap-faq .ap-nota { margin: 0 0 10px; }
