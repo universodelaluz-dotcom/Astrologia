@@ -9,7 +9,7 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:initialLayout="@layout/widget_dragon"
-    android:previewLayout="@layout/widget_dragon"
+    android:previewLayout="@layout/widget_dragon_preview"
     android:previewImage="@mipmap/ic_launcher"
     android:description="@string/widget_descripcion"
     android:updatePeriodMillis="1800000" />

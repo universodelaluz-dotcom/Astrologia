@@ -1201,7 +1201,7 @@
           title = (en ? 'Your pulse today: ' : 'Tu pulso de hoy: ') + day.overall + '/100';
           body = typeof window.baziDayTip === 'function' ? window.baziDayTip(c, day, at) : pulseHeadline(day, en);
         }
-        list.push({ id: 8801 + list.length, title: (window.baziTr ? window.baziTr(title) : title), body: (window.baziTr ? window.baziTr(body) : body), schedule: { at: at, allowWhileIdle: true }, smallIcon: 'ic_stat_dragonshen', iconColor: '#701005' });
+        list.push({ id: 8801 + list.length, title: (window.baziTr ? window.baziTr(title) : title), body: (window.baziTr ? window.baziTr(body) : body), schedule: { at: at, allowWhileIdle: true }, isExactNotification: false, smallIcon: 'ic_stat_dragonshen', iconColor: '#701005' });
       }
       await LN.schedule({ notifications: list });
       return true;
